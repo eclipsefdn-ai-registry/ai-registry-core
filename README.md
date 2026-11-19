@@ -27,15 +27,14 @@ Org Repos                       Central Repo                    Consumers
 - `skills/*.json` — one approval file per approved Agent Skill, pointing to the skill's source repository
 - `plugins/*.json` — one approval file per approved Agent Plugin, pointing to the plugin's source repository
 - `agents/*.json` — one approval file per approved A2A agent, pointing directly at its Agent Card URL
+- `marketplaces/*.json` — one approval file per trusted plugin marketplace file, whose every entry becomes a plugin approval
+- `sandbox-extensions/*.json` — one approval file per repository of sandbox extensions
 
 **The central repo** provides:
 
 - JSON schemas that define the contract for all participants
 - A consolidation pipeline that pulls, validates, and merges each organization's data
-- Metadata enrichment from the Anthropic MCP registry (server names, descriptions, verification status)
-- Metadata enrichment from skill source repos (name, description, content hash)
-- Metadata enrichment from plugin source repos (name, description, version, author, contained skills/MCP servers, content hash)
-- Metadata enrichment from agent card URLs (name, description, content hash)
+- Metadata enrichment from each artifact's source: the Anthropic MCP registry for MCP servers, and the source repository or Agent Card for everything else, with a content hash of what was approved (see [Reliability](#reliability))
 - A static website deployed to GitHub Pages for browsing the registry
 - Claude Code skills for generating [MCP](skills/create-mcp-approval/SKILL.md), [skill](skills/create-skill-approval/SKILL.md), [plugin](skills/create-plugin-approval/SKILL.md), and [agent](skills/create-agent-approval/SKILL.md) approval files
 - Guidance for implementing clients — as a [website page](https://ai.open-vsx.org/docs/clients) and as a [Claude Code skill](skills/implement-registry-client/SKILL.md)
@@ -52,7 +51,7 @@ Org Repos                       Central Repo                    Consumers
 1. An organization creates approval files (manually or using the Claude Code skills for [MCP](skills/create-mcp-approval/SKILL.md), [skills](skills/create-skill-approval/SKILL.md), [plugins](skills/create-plugin-approval/SKILL.md), or [agents](skills/create-agent-approval/SKILL.md))
 2. The organization commits and pushes — CI validates against the central schemas
 3. On successful push to main, the organization's CI triggers the central consolidation workflow
-4. Consolidation pulls all registered organization repos, validates, enriches with MCP registry metadata, skill source metadata, plugin source metadata, and agent card metadata
+4. Consolidation pulls all registered organization repos, validates them, and enriches every approval from its source (see [Reliability](#reliability) for what happens when a step hits a problem)
 5. The website and consolidated JSON are built and deployed to GitHub Pages
 6. Tools (e.g., Theia IDE) consume the consolidated JSON at a stable URL
 
@@ -72,6 +71,10 @@ plugins/
   <plugin-id>.json         # one file per approved Agent Plugin
 agents/
   <agent-id>.json          # one file per approved A2A agent
+marketplaces/
+  <name>.json              # one file per trusted plugin marketplace file
+sandbox-extensions/
+  <id>.json                # one file per approved repository of sandbox extensions
 .github/workflows/
   validate.yml             # CI that runs the central validation
 ```
@@ -433,14 +436,12 @@ A tool integration typically fetches `organizations.json` + its own `tools/<tool
 
 ## Reliability
 
-The consolidation pipeline follows a build-or-nothing approach:
+Consolidation runs as a fixed sequence of steps, listed in order in [AGENTS.md](AGENTS.md#data-flow). What happens to your approvals depends on which step hits a problem:
 
-1. **Collect** — Clone all organization repos and validate their data. Any failure (repo unreachable, invalid data) fails the build.
-2. **Enrich MCP** — Look up each server in the Anthropic MCP registry, a few at a time. A request that fails with a server error, a rate limit, or a network error is retried with backoff. Registry errors that persist through the retries (down, rate-limited, etc.) fail the build. A server not found in the registry is fine — it's included with `mcpRegistryVerified: false`, then falls back to any organization-supplied `metadata`/`selfPublished` (see [Organization-supplied metadata](#organization-supplied-metadata-for-servers-not-in-the-anthropic-registry)).
-3. **Enrich Skills** — Fetch each skill's source via sparse git checkout to extract metadata and compute a content hash. Unreachable sources are skipped with a warning — the skill is omitted from the output until its source is reachable again.
-4. **Enrich Plugins** — Fetch each plugin's directory via sparse git checkout to read its manifest, enumerate contained skills and MCP servers, and compute a content hash. Unreachable sources are skipped with a warning — the plugin is omitted from the output until its source is reachable again.
-5. **Enrich Agents** — Fetch each agent's `agent_card.json` over HTTP to extract name/description and compute a content hash. Unreachable sources are skipped with a warning — the agent is omitted from the output until its source is reachable again.
-6. **Write & Deploy** — Only reached if the previous steps succeed.
+- **Collecting** the organization repos fails the build on any error (repo unreachable, invalid data).
+- **The MCP registry lookup** retries a server error, a rate limit or a network error with backoff, and fails the build on an error that persists. A server not found in the registry is fine — it's included with `mcpRegistryVerified: false`, then falls back to any organization-supplied `metadata`/`selfPublished` (see [Organization-supplied metadata](#organization-supplied-metadata-for-servers-not-in-the-anthropic-registry)).
+- **Every later step** (skills, marketplaces, plugins, agents, sandbox extensions) skips a source it can't read with a warning: the artifact is omitted from the output until its source is reachable again.
+- **Conflicting approvals** never fail the build (see [Conflicting approvals](#conflicting-approvals)).
 
 Skills, plugins, and sandbox extensions also record whether their approval is pinned (`source.pinned`: `true` for a tag or full commit SHA, `false` for a branch or no ref) and what their source ships at the same path now (`latestCommit`, `latestHash`). For a pinned one, a difference there is what shows that the source has moved past the pin. Whatever can't be found out is left out. The entry is never dropped for it.
 
