@@ -404,7 +404,13 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
               name: "mcpRegistryVerified",
               type: "boolean",
               description:
-                "True when the server is listed in the Anthropic MCP registry. Says nothing about its behaviour.",
+                "True when the server is listed in the Anthropic MCP registry and its latest version isn't deleted there. Says nothing about its behaviour.",
+            },
+            {
+              name: "mcpRegistry",
+              type: "object?",
+              description:
+                'The registry\'s status of the latest version: status is "active", "deprecated" (still verified; the publisher usually names a successor in message) or "deleted" (not verified; usually a moderation-policy violation, sometimes a rename or merge), with message when the registry gives one. Absent when the server isn\'t in the registry, or the registry gave a status this feed doesn\'t know.',
             },
             {
               name: "publisherClaimedBy",

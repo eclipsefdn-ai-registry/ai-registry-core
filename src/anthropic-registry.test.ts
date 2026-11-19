@@ -6,13 +6,31 @@ import { lookupServer, lookupServers } from "./anthropic-registry.js";
 const NO_DELAY = { retryDelayMs: 0 };
 
 const VERSIONS_URL =
-  "https://registry.modelcontextprotocol.io/v0.1/servers/io.example%2Fserver/versions";
+  "https://registry.modelcontextprotocol.io/v0.1/servers/io.example%2Fserver/versions/latest?include_deleted=true";
 const HEALTH_CHECK_URL =
   "https://registry.modelcontextprotocol.io/v0.1/servers";
 
 function versions(name: string, version = "1.0.0"): Response {
   return Response.json({
-    servers: [{ server: { name, description: `About ${name}`, version } }],
+    server: { name, description: `About ${name}`, version },
+  });
+}
+
+function withStatus(status: string, statusMessage?: string): Response {
+  return Response.json({
+    server: {
+      name: "io.example/server",
+      title: "Example Server",
+      description: "About it",
+      version: "2.0.0",
+    },
+    _meta: {
+      "io.modelcontextprotocol.registry/official": {
+        status,
+        statusMessage,
+        isLatest: true,
+      },
+    },
   });
 }
 
@@ -49,45 +67,58 @@ afterEach(() => {
 // --- lookupServer ---
 
 describe("lookupServer", () => {
-  it("returns the metadata of the version marked latest", async () => {
-    const latest = {
-      "io.modelcontextprotocol.registry/official": { isLatest: true },
-    };
-    serve(
-      Response.json({
-        servers: [
-          {
-            server: {
-              name: "io.example/server",
-              description: "Old",
-              version: "1.0.0",
-            },
-          },
-          {
-            server: {
-              name: "io.example/server",
-              title: "Example Server",
-              description: "New",
-              version: "2.0.0",
-            },
-            _meta: latest,
-          },
-        ],
-      }),
-    );
+  it("returns the latest version's metadata and status", async () => {
+    serve(withStatus("active"));
 
     assert.deepEqual(await lookupServer("io.example/server", NO_DELAY), {
       name: "Example Server",
-      description: "New",
+      description: "About it",
       verified: true,
       latestVersion: "2.0.0",
+      registry: { status: "active" },
     });
   });
 
-  it("returns undefined when the registry lists no versions", async () => {
-    serve(Response.json({ servers: [] }));
+  it("names an untitled server by its name", async () => {
+    serve(versions("io.example/server"));
 
-    assert.equal(await lookupServer("io.example/server", NO_DELAY), undefined);
+    const result = await lookupServer("io.example/server", NO_DELAY);
+
+    assert.equal(result?.name, "io.example/server");
+  });
+
+  it("keeps a deprecated server verified, with the message", async () => {
+    serve(withStatus("deprecated", "Use io.example/other instead"));
+
+    const result = await lookupServer("io.example/server", NO_DELAY);
+
+    assert.equal(result?.verified, true);
+    assert.deepEqual(result?.registry, {
+      status: "deprecated",
+      message: "Use io.example/other instead",
+    });
+  });
+
+  it("returns a deleted server unverified, with the message", async () => {
+    serve(withStatus("deleted", "Removed for spam"));
+
+    const result = await lookupServer("io.example/server", NO_DELAY);
+
+    assert.equal(result?.verified, false);
+    assert.equal(result?.name, "Example Server");
+    assert.deepEqual(result?.registry, {
+      status: "deleted",
+      message: "Removed for spam",
+    });
+  });
+
+  it("leaves out a status it doesn't know", async () => {
+    serve(withStatus("archived"));
+
+    const result = await lookupServer("io.example/server", NO_DELAY);
+
+    assert.equal(result?.verified, true);
+    assert.equal(result?.registry, undefined);
   });
 
   it("retries a 500 until the registry answers", async () => {
@@ -208,7 +239,7 @@ function serveAll(delayMs: (serverId: string) => number): {
   let maxInFlight = 0;
   mock.method(globalThis, "fetch", async (url: string) => {
     const serverId = decodeURIComponent(
-      url.replace(/^.*\/servers\//, "").replace(/\/versions$/, ""),
+      url.replace(/^.*\/servers\//, "").replace(/\/versions\/.*$/, ""),
     );
     calls.push(serverId);
     inFlight++;

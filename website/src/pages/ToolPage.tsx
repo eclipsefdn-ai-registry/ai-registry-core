@@ -4,6 +4,7 @@ import { Search, ArrowLeft } from "lucide-react";
 import { useToolRegistryData } from "../hooks/useRegistryData";
 import {
   InstallConfigView,
+  McpRegistryStatusNote,
   McpRegistryVersion,
 } from "../components/ServerDetail";
 import { McpVerificationBadge } from "../components/McpVerificationBadge";
@@ -411,6 +412,7 @@ function ToolServerDetail({
         </span>
         <McpRegistryVersion server={server} />
       </div>
+      <McpRegistryStatusNote server={server} />
 
       {toolApproval && (
         <div className="mb-6">

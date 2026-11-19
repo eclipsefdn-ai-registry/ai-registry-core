@@ -63,8 +63,6 @@ npm test
 
 Trust-derived and marketplace-derived approvals are left out, because neither has an approval file of its own to change. MCP servers and agents are left out too: an MCP approval's `version` is informational, and an agent records nothing about what was approved.
 
-There is one known false positive. When organizations approve the same ID at different sources, the entry publishes the first one collected. If that one is a behind pin, another organization's approval on the entry is listed too, even if it tracks a branch.
-
 ### Local development
 
 `npm run dev` consolidates from local sibling vendor repos (defaults to `LOCAL_VENDORS_DIR=..`) and starts the Vite dev server. To use a different path:

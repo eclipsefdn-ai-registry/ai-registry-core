@@ -43,12 +43,18 @@ vendor publishes without ever registering.
      search for new serverIds never notices a version bump that moves the endpoint:
      `com.atlassian/atlassian-mcp-server` 2.0.0 lists `https://mcp.atlassian.com/v2/mcp`, while the
      approval still says `/v1/mcp` (found 2026-10-16). One call per server,
-     `/v0.1/servers/<id>/versions`, and compare the latest `remotes[].url`/`packages` against the
-     approval's `config`. Report a drift as a pre-existing issue rather than folding the fix into
-     the audit commit.
+     `/v0.1/servers/<id>/versions/latest?include_deleted=true`, and compare its
+     `remotes[].url`/`packages` against the approval's `config`. Report a drift as a pre-existing
+     issue rather than folding the fix into the audit commit.
+     **Read the status in that same response** (`_meta["io.modelcontextprotocol.registry/official"]`).
+     For a candidate, a `deleted` latest version is a reject unless its `statusMessage` explains a
+     harmless removal (a rename or a merge, in which case the candidate is the server it names), and
+     a `deprecated` one is a reject in favour of the successor its `statusMessage` names, if any.
+     For an already-approved server, report either as a pre-existing issue. Without
+     `include_deleted=true` a deleted server 404s like one that was never registered.
      **A `server.json` in the vendor's repo does not mean the server is registered.**
      `docker/hub-mcp` has declared `io.github.docker/hub-mcp` since 2026-08-27, but a direct
-     `/versions` lookup still 404s. Look the id up directly before treating it as registry-listed.
+     `/versions/latest` lookup still 404s. Look the id up directly before treating it as registry-listed.
      **The converse also happens: a registry hit can be a server already approved under a minted
      id.** On 2026-10-16 the registry carried six `com.googleapis.<service>/mcp` entries whose
      endpoints were identical to existing self-published `com.googleapis/<slug>` approvals. Match
@@ -162,7 +168,7 @@ vendor publishes without ever registering.
      just as valid on a registry-listed approval, and absence alone never justifies it.
      **Before treating a candidate as absent from the registry, search the vendor's namespaces
      and match remote URLs**, not just a direct lookup of the id you'd mint. A
-     `/v0.1/servers/<url-encoded-serverId>/versions` 404 only proves that one id isn't
+     `/v0.1/servers/<url-encoded-serverId>/versions/latest` 404 only proves that one id isn't
      registered, and a minted id always 404s: the 2026-09-18 run confirmed 13 Google servers
      "absent" that way, while Google had registered them as `com.googleapis.<service>/mcp` since
      March/April 2026. Search (`?search=<namespace>`, retrying a hang) and compare every hit's
