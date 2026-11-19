@@ -251,6 +251,10 @@ Like `notes`, `serverKey` is not connection info: no transform copies it into a 
 
 Validation fails when two of your approvals give the same key for one of your tools, whether the keys are derived or hand-written. Core reads the key where each tool's config keeps its servers, e.g. under `servers` for Theia and `mcpServers` for Kiro, listed per tool in `mcpServerPaths` in `src/mcp-config-templates/registry.ts`. Configs for a tool that isn't listed there aren't checked. If approvals from different organizations collide, consolidation warns and still publishes.
 
+#### MCP registry status
+
+Consolidation reads the status the MCP registry gives the server's latest version and publishes it as `mcpRegistry: { status, message? }`. A `deprecated` server stays verified, and its publisher usually names a successor in the message. A `deleted` one, which usually broke the registry's moderation policy but can also be a rename or a merge, is published with `mcpRegistryVerified: false`. The approvals stay in both cases, the website shows the status with the message, and validation and consolidation warn. An approval's own `version` plays no part: the status is always the latest version's.
+
 #### Organization-supplied metadata for servers not in the Anthropic registry
 
 Not every MCP server an organization wants to approve is registered with Anthropic yet. For these, an approval can optionally include `metadata` and `selfPublished`:
@@ -274,7 +278,7 @@ These two fields are independent: any approving organization may supply `metadat
 
 Resolution when a server has no registry entry:
 
-1. If exactly one organization set `selfPublished: true`, that organization's `metadata` (if present) wins, and the website shows a "Publisher claim" badge (the claiming organization's name is in the tooltip). **Two different organizations self-attesting for the same server is a contradiction and fails the shared consolidation build** — a server can only have one publisher.
+1. If an organization set `selfPublished: true`, that organization's `metadata` (if present) wins, and the website shows a "Publisher claim" badge (the claiming organization's name is in the tooltip). A server has one publisher, so when several organizations claim it, the earliest claim (by `date`, then organization ID) stands, and the others are dropped with a build warning. Their approvals stay.
 2. Otherwise, among organizations that supplied plain `metadata`, the earliest-`date` approval wins (organization ID alphabetically as a tie-break on an exact date match). This is a deterministic, non-fatal fallback — organizations can't see each other's data before filing, so disagreement here is expected and only logged as a warning, not a build failure.
 
 ### Skill approval files
@@ -297,7 +301,7 @@ One JSON file per approved Agent Skill (or group of skills from the same repo), 
 
 If `your-tool` declares `skillInstallUrlPrefix` in `organization.json`, the `installUrl` is generated automatically during consolidation. You can also set it explicitly if the tool has no prefix or you need a custom URL.
 
-**Multiple skills** — `source.path` can be an array of paths or a glob pattern (`"skills/*"`) to approve many skills from the same repo in a single file. In this case, `skillId` acts as a prefix — each discovered path's last segment is appended (e.g., `io.github.anthropics` + `skills/pdf` → `io.github.anthropics/pdf`):
+**Multiple skills** — `source.path` can be an array of paths or a glob pattern (`"skills/*"`) to approve many skills from the same repo in a single file. In this case, `skillId` acts as a prefix — each discovered path's last segment is appended (e.g., `io.github.anthropics` + `skills/pdf` → `io.github.anthropics/pdf`), so two literal paths ending in the same folder name fail validation:
 
 ```json
 {
@@ -432,7 +436,7 @@ A tool integration typically fetches `organizations.json` + its own `tools/<tool
 The consolidation pipeline follows a build-or-nothing approach:
 
 1. **Collect** — Clone all organization repos and validate their data. Any failure (repo unreachable, invalid data) fails the build.
-2. **Enrich MCP** — Look up each server in the Anthropic MCP registry, a few at a time. A request that fails with a server error, a rate limit, or a network error is retried with backoff. Registry errors that persist through the retries (down, rate-limited, etc.) fail the build. A server not found in the registry is fine — it's included with `mcpRegistryVerified: false`, then falls back to any organization-supplied `metadata`/`selfPublished` (see [Organization-supplied metadata](#organization-supplied-metadata-for-servers-not-in-the-anthropic-registry)). Two different organizations self-attesting as publisher for the same server is treated the same as a registry error — it fails the build.
+2. **Enrich MCP** — Look up each server in the Anthropic MCP registry, a few at a time. A request that fails with a server error, a rate limit, or a network error is retried with backoff. Registry errors that persist through the retries (down, rate-limited, etc.) fail the build. A server not found in the registry is fine — it's included with `mcpRegistryVerified: false`, then falls back to any organization-supplied `metadata`/`selfPublished` (see [Organization-supplied metadata](#organization-supplied-metadata-for-servers-not-in-the-anthropic-registry)).
 3. **Enrich Skills** — Fetch each skill's source via sparse git checkout to extract metadata and compute a content hash. Unreachable sources are skipped with a warning — the skill is omitted from the output until its source is reachable again.
 4. **Enrich Plugins** — Fetch each plugin's directory via sparse git checkout to read its manifest, enumerate contained skills and MCP servers, and compute a content hash. Unreachable sources are skipped with a warning — the plugin is omitted from the output until its source is reachable again.
 5. **Enrich Agents** — Fetch each agent's `agent_card.json` over HTTP to extract name/description and compute a content hash. Unreachable sources are skipped with a warning — the agent is omitted from the output until its source is reachable again.
@@ -441,6 +445,10 @@ The consolidation pipeline follows a build-or-nothing approach:
 Skills, plugins, and sandbox extensions also record whether their approval is pinned (`source.pinned`: `true` for a tag or full commit SHA, `false` for a branch or no ref) and what their source ships at the same path now (`latestCommit`, `latestHash`). For a pinned one, a difference there is what shows that the source has moved past the pin. Whatever can't be found out is left out. The entry is never dropped for it.
 
 If collection or MCP enrichment fails, the build stops and the previous deployment stays live.
+
+### Conflicting approvals
+
+Organizations can't see each other's files before filing, so two of them can approve the same ID with different sources. An entry carries one source, so one approval's source stands and the approvals that named another are left out of the entry, never published as if they approved what stands. The build continues and warns, as a GitHub annotation on the run. The established approval decides: a direct approval before one from a marketplace, then the earliest `date`, then the organization ID. Order in `vendors.json` plays no part. The same rule applies when expansion produces one ID twice (a globbed skill directory growing a folder upstream, or two marketplaces listing one plugin): entries with the same source are merged, otherwise the established one stays, even if it only now collides with an approval that held the ID until then. An organization left out isn't put back through trust either, even when it trusts the organization whose approval stands. Two publisher claims for one MCP server are settled the same way (see above).
 
 ## Security
 

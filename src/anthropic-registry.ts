@@ -19,9 +19,25 @@ export interface ServerMetadata {
   description: string;
 }
 
+const STATUSES = ["active", "deprecated", "deleted"] as const;
+
+/**
+ * The registry's status of a server's latest version, and the message its
+ * publisher or a moderator gave with it. `deleted` usually means the version
+ * was removed for breaking the registry's moderation policy, but is also used
+ * for renames and merges, which the message then says.
+ */
+export interface McpRegistryStatus {
+  status: (typeof STATUSES)[number];
+  message?: string;
+}
+
 export interface ServerLookupResult extends ServerMetadata {
-  verified: true;
+  // false only when the latest version is deleted
+  verified: boolean;
   latestVersion: string;
+  // absent when the registry gave no status, or one we don't know
+  registry?: McpRegistryStatus;
 }
 
 export interface LookupOptions {
@@ -31,7 +47,8 @@ export interface LookupOptions {
 
 interface RegistryMeta {
   "io.modelcontextprotocol.registry/official"?: {
-    isLatest?: boolean;
+    status?: string;
+    statusMessage?: string;
   };
 }
 
@@ -46,10 +63,6 @@ interface RegistryServerData {
 interface RegistryServerEntry {
   server: RegistryServerData;
   _meta?: RegistryMeta;
-}
-
-interface RegistryResponse {
-  servers: RegistryServerEntry[];
 }
 
 interface RegistryReply {
@@ -101,7 +114,9 @@ async function getWithRetry(
 }
 
 /**
- * Look up an MCP server in the Anthropic MCP registry.
+ * Look up the latest version of an MCP server in the Anthropic MCP registry,
+ * deleted versions included, so a server removed from the registry can be
+ * told apart from one that was never published there.
  *
  * Returns metadata on success, undefined if the server is not found (404).
  * Throws on registry errors (network failure, non-404 HTTP errors), once
@@ -111,7 +126,7 @@ export async function lookupServer(
   serverId: string,
   { retryDelayMs = RETRY_DELAY_MS }: LookupOptions = {},
 ): Promise<ServerLookupResult | undefined> {
-  const url = `${BASE_URL}/servers/${encodeURIComponent(serverId)}/versions`;
+  const url = `${BASE_URL}/servers/${encodeURIComponent(serverId)}/versions/latest?include_deleted=true`;
   const response = await getWithRetry(url, retryDelayMs);
 
   if (response.status === 404) {
@@ -131,25 +146,23 @@ export async function lookupServer(
     );
   }
 
-  const data = JSON.parse(response.body) as RegistryResponse;
+  const latest = JSON.parse(response.body) as RegistryServerEntry;
+  const official = latest._meta?.["io.modelcontextprotocol.registry/official"];
 
-  if (data.servers.length === 0) {
-    return undefined;
-  }
-
-  const latest =
-    data.servers.find(
-      (e) =>
-        e._meta?.["io.modelcontextprotocol.registry/official"]?.isLatest ===
-        true,
-    ) ?? data.servers[0];
-
-  return {
+  const result: ServerLookupResult = {
     name: latest.server.title ?? latest.server.name,
     description: latest.server.description,
-    verified: true,
+    verified: official?.status !== "deleted",
     latestVersion: latest.server.version,
   };
+  const status = STATUSES.find((known) => known === official?.status);
+  if (status) {
+    result.registry = { status };
+    if (official?.statusMessage) {
+      result.registry.message = official.statusMessage;
+    }
+  }
+  return result;
 }
 
 /**

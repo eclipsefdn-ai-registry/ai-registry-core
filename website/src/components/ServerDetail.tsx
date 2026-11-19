@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CircleAlert } from "lucide-react";
 import type {
   McpServer,
   Organization,
@@ -42,6 +42,7 @@ export function ServerDetail({
         </span>
         <McpRegistryVersion server={server} />
       </div>
+      <McpRegistryStatusNote server={server} />
 
       <div>
         <h3 className="text-base font-semibold mb-3">
@@ -91,6 +92,36 @@ export function McpRegistryVersion({ server }: { server: McpServer }) {
     >
       MCP registry: {server.latestVersion}
     </span>
+  );
+}
+
+/**
+ * That the MCP registry deprecated or deleted the server's latest version, with
+ * the reason it gives. A deprecated server is still verified; its publisher
+ * usually names a successor. A deleted one isn't: deletion usually means a
+ * moderation-policy violation, though renames and merges use it too, which
+ * the message then says. Approvals stay either way, since they are each
+ * organization's own decision. Shared by ServerDetail and ToolPage's server
+ * detail, like McpRegistryVersion.
+ */
+export function McpRegistryStatusNote({ server }: { server: McpServer }) {
+  const status = server.mcpRegistry?.status;
+  if (status !== "deprecated" && status !== "deleted") return null;
+  return (
+    <div className="-mt-3 mb-6 rounded-lg border border-warning/20 bg-warning-bg px-4 py-3 text-sm">
+      <div className="flex items-center gap-2 font-medium text-warning mb-1">
+        <CircleAlert className="h-4 w-4 flex-shrink-0" aria-hidden />
+        {status === "deprecated"
+          ? "Deprecated in the MCP registry"
+          : "Removed from the MCP registry"}
+      </div>
+      <p className="text-card-foreground">
+        {server.mcpRegistry?.message ??
+          (status === "deprecated"
+            ? "Its publisher deprecated the latest version and gave no reason."
+            : "The registry deleted the latest version and gave no reason.")}
+      </p>
+    </div>
   );
 }
 

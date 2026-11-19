@@ -76,7 +76,7 @@
     },
     "selfPublished": {
       "type": "boolean",
-      "description": "Attest that this organization publishes/maintains this MCP server. Renders a 'Verified by <org>' badge. Two organizations self-attesting for the same server fails consolidation."
+      "description": "Attest that this organization publishes/maintains this MCP server. Renders a 'Publisher claim' badge, naming the organization in its tooltip. When several organizations self-attest for the same server, the earliest claim (by date, then organization id) stands and the others are dropped."
     }
   }
 }

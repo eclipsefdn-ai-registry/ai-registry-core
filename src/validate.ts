@@ -519,6 +519,24 @@ export function validateVendorData(
       continue;
     }
 
+    // Each literal path becomes <skillId>/<its last segment>, so two ending in
+    // the same folder name would publish one skill and drop the other. Globs
+    // only show what they expand to at consolidation, which settles a clash
+    // there (settleDuplicateIds).
+    if (Array.isArray(skill.source.path)) {
+      const names = skill.source.path
+        .filter((p) => !isGlobPattern(p))
+        .map((p) => p.split("/").pop()!);
+      const clash = names.find((name, i) => names.indexOf(name) !== i);
+      if (clash) {
+        result.valid = false;
+        result.errors.push(
+          `${file}: source.path lists more than one path ending in "${clash}", which would expand to the same skillId`,
+        );
+        continue;
+      }
+    }
+
     // Multi-path sources expand into multiple skills, so a single explicit
     // installUrl cannot apply to all of them. Auto-generation via the tool's
     // skillInstallUrlPrefix is required instead.
@@ -795,9 +813,14 @@ export async function validateVendorRepo(repoDir: string): Promise<boolean> {
     for (const { file, data } of result.approvals) {
       try {
         const lookup = await lookupServer(data.serverId);
+        const { status, message } = lookup?.registry ?? {};
         if (!lookup) {
           console.warn(
             `  WARNING: ${file} — serverId "${data.serverId}" not found in Anthropic MCP registry (may be newly submitted)`,
+          );
+        } else if (status === "deprecated" || status === "deleted") {
+          console.warn(
+            `  WARNING: ${file} — serverId "${data.serverId}" is ${status} in the Anthropic MCP registry${message ? `: ${message}` : ""}`,
           );
         } else {
           console.log(`  PASS: ${file}`);

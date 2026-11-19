@@ -50,6 +50,14 @@ export interface McpServer {
   description: string;
   latestVersion?: string;
   mcpRegistryVerified: boolean;
+  // The registry's status of the latest version; absent when the server isn't
+  // in the registry, the registry gave no status this feed knows, or the feed
+  // predates it. Mirrors McpRegistryStatus in
+  // src/anthropic-registry.ts.
+  mcpRegistry?: {
+    status: "active" | "deprecated" | "deleted";
+    message?: string;
+  };
   approvals: Approval[];
   publisherClaimedBy?: string;
 }
