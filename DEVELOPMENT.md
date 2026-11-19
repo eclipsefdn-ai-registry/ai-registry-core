@@ -45,7 +45,7 @@ npm run check-updates -- https://ai.open-vsx.org/api/v1/all.json
 npm run dev
 
 # Build the website
-npm run build:website
+npm run website:build
 
 # Auto-format all files
 npm run format
@@ -77,7 +77,7 @@ LOCAL_VENDORS_DIR=/path/to/parent/dir npm run dev
 | ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |
 | `LOCAL_VENDORS_DIR` | `consolidate`, `dev` | Path to parent directory containing vendor repos                                                        |
 | `GH_TOKEN`          | `consolidate`        | GitHub PAT for cloning private vendor repos. Injected into clone URL. Not needed once repos are public. |
-| `BASE_PATH`         | `build:website`      | Base path for GitHub Pages deployment. Defaults to `/`. Set by CI from `configure-pages` output.        |
+| `BASE_PATH`         | `website:build`      | Base path for GitHub Pages deployment. Defaults to `/`. Set by CI from `configure-pages` output.        |
 
 ## GitHub Actions
 
