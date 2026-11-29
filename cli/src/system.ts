@@ -8,6 +8,7 @@ import {
   readFile,
   rename,
   rm,
+  rmdir,
   stat,
   writeFile,
 } from "node:fs/promises";
@@ -179,6 +180,8 @@ export async function execute(action: Action): Promise<ActionResult> {
       case "remove":
         await rm(action.path, { recursive: true, force: true });
         return { ok: true };
+      case "remove-if-empty":
+        return await removeIfEmpty(action.path);
       case "move":
         await rename(action.from, action.to);
         return { ok: true };
@@ -192,6 +195,23 @@ export async function execute(action: Action): Promise<ActionResult> {
   } catch (error) {
     return { ok: false, error: (error as Error).message };
   }
+}
+
+/**
+ * Deletes a folder only if it's empty, by leaving the check to rmdir, which
+ * refuses anything else; a folder that isn't empty, or is already gone, is
+ * left as it is, which is what was asked. Kept to that one call, untested.
+ */
+async function removeIfEmpty(path: string): Promise<ActionResult> {
+  try {
+    await rmdir(path);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ENOTEMPTY" && code !== "EEXIST" && code !== "ENOENT") {
+      throw error;
+    }
+  }
+  return { ok: true };
 }
 
 /**

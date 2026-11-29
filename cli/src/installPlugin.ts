@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { dirname } from "node:path";
 import {
   claudeCodeBlocked,
   claudeCodeCandidates,
@@ -97,7 +98,8 @@ export async function installPlugin(
   }
 
   const listed = listedTools(plugin);
-  // The menu offers every listed Tool, planned, so it shows what each would do.
+  // The menu offers every listed Tool, planned, so it can mark the ones that
+  // won't simply install.
   const requested = menu ? listed : options.tools;
   const root = storeRoot(deps.env, deps.homeDir);
   let claudeCode: ClaudeCodeContext | undefined;
@@ -314,6 +316,8 @@ export function describeAction(action: Action): string {
     }
     case "remove":
       return `delete ${action.path}`;
+    case "remove-if-empty":
+      return `delete ${action.path} if it's empty`;
     case "move":
       return `move ${action.from} to ${action.to}`;
   }
@@ -335,7 +339,8 @@ function shellWord(word: string): string {
  * the folder is there; a failed move fails that Tool like a failed fetch.
  * That relies on a Tool that reads the staging folder (Kiro) running before
  * one that keeps it (VS Code), as TOOLS orders them. `finish` deletes the
- * staging folder when nothing moved it, whether the installs succeeded or not.
+ * staging folder when nothing moved it, whether the installs succeeded or not,
+ * and then the plugin's folder in the store if that left it empty.
  */
 class Runner {
   private fetch?: { snapshot: Snapshot; result: Promise<ActionResult> };
@@ -371,18 +376,25 @@ class Runner {
     return this.deps.execute(action);
   }
 
+  // The plugin's folder in the store goes too once nothing is left in it,
+  // so a run that keeps no snapshot leaves nothing behind. Anything still in
+  // it, such as a kept snapshot or another run's staging folder, keeps it.
   async finish(): Promise<void> {
     if (!this.fetch || (await this.kept)?.ok) return;
-    const cleanUp: Action = {
-      kind: "remove",
-      path: this.fetch.snapshot.staging,
-    };
-    const outcome = await this.deps.execute(cleanUp);
+    const { staging } = this.fetch.snapshot;
+    if (await this.cleanUp({ kind: "remove", path: staging })) {
+      await this.cleanUp({ kind: "remove-if-empty", path: dirname(staging) });
+    }
+  }
+
+  private async cleanUp(action: Action): Promise<boolean> {
+    const outcome = await this.deps.execute(action);
     if (!outcome.ok) {
       this.deps.printErr(
-        `Couldn't ${describeAction(cleanUp)}: ${outcome.error.trim()}`,
+        `Couldn't ${describeAction(action)}: ${outcome.error.trim()}`,
       );
     }
+    return outcome.ok;
   }
 }
 

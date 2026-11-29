@@ -43,8 +43,10 @@ export type Action =
   | { kind: "exec"; argv: string[]; onFailure?: Action[] }
   | { kind: "write-file"; path: string; contents: string }
   | { kind: "edit-settings"; file: string; add: string; remove: string[] }
-  // the run's own clean-up of a staging snapshot, never part of a plan
+  // the run's own clean-up of a staging snapshot, then of the plugin's folder
+  // in the store if that leaves it empty; never part of a plan
   | { kind: "remove"; path: string }
+  | { kind: "remove-if-empty"; path: string }
   | { kind: "move"; from: string; to: string };
 
 /** What carrying out one action came to; `error` says why it failed. */

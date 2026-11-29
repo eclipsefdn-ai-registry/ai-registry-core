@@ -38,7 +38,8 @@ const NOTES: Plugin = {
   approvals: [{ organizationId: "acme", date: "2026-01-02" }],
 };
 
-const STORED = `/data/ai-registry/plugins/io.github.acme--notes/${COMMIT}`;
+const PLUGIN_FOLDER = "/data/ai-registry/plugins/io.github.acme--notes";
+const STORED = `${PLUGIN_FOLDER}/${COMMIT}`;
 // The staging suffix is random; the fake records it as `*`.
 const STAGING = `${STORED}.partial-*`;
 const unrandom = (text: string) =>
@@ -158,8 +159,8 @@ function fake(
         const command = unrandom(
           action.kind === "exec"
             ? action.argv.join(" ")
-            : action.kind === "remove"
-              ? `remove ${action.path}`
+            : action.kind === "remove" || action.kind === "remove-if-empty"
+              ? `${action.kind} ${action.path}`
               : action.kind === "move"
                 ? `move ${action.from} ${action.to}`
                 : action.kind === "edit-settings"
@@ -414,6 +415,7 @@ describe("run install plugin", () => {
       MARKETPLACE_ADD,
       PLUGIN_ADD,
       `remove ${STAGING}`,
+      `remove-if-empty ${PLUGIN_FOLDER}`,
     ]);
     // One line per requested Tool, those that could install first.
     assert.deepEqual(
@@ -430,6 +432,7 @@ describe("run install plugin", () => {
         "snapshot",
         `kiro-cli powers install ${STAGING}`,
         `remove ${STAGING}`,
+        `remove-if-empty ${PLUGIN_FOLDER}`,
       ]);
       assert.equal(
         f.stderr.at(-1),
@@ -464,7 +467,32 @@ describe("run install plugin", () => {
         },
       );
       assert.equal(await run(install("--tool", "kiro", "--yes"), f.deps), 1);
+      assert.deepEqual(f.executed.slice(-2), [
+        `remove ${STAGING}`,
+        `remove-if-empty ${PLUGIN_FOLDER}`,
+      ]);
+    });
+
+    it("leaves the plugin's folder alone when the snapshot can't be deleted", async () => {
+      const f = fake({}, { fails: { [`remove ${STAGING}`]: "EACCES" } });
+      assert.equal(await run(install("--tool", "kiro", "--yes"), f.deps), 0);
       assert.equal(f.executed.at(-1), `remove ${STAGING}`);
+      assert.deepEqual(f.stderr.slice(-2), [
+        `Couldn't delete ${STAGING}: EACCES`,
+        "Kiro: installed. Installed power `notes`. It loads in `kiro-cli chat --v3` and the Kiro IDE.",
+      ]);
+    });
+
+    it("says so, and still reports the install, when the plugin's folder can't be deleted", async () => {
+      const f = fake(
+        {},
+        { fails: { [`remove-if-empty ${PLUGIN_FOLDER}`]: "EACCES" } },
+      );
+      assert.equal(await run(install("--tool", "kiro", "--yes"), f.deps), 0);
+      assert.deepEqual(f.stderr.slice(-2), [
+        `Couldn't delete ${PLUGIN_FOLDER} if it's empty: EACCES`,
+        "Kiro: installed. Installed power `notes`. It loads in `kiro-cli chat --v3` and the Kiro IDE.",
+      ]);
     });
 
     it("fails only the Tools that need the snapshot when the fetch fails", async () => {
@@ -482,6 +510,7 @@ describe("run install plugin", () => {
         MARKETPLACE_ADD,
         PLUGIN_ADD,
         `remove ${STAGING}`,
+        `remove-if-empty ${PLUGIN_FOLDER}`,
       ]);
       const report = f.stderr.slice(-4);
       assert.match(report[0]!, /^Kiro: failed\. `fetch .*` failed\.$/);
@@ -595,6 +624,7 @@ describe("run install plugin", () => {
         `kiro-cli powers install ${STAGING}`,
         `move ${STAGING} ${STORED}`,
         `remove ${STAGING}`,
+        `remove-if-empty ${PLUGIN_FOLDER}`,
       ]);
       assert.equal(
         f.stderr.at(-4),

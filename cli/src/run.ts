@@ -28,9 +28,10 @@ after printing who approved it and what the approval targets.
 
 install plugin installs a plugin the AI Registry holds, at the commit that was
 approved, into each Tool named with --tool, after printing who approved it.
-Without --tool, on a terminal, it lists the Tools that can take the plugin and
-what each would do, and asks which to install into; without a terminal, or
-with --yes, it needs --tool. A plugin that isn't an Agent Plugin goes into
+Without --tool, on a terminal, it lists every Tool open to the plugin,
+marking those that need a manual step, already have it, or can't install it
+now (with why), and asks which to install into; without a terminal, or with
+--yes, it needs --tool. A plugin that isn't an Agent Plugin goes into
 Claude Code only. It asks once, listing every command it will run (without
 a terminal, only --yes gets past this), then reports one line per Tool:
 installed, already installed, manual step needed, unavailable or failed. It exits 0 only when every Tool ends installed or

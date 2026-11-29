@@ -67,7 +67,8 @@ commands. Otherwise the Tool is unavailable, with why.
   `$XDG_DATA_HOME/ai-registry/plugins/<id>/<commit>/` (default
   `~/.local/share/ai-registry/`, on every OS; `/` in the id becomes `--`). It
   is fetched at most once per run, into a `.partial-*` folder first. Kiro's
-  copy is deleted afterwards, unless VS Code keeps it in the same run, and a
+  copy is deleted afterwards, unless VS Code keeps it in the same run, along
+  with the plugin's `<id>/` folder if nothing else is left in it, and a
   folder already in the store is used as is and never deleted; VS Code's
   stays, since VS Code reads it from there, and installing a newer approval
   removes the older commit's entry from `chat.pluginLocations`, but not its
