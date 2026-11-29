@@ -21,15 +21,18 @@ import {
 } from "./registry.js";
 
 const USAGE = `Usage: ai-registry install skill <id> [options]
-       ai-registry install plugin <id> --tool <tool>... [options]
+       ai-registry install plugin <id> [--tool <tool>...] [options]
 
 install skill installs a skill the AI Registry holds, through the skills CLI,
 after printing who approved it and what the approval targets.
 
 install plugin installs a plugin the AI Registry holds, at the commit that was
 approved, into each Tool named with --tool, after printing who approved it.
-It asks once, listing every command it will run, then reports one line per
-Tool. It exits 0 only when every Tool ends installed or already installed.
+Without --tool, on a terminal, it lists the Tools that can take the plugin and
+what each would do, and asks which to install into; without a terminal, or
+with --yes, it needs --tool. It asks once, listing every command it will run,
+then reports one line per Tool. It exits 0 only when every Tool ends installed
+or already installed.
 
 Options:
   -y, --yes             Install without asking; for install skill, also let

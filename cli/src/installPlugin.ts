@@ -24,6 +24,7 @@ import {
   type ToolPlan,
 } from "./pluginTools.js";
 import { readText } from "./files.js";
+import { chooseTools, selectable } from "./toolMenu.js";
 import { isUrlRegistry, loadPluginsFeed } from "./registry.js";
 import type { Deps } from "./run.js";
 import { snapshotFor, storeRoot, type Snapshot } from "./snapshotStore.js";
@@ -53,7 +54,8 @@ interface ToolResult {
 /**
  * `install plugin <id>`: installs one approved plugin, at its approved commit,
  * into each requested Tool. Describes the plugin and checks the guardrail
- * before anything else, probes and plans each Tool, asks once for everything
+ * before anything else, probes and plans each Tool (without --tool, every
+ * listed Tool, then asks which on a terminal), asks once for everything
  * that will run, runs it, and reports one line per Tool. Resolves to 0 only
  * when every requested Tool ends installed or already installed.
  */
@@ -84,8 +86,10 @@ export async function installPlugin(
     return 1;
   }
   // No Tool is ever picked for the user: one nobody named could get a plugin
-  // nobody asked it to have.
-  if (!options.tools.length) {
+  // nobody asked it to have. Without --tool, the user picks from a menu, which
+  // takes a terminal and someone at it.
+  const menu = !options.tools.length;
+  if (menu && (!deps.isTTY || options.yes)) {
     deps.printErr(
       `Not installing: say which Tools to install it into with --tool (${TOOLS.join(", ")}).`,
     );
@@ -93,9 +97,11 @@ export async function installPlugin(
   }
 
   const listed = listedTools(plugin);
+  // The menu offers every listed Tool, planned, so it shows what each would do.
+  const requested = menu ? listed : options.tools;
   const root = storeRoot(deps.env, deps.homeDir);
   let claudeCode: ClaudeCodeContext | undefined;
-  if (options.tools.includes("claude-code") && listed.includes("claude-code")) {
+  if (requested.includes("claude-code") && listed.includes("claude-code")) {
     const listing = await pickClaudeCodeListing(
       plugin,
       context,
@@ -125,13 +131,22 @@ export async function installPlugin(
   }
   const snapshot = snapshotFor(root, plugin, randomBytes(4).toString("hex"));
   const probe = await deps.probe(
-    options.tools.filter((tool) => listed.includes(tool)),
+    requested.filter((tool) => listed.includes(tool)),
     snapshot?.stored,
   );
-  const planned = planTools(plugin, options.tools, probe, {
+  let planned = planTools(plugin, requested, probe, {
     snapshot,
     claudeCode,
   });
+  // The menu is skipped when no Tool can be picked: the report then says why
+  // each listed Tool can't install it.
+  if (menu && planned.some(({ plan }) => selectable(plan))) {
+    planned = await chooseTools(planned, deps);
+    if (!planned.length) {
+      deps.printErr("Nothing was installed.");
+      return 1;
+    }
+  }
 
   if (planned.some(({ plan }) => actionsOf(plan).length)) {
     for (const line of confirmationLines(planned)) deps.printErr(line);

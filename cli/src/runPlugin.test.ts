@@ -251,15 +251,129 @@ describe("run install plugin", () => {
     assert.match(f.stderr.join("\n"), /none of eclipse approved it/);
   });
 
-  // The menu is for a later change; until then a run names its Tools.
-  it("refuses without --tool, probing nothing", async () => {
-    const f = fake({ isTTY: true });
-    assert.equal(await run(install("--yes"), f.deps), 1);
-    assert.deepEqual(f.probed, []);
-    assert.match(
-      f.stderr.join("\n"),
-      /--tool \(kiro, claude-code, codex, vscode\)/,
-    );
+  describe("without --tool", () => {
+    it("refuses with --yes, probing nothing", async () => {
+      const f = fake({ isTTY: true });
+      assert.equal(await run(install("--yes"), f.deps), 1);
+      assert.deepEqual(f.probed, []);
+      assert.deepEqual(f.asked, []);
+      assert.match(
+        f.stderr.join("\n"),
+        /--tool \(kiro, claude-code, codex, vscode\)/,
+      );
+    });
+
+    it("refuses without a terminal, probing nothing", async () => {
+      const f = fake({ isTTY: false });
+      assert.equal(await run(install(), f.deps), 1);
+      assert.deepEqual(f.probed, []);
+      assert.deepEqual(f.asked, []);
+      assert.match(f.stderr.join("\n"), /--tool \(kiro, claude-code/);
+    });
+
+    describe("on a terminal, the menu", () => {
+      // NOTES doesn't record its published marketplaces, so Claude Code
+      // can't install it and comes last.
+      const MENU = [
+        "Install it into which Tools?",
+        "  1. Kiro",
+        "  2. Codex",
+        "  3. VS Code",
+        "  4. Claude Code (can't install it: The registry data doesn't record which published marketplaces list this plugin, and Claude Code installs an approved plugin through one.)",
+      ];
+
+      it("lists every Tool the verdict offers, as planned, after probing them", async () => {
+        const f = fake({ isTTY: true }, { answers: ["2"] });
+        await run(install(), f.deps);
+        assert.deepEqual(f.probed, [
+          ["kiro", "claude-code", "codex", "vscode"],
+        ]);
+        const shown = f.stderr.indexOf(MENU[0]!);
+        assert.deepEqual(f.stderr.slice(shown, shown + MENU.length), MENU);
+      });
+
+      it("marks the Tools whose plan isn't simply to install", async () => {
+        const f = fake(
+          { isTTY: true },
+          {
+            answers: [""],
+            probe: { codex: { found: false } },
+          },
+        );
+        await run(install(), f.deps);
+        assert.ok(f.stderr.includes("  2. Codex (manual step needed)"));
+      });
+
+      it("installs into the Tools picked, then confirms and reports only those", async () => {
+        const f = fake({ isTTY: true }, { answers: ["2"] });
+        assert.equal(await run(install(), f.deps), 0);
+        assert.equal(f.asked.length, 1);
+        assert.equal(f.questions.length, 1);
+        assert.deepEqual(f.executed, [MARKETPLACE_ADD, PLUGIN_ADD]);
+        assert.deepEqual(
+          f.stderr.filter((line) => /^[A-Z][\w ]+: /.test(line)).slice(-1),
+          [
+            "Codex: installed. Installed `notes@acme` at the approved commit. Start a new Codex session to use it.",
+          ],
+        );
+        assert.ok(!f.stderr.some((line) => line.startsWith("Kiro: ")));
+      });
+
+      it("installs into every Tool that can on all", async () => {
+        const f = fake({ isTTY: true }, { answers: ["all"] });
+        assert.equal(await run(install(), f.deps), 0);
+        assert.deepEqual(
+          f.stderr.slice(-3).map((line) => line.split(".")[0]),
+          ["Kiro: installed", "Codex: installed", "VS Code: installed"],
+        );
+      });
+
+      it("installs nothing on an empty answer, exiting 1", async () => {
+        const f = fake({ isTTY: true }, { answers: [""] });
+        assert.equal(await run(install(), f.deps), 1);
+        assert.deepEqual(f.executed, []);
+        assert.deepEqual(f.questions, []);
+        assert.match(f.stderr.join("\n"), /Nothing was installed\./);
+      });
+
+      it("installs nothing when the input ends first, exiting 1", async () => {
+        const f = fake({ isTTY: true }, { answers: [] });
+        assert.equal(await run(install(), f.deps), 1);
+        assert.deepEqual(f.executed, []);
+      });
+
+      it("asks again after an answer it can't read", async () => {
+        const f = fake({ isTTY: true }, { answers: ["codex", "5", "2"] });
+        assert.equal(await run(install(), f.deps), 0);
+        assert.equal(f.asked.length, 3);
+        assert.match(f.stderr.join("\n"), /Answer with numbers from 1 to 4/);
+        assert.deepEqual(f.executed, [MARKETPLACE_ADD, PLUGIN_ADD]);
+      });
+
+      it("won't pick a Tool that can't install, and asks again", async () => {
+        const f = fake({ isTTY: true }, { answers: ["2,4", "2"] });
+        assert.equal(await run(install(), f.deps), 0);
+        assert.equal(f.asked.length, 2);
+        assert.ok(
+          f.stderr.includes(
+            "Claude Code can't install it: The registry data doesn't record which published marketplaces list this plugin, and Claude Code installs an approved plugin through one. Pick another.",
+          ),
+        );
+        assert.deepEqual(f.executed, [MARKETPLACE_ADD, PLUGIN_ADD]);
+      });
+
+      // Claude Code can't install NOTES either, so there is nothing to pick.
+      it("offers only Claude Code for a plugin that isn't an Agent Plugin, and isn't shown when none can install", async () => {
+        writeRegistry(registry, [{ ...NOTES, isAgentPlugin: false }]);
+        const f = fake({ isTTY: true }, { answers: ["1"] });
+        assert.equal(await run(install(), f.deps), 1);
+        assert.deepEqual(f.probed, [["claude-code"]]);
+        assert.deepEqual(f.asked, []);
+        assert.deepEqual(f.executed, []);
+        assert.ok(!f.stderr.some((line) => line.includes("Codex")));
+        assert.match(f.stderr.at(-1)!, /^Claude Code: unavailable\. /);
+      });
+    });
   });
 
   describe("the verdict", () => {
@@ -987,7 +1101,10 @@ describe("run install plugin", () => {
       const f = fake();
       assert.equal(await run(["--help"], f.deps), 0);
       const out = f.stderr.join("\n");
-      assert.match(out, /ai-registry install plugin <id> --tool <tool>/);
+      assert.match(
+        out,
+        /ai-registry install plugin <id> \[--tool <tool>\.\.\.\]/,
+      );
       assert.match(out, /kiro, claude-code, codex, vscode/);
     });
   });
