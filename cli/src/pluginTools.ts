@@ -4,6 +4,12 @@
 // by hand: which Tools a verdict gets, and each Tool's unavailable reasons.
 // Keep them in sync. Where the CLI goes further than the website, it is
 // because a terminal can do a step the website can only describe.
+import {
+  type ClaudeCodeContext,
+  type ClaudeInstall,
+  type ClaudeMarketplace,
+  planClaudeCode,
+} from "./claudeCodePlan.js";
 import { type CodexMarketplace, planCodex } from "./codexPlan.js";
 import { planKiro } from "./kiroPlan.js";
 import { planVsCode } from "./vscodePlan.js";
@@ -96,10 +102,24 @@ export interface VsCodeProbe {
   code: CommandProbe;
 }
 
+/** What the probe found of Claude Code. */
+export interface ClaudeCodeProbe {
+  // whether `claude` is on PATH
+  found: boolean;
+  // what `claude plugin marketplace list --json` lists; undefined when that
+  // can't be run or read
+  marketplaces?: ClaudeMarketplace[];
+  // its installed_plugins.json, and the installs in it by plugin; none when
+  // the file is missing, undefined when it can't be read
+  installedFile: string;
+  installed?: Record<string, ClaudeInstall[]>;
+}
+
 /** What the probe found on this machine, for the Tools it was asked about. */
 export interface Probe {
   // whether git is on PATH, asked only for the Tools that need a snapshot
   git?: boolean;
+  claudeCode?: ClaudeCodeProbe;
   codex?: CommandProbe;
   // the marketplaces in Codex's config.toml, by name; none when unreadable
   codexMarketplaces?: Record<string, CodexMarketplace>;
@@ -115,6 +135,9 @@ export interface Probe {
 export interface PlanContext {
   // the snapshot this run would fetch; undefined without a commit
   snapshot?: Snapshot;
+  // the organization picked for Claude Code, and what its marketplace needs;
+  // undefined when Claude Code isn't planned
+  claudeCode?: ClaudeCodeContext;
 }
 
 export interface PlannedTool {
@@ -137,20 +160,13 @@ export function listedTools(plugin: Pick<Plugin, "isAgentPlugin">): ToolId[] {
 const NOT_LISTED =
   "This plugin isn't an Agent Plugin, so the registry offers it for Claude Code only.";
 
-function notYet(label: string): () => ToolPlan {
-  return () => ({
-    kind: "unavailable",
-    reason: `This CLI doesn't install plugins into ${label} yet.`,
-  });
-}
-
 // One planner per Tool. A new Tool is a planner here and an entry in TOOLS.
 const PLANNERS: Record<
   ToolId,
   (plugin: Plugin, probe: Probe, context: PlanContext) => ToolPlan
 > = {
   kiro: planKiro,
-  "claude-code": notYet("Claude Code"),
+  "claude-code": planClaudeCode,
   codex: (plugin, probe) =>
     planCodex(plugin, probe.codex ?? { found: false }, probe.codexMarketplaces),
   vscode: planVsCode,

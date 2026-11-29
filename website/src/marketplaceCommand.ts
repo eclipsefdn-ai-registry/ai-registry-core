@@ -1,3 +1,6 @@
+// cli/src/claudeCodePlan.ts mirrors the marketplace path by hand, in
+// orgMarketplaceLocation: change both.
+
 /**
  * Builds the `claude plugin marketplace add` command for a marketplace the
  * registry publishes: one organization's, or the aggregate when no organization

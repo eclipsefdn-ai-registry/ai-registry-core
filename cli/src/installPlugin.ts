@@ -1,4 +1,10 @@
 import { randomBytes } from "node:crypto";
+import {
+  claudeCodeBlocked,
+  claudeCodeCandidates,
+  type ClaudeCodeContext,
+  orgMarketplaceLocation,
+} from "./claudeCodePlan.js";
 import { sourceTreeUrl } from "./cliSource.js";
 import { approvalLines, field, organizationNamer } from "./describeSkill.js";
 import {
@@ -17,10 +23,11 @@ import {
   type ToolId,
   type ToolPlan,
 } from "./pluginTools.js";
-import { loadPluginsFeed } from "./registry.js";
+import { readText } from "./files.js";
+import { isUrlRegistry, loadPluginsFeed } from "./registry.js";
 import type { Deps } from "./run.js";
 import { snapshotFor, storeRoot, type Snapshot } from "./snapshotStore.js";
-import type { Plugin, PluginsFeed } from "./types.js";
+import type { Plugin, PluginsFeed, PublishedMarketplace } from "./types.js";
 import { PLUGIN_LOCATIONS } from "./vscodeSettings.js";
 
 export interface PluginInstallOptions {
@@ -86,16 +93,45 @@ export async function installPlugin(
   }
 
   const listed = listedTools(plugin);
-  const snapshot = snapshotFor(
-    storeRoot(deps.env, deps.homeDir),
-    plugin,
-    randomBytes(4).toString("hex"),
-  );
+  const root = storeRoot(deps.env, deps.homeDir);
+  let claudeCode: ClaudeCodeContext | undefined;
+  if (options.tools.includes("claude-code") && listed.includes("claude-code")) {
+    const listing = await pickClaudeCodeListing(
+      plugin,
+      context,
+      options,
+      orgName,
+      deps,
+    );
+    if (listing === null) {
+      deps.printErr("Nothing was installed.");
+      return 1;
+    }
+    claudeCode = {
+      listing,
+      requireApprovalFrom: context.guardrail.requireApprovalFrom,
+      orgName,
+      registry,
+      storeRoot: root,
+      // A local registry's marketplace is copied, so it is read here.
+      ...(listing && !isUrlRegistry(registry)
+        ? {
+            localFile: await readText(
+              orgMarketplaceLocation(registry, listing.orgId),
+            ),
+          }
+        : {}),
+    };
+  }
+  const snapshot = snapshotFor(root, plugin, randomBytes(4).toString("hex"));
   const probe = await deps.probe(
     options.tools.filter((tool) => listed.includes(tool)),
     snapshot?.stored,
   );
-  const planned = planTools(plugin, options.tools, probe, { snapshot });
+  const planned = planTools(plugin, options.tools, probe, {
+    snapshot,
+    claudeCode,
+  });
 
   if (planned.some(({ plan }) => actionsOf(plan).length)) {
     for (const line of confirmationLines(planned)) deps.printErr(line);
@@ -114,6 +150,64 @@ export async function installPlugin(
   )
     ? 0
     : 1;
+}
+
+/**
+ * The organization whose published marketplace Claude Code installs from:
+ * the first the guardrail accepts among those listing the plugin. With the
+ * guardrail off and several to choose from, the user picks on a terminal,
+ * since subscribing to a marketplace is trusting its organization; without
+ * one, or with --yes, it is the first. Nobody is asked when Claude Code can't
+ * install the plugin anyway. Undefined when there is none to pick, null when
+ * the input ended before an answer.
+ */
+async function pickClaudeCodeListing(
+  plugin: Plugin,
+  context: InstallContext,
+  options: PluginInstallOptions,
+  orgName: (id: string) => string,
+  deps: Pick<Deps, "isTTY" | "ask" | "printErr">,
+): Promise<PublishedMarketplace | undefined | null> {
+  const { requireApprovalFrom } = context.guardrail;
+  const candidates = claudeCodeCandidates(plugin, requireApprovalFrom);
+  if (
+    candidates.length < 2 ||
+    requireApprovalFrom !== "off" ||
+    !deps.isTTY ||
+    options.yes ||
+    claudeCodeBlocked(plugin)
+  ) {
+    return candidates[0];
+  }
+  deps.printErr(
+    "Several organizations publish this plugin in their marketplace. Claude Code installs it from the one you pick:",
+  );
+  candidates.forEach(({ orgId, marketplaceName }, i) =>
+    deps.printErr(
+      `  ${i + 1}. ${orgName(orgId)} (${orgId}): ${marketplaceName}`,
+    ),
+  );
+  for (;;) {
+    const answer = await deps.ask(
+      `Which organization's marketplace? [1-${candidates.length}, Enter for 1] `,
+    );
+    if (answer === undefined) return null;
+    const picked = pickedIndex(answer, candidates.length);
+    if (picked !== undefined) return candidates[picked];
+    deps.printErr(`Answer with a number from 1 to ${candidates.length}.`);
+  }
+}
+
+/**
+ * The index an answer to a numbered question picks among `count` choices:
+ * a number from 1, or nothing for the first. Undefined for anything else.
+ */
+export function pickedIndex(answer: string, count: number): number | undefined {
+  const trimmed = answer.trim();
+  if (!trimmed) return 0;
+  if (!/^\d+$/.test(trimmed)) return undefined;
+  const picked = Number(trimmed);
+  return picked >= 1 && picked <= count ? picked - 1 : undefined;
 }
 
 /**

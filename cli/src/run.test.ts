@@ -67,6 +67,7 @@ function fake(overrides: Partial<Deps> = {}, exitCode = 0): Fake {
         installs.push(args);
         return exitCode;
       },
+      ask: async () => undefined,
       probe: async () => ({}),
       execute: async () => ({ ok: true }),
       ...overrides,

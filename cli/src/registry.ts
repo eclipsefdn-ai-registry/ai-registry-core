@@ -16,16 +16,29 @@ export function resolveRegistry(
   return flag || env.AI_REGISTRY_URL || DEFAULT_REGISTRY;
 }
 
+/** Whether a registry is an http(s) base URL rather than a local directory. */
+export function isUrlRegistry(registry: string): boolean {
+  return /^https?:\/\//.test(registry);
+}
+
+/**
+ * Where a file of the published feed is in a registry: its URL under a base
+ * URL, with or without a trailing slash, or its path in a local directory.
+ */
+export function feedLocation(registry: string, file: string): string {
+  return isUrlRegistry(registry)
+    ? new URL(file, registry.endsWith("/") ? registry : `${registry}/`).href
+    : join(registry, file);
+}
+
 /**
  * Reads one file of the published feed from a registry: an http(s) base URL,
  * or a local directory such as the dist/api/v1/ consolidation writes. Throws
  * an error naming the location it couldn't read.
  */
 async function readFeedFile(registry: string, file: string): Promise<unknown> {
-  const isUrl = /^https?:\/\//.test(registry);
-  const location = isUrl
-    ? new URL(file, registry.endsWith("/") ? registry : `${registry}/`).href
-    : join(registry, file);
+  const isUrl = isUrlRegistry(registry);
+  const location = feedLocation(registry, file);
   let text: string;
   try {
     if (isUrl) {

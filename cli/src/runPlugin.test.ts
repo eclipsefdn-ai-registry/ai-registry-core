@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type {
@@ -10,6 +10,7 @@ import type {
   ToolId,
   VsCodeProbe,
 } from "./pluginTools.js";
+import { pickedIndex } from "./installPlugin.js";
 import { run, type Deps } from "./run.js";
 import type { Plugin } from "./types.js";
 
@@ -52,6 +53,8 @@ const VSCODE: VsCodeProbe = {
   code: { found: true, output: "1.146.0\nabc123\nx64\n" },
 };
 
+const CLAUDE_INSTALLED = "/home/me/.claude/plugins/installed_plugins.json";
+
 const MARKETPLACE_ADD = `codex plugin marketplace add acme/plugins --ref ${COMMIT}`;
 const PLUGIN_ADD = "codex plugin add notes@acme";
 
@@ -59,8 +62,20 @@ function writeRegistry(dir: string, plugins: Plugin[]): void {
   writeFileSync(join(dir, "plugins.json"), JSON.stringify({ plugins }));
   writeFileSync(
     join(dir, "organizations.json"),
-    JSON.stringify({ organizations: [{ id: "acme", name: "Acme" }] }),
+    JSON.stringify({
+      organizations: [
+        { id: "acme", name: "Acme" },
+        { id: "beta", name: "Beta" },
+      ],
+    }),
   );
+  for (const org of ["acme", "beta"]) {
+    mkdirSync(join(dir, "orgs", org), { recursive: true });
+    writeFileSync(
+      join(dir, "orgs", org, "marketplace.json"),
+      `{"name":"ai-registry-${org}"}`,
+    );
+  }
 }
 
 interface Fake {
@@ -69,6 +84,8 @@ interface Fake {
   probed: ToolId[][];
   executed: string[];
   questions: string[];
+  // what was asked through ask, other than the confirmation
+  asked: string[];
 }
 
 /**
@@ -83,17 +100,25 @@ function fake(
   {
     probe = {},
     fails = {},
-  }: { probe?: Probe; fails?: Record<string, string> } = {},
+    answers = [],
+  }: {
+    probe?: Probe;
+    fails?: Record<string, string>;
+    // what ask answers, in turn; input closed once they run out
+    answers?: string[];
+  } = {},
 ): Fake {
   const stderr: string[] = [];
   const probed: ToolId[][] = [];
   const executed: string[] = [];
   const questions: string[] = [];
+  const asked: string[] = [];
   return {
     stderr,
     probed,
     executed,
     questions,
+    asked,
     deps: {
       env: { XDG_DATA_HOME: "/data" },
       cwd: join(tmpdir(), "ai-registry-cli-no-project"),
@@ -103,6 +128,10 @@ function fake(
       confirm: async (question) => {
         questions.push(question);
         return true;
+      },
+      ask: async (question) => {
+        asked.push(question);
+        return answers.shift();
       },
       runSkills: async () => {
         throw new Error("install plugin never runs the skills CLI");
@@ -114,6 +143,12 @@ function fake(
           codex: { found: true, output: "codex-cli 0.171.0\n" },
           kiro: { found: true, output: "kiro-cli 3.5.0\n" },
           kiroPowers: [],
+          claudeCode: {
+            found: true,
+            marketplaces: [],
+            installedFile: CLAUDE_INSTALLED,
+            installed: {},
+          },
           vscode: VSCODE,
           snapshotStored: false,
           ...probe,
@@ -129,7 +164,9 @@ function fake(
                 ? `move ${action.from} ${action.to}`
                 : action.kind === "edit-settings"
                   ? `edit ${action.file}`
-                  : action.kind,
+                  : action.kind === "write-file"
+                    ? `write ${action.path}`
+                    : action.kind,
         );
         executed.push(command);
         return command in fails
@@ -705,6 +742,209 @@ describe("run install plugin", () => {
     );
   });
 
+  describe("Claude Code", () => {
+    const ACME = {
+      orgId: "acme",
+      marketplaceName: "ai-registry-acme",
+      entryName: "io.github.acme.notes",
+    };
+    const BETA = {
+      orgId: "beta",
+      marketplaceName: "ai-registry-beta",
+      entryName: "io.github.acme.notes",
+    };
+    const SHARED: Plugin = {
+      ...NOTES,
+      publishedMarketplaces: [ACME, BETA],
+      approvals: [
+        { organizationId: "acme", date: "2026-01-02" },
+        { organizationId: "beta", date: "2026-01-03" },
+      ],
+    };
+    const copyOf = (org: string) =>
+      `/data/ai-registry/marketplaces/${org}/.claude-plugin/marketplace.json`;
+    const steps = (org: string) => [
+      `write ${copyOf(org)}`,
+      `claude plugin marketplace add /data/ai-registry/marketplaces/${org}`,
+      `claude plugin install io.github.acme.notes@ai-registry-${org} --scope user`,
+    ];
+    beforeEach(() => writeRegistry(registry, [SHARED]));
+
+    it("copies the organization's marketplace from a local registry, adds it and installs the entry", async () => {
+      const f = fake();
+      const code = await run(install("--tool", "claude-code", "--yes"), f.deps);
+      assert.equal(code, 0);
+      assert.deepEqual(f.executed, steps("acme"));
+      assert.equal(
+        f.stderr.at(-1),
+        "Claude Code: installed. Installed `io.github.acme.notes@ai-registry-acme` from Acme's marketplace. It loads the next time Claude Code starts, or run `/reload-plugins` in a running session.",
+      );
+    });
+
+    it("lists the copy, the commands and the organization in the confirmation", async () => {
+      const f = fake({ isTTY: true }, { answers: ["1"] });
+      await run(install("--tool", "claude-code"), f.deps);
+      const asked = f.stderr.indexOf("Claude Code will run:");
+      assert.deepEqual(f.stderr.slice(asked, asked + 5), [
+        "Claude Code will run:",
+        ...steps("acme").map((step) => `  ${step}`),
+        "  Note: From Acme's published marketplace `ai-registry-acme`.",
+      ]);
+    });
+
+    describe("picking the organization", () => {
+      it("takes the first the guardrail accepts, asking nothing", async () => {
+        const f = fake({ isTTY: true });
+        const code = await run(
+          install("--tool", "claude-code", "--require-approval-from", "beta"),
+          f.deps,
+        );
+        assert.equal(code, 0);
+        assert.deepEqual(f.asked, []);
+        assert.deepEqual(f.executed, steps("beta"));
+      });
+
+      it("asks on a terminal with the guardrail off", async () => {
+        const f = fake({ isTTY: true }, { answers: ["2"] });
+        assert.equal(await run(install("--tool", "claude-code"), f.deps), 0);
+        assert.equal(f.asked.length, 1);
+        const out = f.stderr.join("\n");
+        assert.match(out, /1\. Acme \(acme\): ai-registry-acme/);
+        assert.match(out, /2\. Beta \(beta\): ai-registry-beta/);
+        assert.deepEqual(f.executed, steps("beta"));
+      });
+
+      it("takes the first on Enter, and asks again after an answer it can't read", async () => {
+        const f = fake({ isTTY: true }, { answers: ["3", "beta", ""] });
+        assert.equal(await run(install("--tool", "claude-code"), f.deps), 0);
+        assert.equal(f.asked.length, 3);
+        assert.deepEqual(f.executed, steps("acme"));
+      });
+
+      it("installs nothing when the input ends before an answer", async () => {
+        const f = fake({ isTTY: true }, { answers: [] });
+        assert.equal(await run(install("--tool", "claude-code"), f.deps), 1);
+        assert.deepEqual(f.probed, []);
+        assert.deepEqual(f.executed, []);
+        assert.match(f.stderr.join("\n"), /Nothing was installed\./);
+      });
+
+      it("takes the first without a terminal", async () => {
+        const f = fake({ isTTY: false });
+        await run(install("--tool", "claude-code", "--yes"), f.deps);
+        assert.deepEqual(f.asked, []);
+        assert.deepEqual(f.executed, steps("acme"));
+      });
+
+      it("takes the first with --yes", async () => {
+        const f = fake({ isTTY: true });
+        await run(install("--tool", "claude-code", "--yes"), f.deps);
+        assert.deepEqual(f.asked, []);
+        assert.deepEqual(f.executed, steps("acme"));
+      });
+
+      it("asks nothing when only one organization lists it", async () => {
+        writeRegistry(registry, [{ ...SHARED, publishedMarketplaces: [BETA] }]);
+        const f = fake({ isTTY: true });
+        await run(install("--tool", "claude-code"), f.deps);
+        assert.deepEqual(f.asked, []);
+        assert.deepEqual(f.executed, steps("beta"));
+      });
+
+      it("asks nothing when Claude Code can't install it anyway", async () => {
+        writeRegistry(registry, [
+          {
+            ...SHARED,
+            source: { ...SHARED.source, commit: COMMIT.slice(0, 7) },
+          },
+        ]);
+        const f = fake({ isTTY: true });
+        assert.equal(await run(install("--tool", "claude-code"), f.deps), 1);
+        assert.deepEqual(f.asked, []);
+      });
+
+      it("asks nothing when Claude Code isn't requested", async () => {
+        const f = fake({ isTTY: true });
+        await run(install("--tool", "codex"), f.deps);
+        assert.deepEqual(f.asked, []);
+      });
+
+      it("is unavailable when the guardrail accepts none of the organizations listing it", async () => {
+        writeRegistry(registry, [{ ...SHARED, publishedMarketplaces: [BETA] }]);
+        const f = fake();
+        const code = await run(
+          install(
+            "--tool",
+            "claude-code",
+            "--yes",
+            "--require-approval-from",
+            "acme",
+          ),
+          f.deps,
+        );
+        assert.equal(code, 1);
+        assert.deepEqual(f.executed, []);
+        assert.equal(
+          f.stderr.at(-1),
+          "Claude Code: unavailable. No organization the guardrail accepts (acme) lists this plugin in its published marketplace, and Claude Code installs an approved plugin through one. It's listed by Beta (beta).",
+        );
+      });
+    });
+
+    it("writes the copy and gives both steps when claude is missing, exiting 1", async () => {
+      const f = fake(
+        { isTTY: true },
+        {
+          answers: [""],
+          probe: {
+            claudeCode: {
+              found: false,
+              installedFile: CLAUDE_INSTALLED,
+              installed: {},
+            },
+          },
+        },
+      );
+      assert.equal(await run(install("--tool", "claude-code"), f.deps), 1);
+      // The copy is something that runs, so it is confirmed first.
+      assert.equal(f.questions.length, 1);
+      assert.deepEqual(f.executed, [`write ${copyOf("acme")}`]);
+      assert.deepEqual(f.stderr.slice(-3), [
+        "Claude Code: manual step needed. `claude` wasn't found on PATH.",
+        "  1. claude plugin marketplace add /data/ai-registry/marketplaces/acme",
+        "  2. claude plugin install io.github.acme.notes@ai-registry-acme",
+      ]);
+    });
+
+    it("is already installed at the approved commit, asking nothing", async () => {
+      const f = fake(
+        { isTTY: true },
+        {
+          answers: [""],
+          probe: {
+            claudeCode: {
+              found: true,
+              marketplaces: [],
+              installedFile: CLAUDE_INSTALLED,
+              installed: {
+                "io.github.acme.notes@ai-registry-acme": [
+                  { scope: "user", gitCommitSha: COMMIT },
+                ],
+              },
+            },
+          },
+        },
+      );
+      assert.equal(await run(install("--tool", "claude-code"), f.deps), 0);
+      assert.deepEqual(f.questions, []);
+      assert.deepEqual(f.executed, []);
+      assert.equal(
+        f.stderr.at(-1),
+        "Claude Code: already installed. `io.github.acme.notes@ai-registry-acme` is already installed at the approved commit.",
+      );
+    });
+  });
+
   describe("usage", () => {
     for (const [what, flags, message] of [
       [
@@ -751,4 +991,22 @@ describe("run install plugin", () => {
       assert.match(out, /kiro, claude-code, codex, vscode/);
     });
   });
+});
+
+describe("pickedIndex", () => {
+  for (const [answer, picked] of [
+    ["", 0],
+    ["  ", 0],
+    ["1", 0],
+    [" 3 ", 2],
+    ["0", undefined],
+    ["4", undefined],
+    ["1.5", undefined],
+    ["-1", undefined],
+    ["acme", undefined],
+  ] as const) {
+    it(`reads ${JSON.stringify(answer)} among 3 as ${picked}`, () => {
+      assert.equal(pickedIndex(answer, 3), picked);
+    });
+  }
 });

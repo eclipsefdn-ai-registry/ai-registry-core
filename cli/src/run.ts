@@ -44,6 +44,8 @@ Options:
                         Kiro needs git and kiro-cli ${MIN_KIRO_TEXT} or later on
                         PATH; without kiro-cli, a github.com plugin gets the
                         Kiro IDE's import step to take yourself.
+                        Claude Code needs claude on PATH, or the steps are
+                        printed for you to run.
                         Codex needs codex ${MIN_CODEX_TEXT} or later on PATH, or the
                         steps are printed for you to run.
                         VS Code needs git and its user settings folder, and
@@ -70,6 +72,15 @@ has its copy, and keeps it for VS Code, which reads it from there: it adds the
 folder to chat.pluginLocations in the user settings.json of VS Code's default
 profile, removing this plugin's entries for other commits.
 
+For Claude Code, install plugin adds the marketplace the registry publishes for
+an organization that approved the plugin, or updates it when it is already
+added, and installs the plugin from it at user scope. The organization is the
+first one --require-approval-from accepts; with the guardrail off and several
+to choose from, you are asked on a terminal. From a local registry directory,
+the organization's marketplace file is copied to
+$XDG_DATA_HOME/ai-registry/marketplaces/<org>/.claude-plugin/ first, and added
+from there.
+
 Config files hold JSON: {"requireApprovalFrom": ["eclipse", "anthropic"]}
 or {"requireApprovalFrom": "off"}. $XDG_CONFIG_HOME replaces ~/.config.`;
 
@@ -82,6 +93,9 @@ export interface Deps {
   isTTY: boolean;
   printErr: (line: string) => void;
   confirm: (question: string) => Promise<boolean>;
+  // asks a question on the terminal, resolving to the line answered, or to
+  // undefined when the input ends first
+  ask: (question: string) => Promise<string | undefined>;
   // runs the skills CLI with these arguments, resolving to its exit code
   runSkills: (args: string[]) => Promise<number>;
   // finds out what install plugin's planners need to know about these Tools

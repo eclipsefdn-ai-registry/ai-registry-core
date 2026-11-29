@@ -13,17 +13,22 @@ import {
 } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
+import {
+  parseClaudeInstalled,
+  parseClaudeMarketplaces,
+} from "./claudeCodePlan.js";
 import { parseCodexMarketplaces } from "./codexPlan.js";
 import { parseKiroInstalled } from "./kiroPlan.js";
 import type {
   Action,
   ActionResult,
+  ClaudeCodeProbe,
   CommandProbe,
-  FileRead,
   KiroPower,
   Probe,
   ToolId,
 } from "./pluginTools.js";
+import { readText } from "./files.js";
 import type { Snapshot } from "./snapshotStore.js";
 import { vsCodeUserFolder } from "./vscodePlan.js";
 import { editPluginLocations } from "./vscodeSettings.js";
@@ -83,6 +88,8 @@ export async function probe(tools: ToolId[], stored?: string): Promise<Probe> {
     result.git = (await probeVersion("git")).found;
     result.snapshotStored = stored !== undefined && (await isDirectory(stored));
   }
+  if (tools.includes("claude-code"))
+    result.claudeCode = await probeClaudeCode();
   if (tools.includes("codex")) {
     result.codex = await probeVersion("codex");
     result.codexMarketplaces = parseCodexMarketplaces(
@@ -119,20 +126,35 @@ async function isDirectory(path: string): Promise<boolean> {
   }
 }
 
-async function readText(path: string): Promise<FileRead> {
-  try {
-    return { kind: "read", text: await readFile(path, "utf-8") };
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "ENOENT"
-      ? { kind: "missing" }
-      : { kind: "unreadable", error: (error as Error).message };
-  }
-}
-
 // Where a Tool keeps its state: $<variable> when absolute, else ~/<folder>.
 function toolHome(variable: string, folder: string): string {
   const value = process.env[variable];
   return value && isAbsolute(value) ? value : join(homedir(), folder);
+}
+
+// Claude Code's marketplaces, from its own CLI, and its installed plugins,
+// from the file under $CLAUDE_CONFIG_DIR (default ~/.claude) that alone
+// records the commit each was installed at.
+async function probeClaudeCode(): Promise<ClaudeCodeProbe> {
+  const installedFile = join(
+    toolHome("CLAUDE_CONFIG_DIR", ".claude"),
+    "plugins",
+    "installed_plugins.json",
+  );
+  const installed = parseClaudeInstalled(await readText(installedFile));
+  const listed = await runCommand(
+    ["claude", "plugin", "marketplace", "list", "--json"],
+    true,
+  );
+  if (!listed) return { found: false, installedFile, installed };
+  return {
+    found: true,
+    ...(listed.code === 0
+      ? { marketplaces: parseClaudeMarketplaces(listed.stdout) }
+      : {}),
+    installedFile,
+    installed,
+  };
 }
 
 // Kiro keeps its state under $KIRO_HOME, ~/.kiro by default.
@@ -162,11 +184,10 @@ export async function execute(action: Action): Promise<ActionResult> {
         return { ok: true };
       case "edit-settings":
         return await editSettings(action.file, action.add, action.remove);
-      default:
-        return {
-          ok: false,
-          error: `This CLI can't carry out a ${action.kind} action yet.`,
-        };
+      case "write-file":
+        await mkdir(dirname(action.path), { recursive: true });
+        await writeFile(action.path, action.contents, "utf-8");
+        return { ok: true };
     }
   } catch (error) {
     return { ok: false, error: (error as Error).message };

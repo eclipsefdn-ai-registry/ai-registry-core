@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { confirm } from "./confirm.js";
+import { ask, confirm } from "./confirm.js";
 import { run } from "./run.js";
 import { installerEnv } from "./skillsAdd.js";
 import { execute, probe } from "./system.js";
@@ -24,6 +24,7 @@ process.exitCode = await run(process.argv.slice(2), {
   isTTY: Boolean(process.stdin.isTTY && process.stderr.isTTY),
   printErr: (line) => console.error(line),
   confirm: (question) => confirm(question, process.stdin, process.stderr),
+  ask: (question) => ask(question, process.stdin, process.stderr),
   runSkills: (args) =>
     new Promise((resolve) => {
       const child = spawn(process.execPath, [SKILLS_BIN, ...args], {
