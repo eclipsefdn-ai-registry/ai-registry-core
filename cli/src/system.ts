@@ -13,6 +13,7 @@ import {
 } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
+import { parseCodexMarketplaces } from "./codexPlan.js";
 import { parseKiroInstalled } from "./kiroPlan.js";
 import type {
   Action,
@@ -82,7 +83,12 @@ export async function probe(tools: ToolId[], stored?: string): Promise<Probe> {
     result.git = (await probeVersion("git")).found;
     result.snapshotStored = stored !== undefined && (await isDirectory(stored));
   }
-  if (tools.includes("codex")) result.codex = await probeVersion("codex");
+  if (tools.includes("codex")) {
+    result.codex = await probeVersion("codex");
+    result.codexMarketplaces = parseCodexMarketplaces(
+      await readText(join(toolHome("CODEX_HOME", ".codex"), "config.toml")),
+    );
+  }
   if (tools.includes("kiro")) {
     result.kiro = await probeVersion("kiro-cli");
     result.kiroPowers = await readKiroPowers();
@@ -123,11 +129,15 @@ async function readText(path: string): Promise<FileRead> {
   }
 }
 
+// Where a Tool keeps its state: $<variable> when absolute, else ~/<folder>.
+function toolHome(variable: string, folder: string): string {
+  const value = process.env[variable];
+  return value && isAbsolute(value) ? value : join(homedir(), folder);
+}
+
 // Kiro keeps its state under $KIRO_HOME, ~/.kiro by default.
 async function readKiroPowers(): Promise<KiroPower[] | undefined> {
-  const kiroHome = process.env.KIRO_HOME;
-  const home =
-    kiroHome && isAbsolute(kiroHome) ? kiroHome : join(homedir(), ".kiro");
+  const home = toolHome("KIRO_HOME", ".kiro");
   try {
     return parseKiroInstalled(
       await readFile(join(home, "powers", "installed.json"), "utf-8"),

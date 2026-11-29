@@ -622,6 +622,89 @@ describe("run install plugin", () => {
     ]);
   });
 
+  describe("moving a Codex marketplace pinned to another commit", () => {
+    const OLD = "0123456789abcdef0123456789abcdef01234567";
+    const REMOVE = "codex plugin marketplace remove acme";
+    const RESTORE = `codex plugin marketplace add acme/plugins --ref ${OLD}`;
+    const pinned: Probe = {
+      codexMarketplaces: {
+        acme: { source: "https://github.com/acme/plugins.git", ref: OLD },
+      },
+    };
+
+    it("says so in the confirmation, with the command that would restore it", async () => {
+      const f = fake({ isTTY: true }, { probe: pinned });
+      assert.equal(await run(install("--tool", "codex"), f.deps), 0);
+      assert.deepEqual(f.executed, [REMOVE, MARKETPLACE_ADD, PLUGIN_ADD]);
+      const out = f.stderr.join("\n");
+      assert.match(
+        out,
+        new RegExp(
+          `Codex will run:\n  ${REMOVE}\n  ${MARKETPLACE_ADD}\n    if it fails: ${RESTORE}\n  ${PLUGIN_ADD}\n  Note: Moves the Codex marketplace \`acme\` from \`${OLD}\` to the approved commit\\.`,
+        ),
+      );
+    });
+
+    it("puts the old pin back once when the add fails, and fails Codex", async () => {
+      const f = fake(
+        {},
+        {
+          probe: pinned,
+          fails: { [MARKETPLACE_ADD]: "It exited 1.\nerror: no such ref\n" },
+        },
+      );
+      assert.equal(await run(install("--tool", "codex", "--yes"), f.deps), 1);
+      assert.deepEqual(f.executed, [REMOVE, MARKETPLACE_ADD, RESTORE]);
+      assert.deepEqual(f.stderr.slice(-4), [
+        `Codex: failed. \`${MARKETPLACE_ADD}\` failed.`,
+        "  It exited 1.",
+        "  error: no such ref",
+        `  Put back what it replaced with \`${RESTORE}\`.`,
+      ]);
+    });
+
+    it("prints the restore command when putting it back fails too", async () => {
+      const f = fake(
+        {},
+        {
+          probe: pinned,
+          fails: {
+            [MARKETPLACE_ADD]: "It exited 1.\n",
+            [RESTORE]: "It exited 1.\nerror: offline\n",
+          },
+        },
+      );
+      assert.equal(await run(install("--tool", "codex", "--yes"), f.deps), 1);
+      assert.deepEqual(f.executed, [REMOVE, MARKETPLACE_ADD, RESTORE]);
+      assert.deepEqual(f.stderr.slice(-5), [
+        `Codex: failed. \`${MARKETPLACE_ADD}\` failed.`,
+        "  It exited 1.",
+        `  Putting back what it replaced failed too; run \`${RESTORE}\` to do it by hand.`,
+        "    It exited 1.",
+        "    error: offline",
+      ]);
+    });
+  });
+
+  it("skips the add for a Codex marketplace already at the approved commit", async () => {
+    const f = fake(
+      {},
+      {
+        probe: {
+          codexMarketplaces: {
+            acme: { source: "acme/plugins", ref: COMMIT },
+          },
+        },
+      },
+    );
+    assert.equal(await run(install("--tool", "codex", "--yes"), f.deps), 0);
+    assert.deepEqual(f.executed, [PLUGIN_ADD]);
+    assert.match(
+      f.stderr.join("\n"),
+      /Note: The Codex marketplace `acme` is already added at the approved commit/,
+    );
+  });
+
   describe("usage", () => {
     for (const [what, flags, message] of [
       [

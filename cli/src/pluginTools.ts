@@ -4,7 +4,7 @@
 // by hand: which Tools a verdict gets, and each Tool's unavailable reasons.
 // Keep them in sync. Where the CLI goes further than the website, it is
 // because a terminal can do a step the website can only describe.
-import { planCodex } from "./codexPlan.js";
+import { type CodexMarketplace, planCodex } from "./codexPlan.js";
 import { planKiro } from "./kiroPlan.js";
 import { planVsCode } from "./vscodePlan.js";
 import type { Snapshot } from "./snapshotStore.js";
@@ -32,8 +32,8 @@ export type Action =
   // Tools ask; at the end of the run it is kept in the store if any Tool asked
   // to keep it, and deleted otherwise
   | { kind: "snapshot"; snapshot: Snapshot; keep: boolean }
-  // run with stdin from /dev/null; onFailure runs once this fails, to undo
-  // what the actions before it did
+  // run with stdin from /dev/null; onFailure runs once if this fails, to put
+  // back what the actions before it undid, and the Tool still fails
   | { kind: "exec"; argv: string[]; onFailure?: Action[] }
   | { kind: "write-file"; path: string; contents: string }
   | { kind: "edit-settings"; file: string; add: string; remove: string[] }
@@ -101,6 +101,8 @@ export interface Probe {
   // whether git is on PATH, asked only for the Tools that need a snapshot
   git?: boolean;
   codex?: CommandProbe;
+  // the marketplaces in Codex's config.toml, by name; none when unreadable
+  codexMarketplaces?: Record<string, CodexMarketplace>;
   kiro?: CommandProbe;
   // the powers Kiro has installed; undefined when that can't be read
   kiroPowers?: KiroPower[];
@@ -149,7 +151,8 @@ const PLANNERS: Record<
 > = {
   kiro: planKiro,
   "claude-code": notYet("Claude Code"),
-  codex: (plugin, probe) => planCodex(plugin, probe.codex ?? { found: false }),
+  codex: (plugin, probe) =>
+    planCodex(plugin, probe.codex ?? { found: false }, probe.codexMarketplaces),
   vscode: planVsCode,
 };
 

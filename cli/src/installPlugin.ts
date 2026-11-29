@@ -165,7 +165,12 @@ export function confirmationLines(planned: PlannedTool[]): string[] {
     );
     if (!actions.length) continue;
     lines.push(`${TOOL_LABELS[tool]} will run:`);
-    for (const action of actions) lines.push(`  ${describeAction(action)}`);
+    for (const action of actions) {
+      lines.push(`  ${describeAction(action)}`);
+      for (const undo of undoOf(action)) {
+        lines.push(`    if it fails: ${describeAction(undo)}`);
+      }
+    }
     if (plan.kind === "run") {
       for (const note of plan.notes) lines.push(`  Note: ${note}`);
       for (const warning of plan.warnings) lines.push(`  Warning: ${warning}`);
@@ -291,11 +296,10 @@ async function carryOut(
   for (const action of actionsOf(plan)) {
     const outcome = await runner.execute(action);
     if (outcome.ok) continue;
-    return result(
-      "failed",
-      `\`${describeAction(action)}\` failed.`,
-      errorLines(outcome.error),
-    );
+    return result("failed", `\`${describeAction(action)}\` failed.`, [
+      ...errorLines(outcome.error),
+      ...(await undoLines(undoOf(action), runner)),
+    ]);
   }
 
   if (plan.kind === "manual") {
@@ -306,6 +310,34 @@ async function carryOut(
     );
   }
   return result("installed", plan.success);
+}
+
+// Runs the actions that put back what a failed one's Tool undid, once,
+// stopping at the first that fails, and says how that went: with the command
+// to run by hand when it failed, since the Tool may be left without what it
+// had before.
+async function undoLines(undo: Action[], runner: Runner): Promise<string[]> {
+  for (const action of undo) {
+    const outcome = await runner.execute(action);
+    if (outcome.ok) continue;
+    const left = undo.slice(undo.indexOf(action));
+    return [
+      `Putting back what it replaced failed too; run ${commandList(left)} to do it by hand.`,
+      ...errorLines(outcome.error).map((line) => `  ${line}`),
+    ];
+  }
+  return undo.length
+    ? [`Put back what it replaced with ${commandList(undo)}.`]
+    : [];
+}
+
+// What puts back what an action undid, should it fail.
+function undoOf(action: Action): Action[] {
+  return action.kind === "exec" ? (action.onFailure ?? []) : [];
+}
+
+function commandList(actions: Action[]): string {
+  return actions.map((a) => `\`${describeAction(a)}\``).join(", then ");
 }
 
 function errorLines(error: string): string[] {

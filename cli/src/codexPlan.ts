@@ -1,8 +1,16 @@
 // Mirrors codexOption in website/src/installCommand.ts by hand: the same
 // marketplace file, source and commands, and its unavailable reasons verbatim.
-// Keep them in sync.
+// Keep them in sync. Going further than the website, which can't see the
+// user's machine, this reads the marketplaces Codex already has; the reason
+// given when one stands in the way is the CLI's own.
+import { parse as parseToml } from "smol-toml";
 import { cliSource, isGitHubUrl } from "./cliSource.js";
-import type { CommandProbe, ToolPlan } from "./pluginTools.js";
+import type {
+  Action,
+  CommandProbe,
+  FileRead,
+  ToolPlan,
+} from "./pluginTools.js";
 import type { Plugin, RepositoryMarketplaceFile } from "./types.js";
 import { atLeast, parseVersionLine, type Version } from "./version.js";
 
@@ -27,14 +35,26 @@ export const MIN_CODEX_TEXT = MIN_CODEX.join(".");
  * installs the approved commit whatever ref the approval names. Codex fetches
  * the commit itself, so there is no snapshot and no need for git.
  *
- * Unavailable for the website's reasons. When `codex` is missing, too old for
- * `plugin add`, or prints a version this can't read, the two commands become
+ * Codex keeps one marketplace per name, and `marketplace add` fails for a
+ * name already added any other way. So a marketplace of that name in Codex's
+ * config (`marketplaces`, read by parseCodexMarketplaces) decides the first
+ * step: added from the same source at the approved commit, there is none;
+ * pinned to another full SHA, the pin is moved by removing and adding it
+ * again, putting the old pin back if the add fails; at a branch, with no ref,
+ * or from another source, it is the user's to remove, and Codex is
+ * unavailable. Marketplaces nobody could read count as not added, leaving it
+ * to `marketplace add` to fail.
+ *
+ * Unavailable for the website's reasons too. When `codex` is missing, too old
+ * for `plugin add`, or prints a version this can't read, the commands become
  * steps for the user. Codex records no commit for an installed plugin, so a
- * plan is never `done`: `plugin add` runs every time, replacing its copy.
+ * plan is never `done`: `plugin add` runs every time, replacing its copy, and
+ * a failure there leaves the marketplace added.
  */
 export function planCodex(
   plugin: Pick<Plugin, "source" | "marketplaceFiles">,
   codex: CommandProbe,
+  marketplaces: Record<string, CodexMarketplace> = {},
 ): ToolPlan {
   const unavailable = (reason: string): ToolPlan => ({
     kind: "unavailable",
@@ -64,36 +84,146 @@ export function planCodex(
   }
 
   const source = isGitHubUrl(url) ? cliSource(url) : url;
-  const entry = `${file.entryName}@${file.marketplaceName}`;
-  const marketplaceAdd = [
+  const name = file.marketplaceName;
+  const entry = `${file.entryName}@${name}`;
+  const marketplaceAdd = (ref: string): string[] => [
     "codex",
     "plugin",
     "marketplace",
     "add",
     source,
     "--ref",
-    commit,
+    ref,
   ];
-  const pluginAdd = ["codex", "plugin", "add", entry];
+  const pluginAdd: Action = {
+    kind: "exec",
+    argv: ["codex", "plugin", "add", entry],
+  };
 
+  const notes: string[] = [];
+  let actions: Action[];
+  const added = Object.hasOwn(marketplaces, name)
+    ? marketplaces[name]
+    : undefined;
+  if (!added) {
+    actions = [{ kind: "exec", argv: marketplaceAdd(commit) }, pluginAdd];
+  } else {
+    const pin = pinOf(added, source);
+    if ("conflict" in pin) {
+      return unavailable(
+        `The Codex marketplace \`${name}\` is already added ${pin.conflict}; run \`codex plugin marketplace remove ${name}\` first.`,
+      );
+    }
+    const old = pin.sha;
+    if (old.toLowerCase() === commit.toLowerCase()) {
+      notes.push(
+        `The Codex marketplace \`${name}\` is already added at the approved commit, so only the plugin is installed.`,
+      );
+      actions = [pluginAdd];
+    } else {
+      notes.push(
+        `Moves the Codex marketplace \`${name}\` from \`${old}\` to the approved commit.`,
+      );
+      actions = [
+        {
+          kind: "exec",
+          argv: ["codex", "plugin", "marketplace", "remove", name],
+        },
+        {
+          kind: "exec",
+          argv: marketplaceAdd(commit),
+          onFailure: [{ kind: "exec", argv: marketplaceAdd(old) }],
+        },
+        pluginAdd,
+      ];
+    }
+  }
+
+  // A conflict above outranks a missing codex, as the website's reasons do.
+  // The steps are the actions as commands; a failed add's restore isn't one,
+  // since whoever runs them sees the failure.
   const hint = codexProblem(codex);
   if (hint) {
     return {
       kind: "manual",
-      steps: [marketplaceAdd.join(" "), pluginAdd.join(" ")],
+      steps: actions.flatMap((action) =>
+        action.kind === "exec" ? [action.argv.join(" ")] : [],
+      ),
       hint,
     };
   }
   return {
     kind: "run",
-    actions: [
-      { kind: "exec", argv: marketplaceAdd },
-      { kind: "exec", argv: pluginAdd },
-    ],
-    notes: [],
+    actions,
+    notes,
     warnings: [],
     success: `Installed \`${entry}\` at the approved commit. Start a new Codex session to use it.`,
   };
+}
+
+// The full SHA a marketplace already added under the plugin's marketplace name
+// is pinned to, when it can be moved to the approved commit: from the same
+// source, pinned to a full SHA. Otherwise why not, as the end of "is already
+// added ...": one on a branch or with no ref follows its branch, which the
+// user may want, and one from another source is somebody else's.
+function pinOf(
+  added: CodexMarketplace,
+  source: string,
+): { sha: string } | { conflict: string } {
+  if (added.source === undefined) return { conflict: "from another source" };
+  if (!sameSource(added.source, source)) {
+    return { conflict: `from \`${added.source}\`` };
+  }
+  if (added.ref === undefined) {
+    return { conflict: `from \`${added.source}\` with no ref` };
+  }
+  if (!FULL_SHA.test(added.ref)) return { conflict: `at \`${added.ref}\`` };
+  return { sha: added.ref };
+}
+
+const FULL_SHA = /^[0-9a-f]{40}$/i;
+
+// `owner/repo` and its github.com URL, with or without `.git`, are one source.
+function sameSource(a: string, b: string): boolean {
+  return cliSource(a) === cliSource(b);
+}
+
+/** A marketplace in Codex's config, as `marketplace add` recorded it. */
+export interface CodexMarketplace {
+  source?: string;
+  ref?: string;
+}
+
+/**
+ * The marketplaces in Codex's `config.toml`, by name: each
+ * `[marketplaces.<name>]` table's `source` and `ref`. A file that is missing,
+ * unreadable or not TOML has none, as far as this can tell.
+ */
+export function parseCodexMarketplaces(
+  config: FileRead,
+): Record<string, CodexMarketplace> {
+  if (config.kind !== "read") return {};
+  let parsed: unknown;
+  try {
+    parsed = parseToml(config.text);
+  } catch {
+    return {};
+  }
+  const tables = (parsed as { marketplaces?: unknown }).marketplaces;
+  if (!isTable(tables)) return {};
+  const result: Record<string, CodexMarketplace> = {};
+  for (const [name, table] of Object.entries(tables)) {
+    if (!isTable(table)) continue;
+    const marketplace: CodexMarketplace = {};
+    if (typeof table.source === "string") marketplace.source = table.source;
+    if (typeof table.ref === "string") marketplace.ref = table.ref;
+    result[name] = marketplace;
+  }
+  return result;
+}
+
+function isTable(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // Why this CLI can't run codex itself, or undefined when it can.
