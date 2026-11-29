@@ -30,9 +30,11 @@ install plugin installs a plugin the AI Registry holds, at the commit that was
 approved, into each Tool named with --tool, after printing who approved it.
 Without --tool, on a terminal, it lists the Tools that can take the plugin and
 what each would do, and asks which to install into; without a terminal, or
-with --yes, it needs --tool. It asks once, listing every command it will run,
-then reports one line per Tool. It exits 0 only when every Tool ends installed
-or already installed.
+with --yes, it needs --tool. A plugin that isn't an Agent Plugin goes into
+Claude Code only. It asks once, listing every command it will run (without
+a terminal, only --yes gets past this), then reports one line per Tool:
+installed, already installed, manual step needed, unavailable or failed. It exits 0 only when every Tool ends installed or
+already installed, and 1 otherwise.
 
 Options:
   -y, --yes             Install without asking; for install skill, also let
@@ -45,8 +47,9 @@ Options:
       --tool <tool>     install plugin: install into this Tool, one of
                         ${TOOLS.join(", ")}; repeat for several.
                         Kiro needs git and kiro-cli ${MIN_KIRO_TEXT} or later on
-                        PATH; without kiro-cli, a github.com plugin gets the
-                        Kiro IDE's import step to take yourself.
+                        PATH; without a kiro-cli it can run, a github.com
+                        plugin gets the Kiro IDE's import step to take
+                        yourself.
                         Claude Code needs claude on PATH, or the steps are
                         printed for you to run.
                         Codex needs codex ${MIN_CODEX_TEXT} or later on PATH, or the
@@ -70,19 +73,23 @@ stop anyone running the installers directly, such as npx skills add.
 
 For Kiro and VS Code, install plugin fetches the plugin's folder at the
 approved commit with your git into $XDG_DATA_HOME/ai-registry/plugins/
-(default ~/.local/share/ai-registry/plugins/). It deletes the folder once Kiro
-has its copy, and keeps it for VS Code, which reads it from there: it adds the
+(default ~/.local/share/ai-registry/plugins/), or uses one already there. It
+deletes a folder it fetched once Kiro has its copy, and keeps it for VS Code, which reads it from there: it adds the
 folder to chat.pluginLocations in the user settings.json of VS Code's default
 profile, removing this plugin's entries for other commits.
 
 For Claude Code, install plugin adds the marketplace the registry publishes for
 an organization that approved the plugin, or updates it when it is already
 added, and installs the plugin from it at user scope. The organization is the
-first one --require-approval-from accepts; with the guardrail off and several
+first such organization --require-approval-from accepts; with the guardrail off and several
 to choose from, you are asked on a terminal. From a local registry directory,
 the organization's marketplace file is copied to
 $XDG_DATA_HOME/ai-registry/marketplaces/<org>/.claude-plugin/ first, and added
 from there.
+
+For Codex, install plugin adds the plugin's repository as a marketplace pinned
+to the approved commit, or moves one added earlier from the same repository at
+another commit, then installs the plugin from it.
 
 Config files hold JSON: {"requireApprovalFrom": ["eclipse", "anthropic"]}
 or {"requireApprovalFrom": "off"}. $XDG_CONFIG_HOME replaces ~/.config.`;
