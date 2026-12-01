@@ -3,7 +3,9 @@
 Installs what the AI Registry holds through each ecosystem's own installer,
 after printing who approved it and what the approval targets. Detecting tools
 and their config paths stays with that installer: this CLI adds the lookup in
-the published feed and the guardrails around it.
+the published feed and the guardrails around it. Run it with
+`npx @eclipsefdn/ai-registry` in place of `ai-registry` below (see
+[Run it](#run-it)).
 
 ```bash
 ai-registry install skill <id> [--yes] [--agent <name>...] [--global] [--registry <url|path>] [--require-approval-from <org,...|off>]
@@ -127,17 +129,29 @@ that can't be read as above fails the install rather than read as `off`.
 The guardrail binds installs that go through this CLI only. It can't stop
 anyone running `npx skills add`, or a Tool's own installer, directly.
 
-## Install from source
+## Run it
 
-The package isn't on npm yet. From the repository root:
+The CLI's npm package is `@eclipsefdn/ai-registry`, so `npx` runs it with
+nothing installed first:
+
+```bash
+npx @eclipsefdn/ai-registry install plugin <id> --tool claude-code
+npx @eclipsefdn/ai-registry install skill <id>
+```
+
+The CLI, and the skills CLI it runs, need Node.js 22.20 or later; what
+`install plugin` needs is per Tool, above.
+
+## Run from source
+
+For contributors, from the repository root:
 
 ```bash
 npm install                 # also builds cli/dist
 npm install -g ./cli        # puts `ai-registry` on your PATH
 ```
 
-Or run it in place with `node cli/dist/cli.js`. The skills CLI it runs needs
-Node.js 22.20 or later; what `install plugin` needs is per Tool, above.
+Or run it in place with `node cli/dist/cli.js`.
 
 Windows isn't fully supported or tested yet, and full support is underway.
 Until then, `install plugin` can report a Tool's CLI as not on PATH when npm
