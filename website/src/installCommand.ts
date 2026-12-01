@@ -26,6 +26,39 @@ const MISROUTING_HOST = /github\.com\/|gitlab\.com\//;
 // src/marketplace-output.ts: Claude Code takes a full SHA and nothing shorter.
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
+// The registry's own CLI (cli/, published to npm), unpinned so a reader gets
+// the latest release.
+const REGISTRY_CLI = "npx @eclipsefdn/ai-registry";
+
+/**
+ * The registry CLI command that installs one skill, which is what the skill
+ * page offers. The CLI looks the skill up by id, prints who approved it, and
+ * hands it to the skills CLI with the command skillsCommand builds, so it
+ * refuses exactly where skillsCommand returns undefined. The page offers
+ * nothing there either, rather than a command that only explains why it can't.
+ */
+export function registryCliSkillCommand(
+  skill: Pick<
+    Skill,
+    "skillId" | "name" | "source" | "contentHash" | "latestHash"
+  >,
+): string | undefined {
+  if (!skillsCommand(skill)) return undefined;
+  return `${REGISTRY_CLI} install skill ${skill.skillId}`;
+}
+
+/**
+ * The registry CLI command that installs one plugin, offered on the plugin
+ * page above each tool's own instructions. With no --tool the CLI asks which
+ * tools to install into and says why one can't take the plugin, so it is
+ * offered for every plugin rather than gated on rules that mirror the CLI's.
+ */
+export function registryCliPluginCommand(
+  plugin: Pick<Plugin, "pluginId">,
+): string {
+  return `${REGISTRY_CLI} install plugin ${plugin.pluginId}`;
+}
+
 /**
  * Builds the `npx skills add` command that installs one skill at the path and
  * revision its approval names.
