@@ -5,7 +5,12 @@
 // root-without-ref gates don't apply, since nothing here reads a marketplace
 // file: VS Code loads the snapshot folder itself.
 import { dirname, posix, win32 } from "node:path";
-import type { PlanContext, Probe, ToolPlan } from "./pluginTools.js";
+import {
+  FULL_SHA,
+  type PlanContext,
+  type Probe,
+  type ToolPlan,
+} from "./pluginTools.js";
 import type { Plugin } from "./types.js";
 import { atLeast, parseVersion, type Version } from "./version.js";
 import { PLUGIN_LOCATIONS, readPluginLocations } from "./vscodeSettings.js";
@@ -13,9 +18,6 @@ import { PLUGIN_LOCATIONS, readPluginLocations } from "./vscodeSettings.js";
 // `chat.pluginLocations` arrived in 1.115.0.
 const MIN_VSCODE: Version = [1, 115, 0];
 export const MIN_VSCODE_TEXT = MIN_VSCODE.join(".");
-
-// As FULL_SHA in website/src/installCommand.ts.
-const FULL_SHA = /^[0-9a-f]{40}$/;
 
 const PROFILE_NOTE =
   "Only VS Code's default profile loads it; other profiles don't.";
@@ -35,7 +37,7 @@ const PROFILE_NOTE =
 export function planVsCode(
   plugin: Pick<Plugin, "name" | "source" | "containedMcpServers">,
   probe: Pick<Probe, "git" | "vscode" | "snapshotStored">,
-  { snapshot }: PlanContext,
+  { snapshot }: Pick<PlanContext, "snapshot">,
 ): ToolPlan {
   const unavailable = (reason: string): ToolPlan => ({
     kind: "unavailable",

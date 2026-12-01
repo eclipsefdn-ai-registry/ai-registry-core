@@ -75,8 +75,9 @@ commands. Otherwise the Tool is unavailable, with why.
   folder.
 - **Claude Code's organization.** It is the first organization whose published
   marketplace lists the plugin and that `--require-approval-from` accepts. With
-  the guardrail off and several to choose from, you are asked on a terminal, or
-  the first is taken with `--yes`. From a local registry
+  the guardrail off and several to choose from, you are asked on a terminal,
+  after the Tool menu and only if you picked Claude Code, or the first is taken
+  with `--yes`. From a local registry
   directory, the organization's marketplace file is copied to
   `$XDG_DATA_HOME/ai-registry/marketplaces/<org>/.claude-plugin/marketplace.json`
   and added from there. A plugin already installed at another commit has to be
@@ -137,6 +138,10 @@ npm install -g ./cli        # puts `ai-registry` on your PATH
 
 Or run it in place with `node cli/dist/cli.js`. The skills CLI it runs needs
 Node.js 22.20 or later; what `install plugin` needs is per Tool, above.
+
+Windows isn't fully supported or tested yet, and full support is underway.
+Until then, `install plugin` can report a Tool's CLI as not on PATH when npm
+installed it as a `.cmd` shim, as it does `codex`.
 
 The CLI is a client of the published feed and nothing more: it imports nothing
 from `src/` or `website/`, and mirrors the types and install rules it needs by

@@ -4,6 +4,7 @@
 // snapshot is the CLI's own, so it is offered for any host, where the website
 // offers github.com only.
 import { isGitHubUrl, sourceTreeUrl } from "./cliSource.js";
+import { isObject } from "./json.js";
 import type {
   CommandProbe,
   KiroPower,
@@ -36,7 +37,7 @@ const IDE_ONLY_ON_GITHUB = "the Kiro IDE imports powers only from github.com";
 export function planKiro(
   plugin: Pick<Plugin, "name" | "source" | "containedMcpServers">,
   probe: Pick<Probe, "git" | "kiro" | "kiroPowers" | "snapshotStored">,
-  { snapshot }: PlanContext,
+  { snapshot }: Pick<PlanContext, "snapshot">,
 ): ToolPlan {
   const unavailable = (reason: string): ToolPlan => ({
     kind: "unavailable",
@@ -148,14 +149,12 @@ export function parseKiroInstalled(text: string): KiroPower[] | undefined {
   } catch {
     return undefined;
   }
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
-    return undefined;
-  }
-  const powers = (data as { installedPowers?: unknown }).installedPowers;
+  if (!isObject(data)) return undefined;
+  const powers = data.installedPowers;
   if (!Array.isArray(powers)) return undefined;
   return powers.flatMap((power: unknown): KiroPower[] => {
-    if (typeof power !== "object" || power === null) return [];
-    const { name, registryId } = power as Record<string, unknown>;
+    if (!isObject(power)) return [];
+    const { name, registryId } = power;
     if (typeof name !== "string") return [];
     return [typeof registryId === "string" ? { name, registryId } : { name }];
   });

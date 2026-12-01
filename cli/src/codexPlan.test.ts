@@ -45,9 +45,17 @@ const ADD = [
 ];
 const PLUGIN_ADD = ["codex", "plugin", "add", "notes@acme"];
 
+function planWith(
+  plugin: Plugin,
+  codex: CommandProbe,
+  codexMarketplaces?: Record<string, CodexMarketplace>,
+): ToolPlan {
+  return planCodex(plugin, { codex, codexMarketplaces });
+}
+
 describe("planCodex", () => {
   it("adds the repository's marketplace at the approved commit, then the entry", () => {
-    assert.deepEqual(planCodex(plugin(), CODEX), {
+    assert.deepEqual(planWith(plugin(), CODEX), {
       kind: "run",
       actions: [
         { kind: "exec", argv: ADD },
@@ -63,7 +71,7 @@ describe("planCodex", () => {
   // The approved commit, whatever ref the approval names: --ref pins the
   // marketplace file and its local entry with it.
   it("pins the commit when the approval tracks a branch", () => {
-    const plan = planCodex(
+    const plan = planWith(
       plugin({
         source: { ...plugin().source, ref: "main", pinned: false },
       }),
@@ -77,7 +85,7 @@ describe("planCodex", () => {
   });
 
   it("passes the git URL for a host other than github.com", () => {
-    const plan = planCodex(
+    const plan = planWith(
       plugin({
         source: { url: "https://gitlab.com/acme/plugins.git", commit: COMMIT },
       }),
@@ -98,7 +106,7 @@ describe("planCodex", () => {
   });
 
   it("reads the first marketplace file Codex looks for, in its order", () => {
-    const plan = planCodex(
+    const plan = planWith(
       plugin({
         marketplaceFiles: [
           {
@@ -173,7 +181,7 @@ describe("planCodex", () => {
       ],
     ] satisfies [string, Partial<Plugin>, string][]) {
       it(what, () => {
-        assert.deepEqual(planCodex(plugin(overrides), CODEX), {
+        assert.deepEqual(planWith(plugin(overrides), CODEX), {
           kind: "unavailable",
           reason,
         });
@@ -184,7 +192,7 @@ describe("planCodex", () => {
     // can't install the approved commit would be no better.
     it("before looking at codex itself", () => {
       assert.equal(
-        planCodex(plugin({ marketplaceFiles: [] }), { found: false }).kind,
+        planWith(plugin({ marketplaceFiles: [] }), { found: false }).kind,
         "unavailable",
       );
     });
@@ -206,7 +214,7 @@ describe("planCodex", () => {
       ],
     ] satisfies [string, CommandProbe, string][]) {
       it(what, () => {
-        assert.deepEqual(planCodex(plugin(), probe), {
+        assert.deepEqual(planWith(plugin(), probe), {
           kind: "manual",
           steps,
           hint,
@@ -216,7 +224,7 @@ describe("planCodex", () => {
 
     it("runs at exactly 0.131.0", () => {
       assert.equal(
-        planCodex(plugin(), { found: true, output: "codex-cli 0.131.0" }).kind,
+        planWith(plugin(), { found: true, output: "codex-cli 0.131.0" }).kind,
         "run",
       );
     });
@@ -245,7 +253,7 @@ describe("planCodex", () => {
     ]) {
       it(`skips the add when ${source} is added at the approved commit`, () => {
         assert.deepEqual(
-          planCodex(plugin(), CODEX, added({ source, ref: COMMIT })),
+          planWith(plugin(), CODEX, added({ source, ref: COMMIT })),
           {
             kind: "run",
             actions: [{ kind: "exec", argv: PLUGIN_ADD }],
@@ -261,7 +269,7 @@ describe("planCodex", () => {
     }
 
     it("takes the approved commit in capitals for the approved commit", () => {
-      const plan = planCodex(
+      const plan = planWith(
         plugin(),
         CODEX,
         added({ source: "acme/plugins", ref: COMMIT.toUpperCase() }),
@@ -273,7 +281,7 @@ describe("planCodex", () => {
 
     it("moves an earlier pin to the approved commit, restoring it if the add fails", () => {
       assert.deepEqual(
-        planCodex(
+        planWith(
           plugin(),
           CODEX,
           added({ source: "https://github.com/acme/plugins.git", ref: OLD }),
@@ -301,7 +309,7 @@ describe("planCodex", () => {
 
     it("prints the move as steps when codex can't run it", () => {
       assert.deepEqual(
-        planCodex(
+        planWith(
           plugin(),
           { found: false },
           added({ source: "acme/plugins", ref: OLD }),
@@ -315,7 +323,7 @@ describe("planCodex", () => {
     });
 
     it("ignores marketplaces of other names", () => {
-      const plan = planCodex(plugin(), CODEX, {
+      const plan = planWith(plugin(), CODEX, {
         other: { source: "https://gitlab.com/x/y.git", ref: "main" },
       });
       assert.deepEqual(plan.kind === "run" && plan.actions[0], {
@@ -354,7 +362,7 @@ describe("planCodex", () => {
         ],
       ] satisfies [string, CodexMarketplace, string][]) {
         it(what, () => {
-          assert.deepEqual(planCodex(plugin(), CODEX, added(entry)), {
+          assert.deepEqual(planWith(plugin(), CODEX, added(entry)), {
             kind: "unavailable",
             reason,
           });
@@ -363,7 +371,7 @@ describe("planCodex", () => {
 
       it("even when codex is missing", () => {
         assert.equal(
-          planCodex(
+          planWith(
             plugin(),
             { found: false },
             added({ source: "acme/plugins", ref: "main" }),

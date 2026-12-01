@@ -10,6 +10,7 @@ import {
   stripComments,
   type ParseError,
 } from "jsonc-parser";
+import { isObject } from "./json.js";
 
 export const PLUGIN_LOCATIONS = "chat.pluginLocations";
 
@@ -101,8 +102,4 @@ function formattingOf(text: string): {
 // Missing, empty, or nothing but whitespace and comments: no object to edit.
 function isBlank(text: string | undefined): boolean {
   return !text || !stripComments(text).trim();
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

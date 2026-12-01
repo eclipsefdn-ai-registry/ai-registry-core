@@ -21,6 +21,11 @@ export type ToolId = "kiro" | "claude-code" | "codex" | "vscode";
 /** Every Tool, in the order they are listed, planned and run. */
 export const TOOLS: ToolId[] = ["kiro", "claude-code", "codex", "vscode"];
 
+// As FULL_SHA in website/src/installCommand.ts: a published marketplace entry
+// carries `sha` only when source.commit is a full SHA, and a Snapshot store
+// folder is named by one.
+export const FULL_SHA = /^[0-9a-f]{40}$/;
+
 export const TOOL_LABELS: Record<ToolId, string> = {
   kiro: "Kiro",
   "claude-code": "Claude Code",
@@ -137,9 +142,8 @@ export interface Probe {
 export interface PlanContext {
   // the snapshot this run would fetch; undefined without a commit
   snapshot?: Snapshot;
-  // the organization picked for Claude Code, and what its marketplace needs;
-  // undefined when Claude Code isn't planned
-  claudeCode?: ClaudeCodeContext;
+  // the organization picked for Claude Code, and what its marketplace needs
+  claudeCode: ClaudeCodeContext;
 }
 
 export interface PlannedTool {
@@ -169,8 +173,7 @@ const PLANNERS: Record<
 > = {
   kiro: planKiro,
   "claude-code": planClaudeCode,
-  codex: (plugin, probe) =>
-    planCodex(plugin, probe.codex ?? { found: false }, probe.codexMarketplaces),
+  codex: planCodex,
   vscode: planVsCode,
 };
 

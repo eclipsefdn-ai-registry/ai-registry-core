@@ -20,6 +20,7 @@ import {
   TOOL_LABELS,
   TOOLS,
   type Action,
+  type PlanContext,
   type PlannedTool,
   type ToolId,
   type ToolPlan,
@@ -102,10 +103,55 @@ export async function installPlugin(
   // won't simply install.
   const requested = menu ? listed : options.tools;
   const root = storeRoot(deps.env, deps.homeDir);
-  let claudeCode: ClaudeCodeContext | undefined;
-  if (requested.includes("claude-code") && listed.includes("claude-code")) {
+  const claudeCodeContext = async (
+    listing: PublishedMarketplace | undefined,
+  ): Promise<ClaudeCodeContext> => ({
+    listing,
+    requireApprovalFrom: context.guardrail.requireApprovalFrom,
+    orgName,
+    registry,
+    storeRoot: root,
+    // A local registry's marketplace is copied, so it is read here.
+    ...(listing && !isUrlRegistry(registry)
+      ? {
+          localFile: await readText(
+            orgMarketplaceLocation(registry, listing.orgId),
+          ),
+        }
+      : {}),
+  });
+  const candidates = claudeCodeCandidates(
+    plugin,
+    context.guardrail.requireApprovalFrom,
+  );
+  const snapshot = snapshotFor(root, plugin, randomBytes(4).toString("hex"));
+  const probe = await deps.probe(
+    requested.filter((tool) => listed.includes(tool)),
+    snapshot?.stored,
+  );
+  // Claude Code is planned with the first organization's marketplace until
+  // it is known to be picked: only then is anyone asked for another.
+  let planContext: PlanContext = {
+    snapshot,
+    claudeCode: await claudeCodeContext(candidates[0]),
+  };
+  let planned = planTools(plugin, requested, probe, planContext);
+  // The menu is skipped when no Tool can be picked: the report then says why
+  // each listed Tool can't install it.
+  if (menu && planned.some(({ plan }) => selectable(plan))) {
+    planned = await chooseTools(planned, deps);
+    if (!planned.length) {
+      deps.printErr("Nothing was installed.");
+      return 1;
+    }
+  }
+  if (
+    listed.includes("claude-code") &&
+    planned.some(({ tool }) => tool === "claude-code")
+  ) {
     const listing = await pickClaudeCodeListing(
       plugin,
+      candidates,
       context,
       options,
       orgName,
@@ -115,38 +161,17 @@ export async function installPlugin(
       deps.printErr("Nothing was installed.");
       return 1;
     }
-    claudeCode = {
-      listing,
-      requireApprovalFrom: context.guardrail.requireApprovalFrom,
-      orgName,
-      registry,
-      storeRoot: root,
-      // A local registry's marketplace is copied, so it is read here.
-      ...(listing && !isUrlRegistry(registry)
-        ? {
-            localFile: await readText(
-              orgMarketplaceLocation(registry, listing.orgId),
-            ),
-          }
-        : {}),
-    };
-  }
-  const snapshot = snapshotFor(root, plugin, randomBytes(4).toString("hex"));
-  const probe = await deps.probe(
-    requested.filter((tool) => listed.includes(tool)),
-    snapshot?.stored,
-  );
-  let planned = planTools(plugin, requested, probe, {
-    snapshot,
-    claudeCode,
-  });
-  // The menu is skipped when no Tool can be picked: the report then says why
-  // each listed Tool can't install it.
-  if (menu && planned.some(({ plan }) => selectable(plan))) {
-    planned = await chooseTools(planned, deps);
-    if (!planned.length) {
-      deps.printErr("Nothing was installed.");
-      return 1;
+    if (listing !== candidates[0]) {
+      planContext = {
+        ...planContext,
+        claudeCode: await claudeCodeContext(listing),
+      };
+      planned = planTools(
+        plugin,
+        planned.map(({ tool }) => tool),
+        probe,
+        planContext,
+      );
     }
   }
 
@@ -170,26 +195,25 @@ export async function installPlugin(
 }
 
 /**
- * The organization whose published marketplace Claude Code installs from:
- * the first the guardrail accepts among those listing the plugin. With the
- * guardrail off and several to choose from, the user picks on a terminal,
- * since subscribing to a marketplace is trusting its organization; without
- * one, or with --yes, it is the first. Nobody is asked when Claude Code can't
- * install the plugin anyway. Undefined when there is none to pick, null when
- * the input ended before an answer.
+ * The organization whose published marketplace Claude Code installs from,
+ * among the candidates (claudeCodeCandidates): the first the guardrail
+ * accepts. With the guardrail off and several to choose from, the user picks
+ * on a terminal, since subscribing to a marketplace is trusting its
+ * organization; without one, or with --yes, it is the first. Nobody is asked
+ * when Claude Code can't install the plugin anyway. Undefined when there is
+ * none to pick, null when the input ended before an answer.
  */
 async function pickClaudeCodeListing(
   plugin: Plugin,
+  candidates: PublishedMarketplace[],
   context: InstallContext,
   options: PluginInstallOptions,
   orgName: (id: string) => string,
   deps: Pick<Deps, "isTTY" | "ask" | "printErr">,
 ): Promise<PublishedMarketplace | undefined | null> {
-  const { requireApprovalFrom } = context.guardrail;
-  const candidates = claudeCodeCandidates(plugin, requireApprovalFrom);
   if (
     candidates.length < 2 ||
-    requireApprovalFrom !== "off" ||
+    context.guardrail.requireApprovalFrom !== "off" ||
     !deps.isTTY ||
     options.yes ||
     claudeCodeBlocked(plugin)

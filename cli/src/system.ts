@@ -5,7 +5,6 @@ import { spawn } from "node:child_process";
 import {
   cp,
   mkdir,
-  readFile,
   rename,
   rm,
   rmdir,
@@ -45,6 +44,9 @@ interface Finished {
  * input nobody can give it. Its stderr is passed through as it comes, and kept
  * for the report; its stdout is either kept (`capture`) or passed through.
  * Resolves to undefined when the command isn't on PATH.
+ *
+ * Not yet for Windows: without a shell, spawn doesn't run the `.cmd` shim npm
+ * installs a CLI as (`codex`, for one), so such a Tool reads as not on PATH.
  */
 function runCommand(
   argv: string[],
@@ -161,13 +163,8 @@ async function probeClaudeCode(): Promise<ClaudeCodeProbe> {
 // Kiro keeps its state under $KIRO_HOME, ~/.kiro by default.
 async function readKiroPowers(): Promise<KiroPower[] | undefined> {
   const home = toolHome("KIRO_HOME", ".kiro");
-  try {
-    return parseKiroInstalled(
-      await readFile(join(home, "powers", "installed.json"), "utf-8"),
-    );
-  } catch {
-    return undefined;
-  }
+  const read = await readText(join(home, "powers", "installed.json"));
+  return read.kind === "read" ? parseKiroInstalled(read.text) : undefined;
 }
 
 export async function execute(action: Action): Promise<ActionResult> {

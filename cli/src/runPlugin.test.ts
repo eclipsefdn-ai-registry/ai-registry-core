@@ -968,9 +968,26 @@ describe("run install plugin", () => {
       it("installs nothing when the input ends before an answer", async () => {
         const f = fake({ isTTY: true }, { answers: [] });
         assert.equal(await run(install("--tool", "claude-code"), f.deps), 1);
-        assert.deepEqual(f.probed, []);
         assert.deepEqual(f.executed, []);
         assert.match(f.stderr.join("\n"), /Nothing was installed\./);
+      });
+
+      it("isn't asked after the Tool menu unless Claude Code is picked", async () => {
+        const f = fake({ isTTY: true }, { answers: ["1"] });
+        await run(install(), f.deps);
+        assert.equal(f.asked.length, 1);
+        assert.ok(
+          !f.stderr.some((line) => line.includes("Several organizations")),
+        );
+        assert.ok(!f.executed.some((step) => step.startsWith("claude ")));
+      });
+
+      it("is asked after the Tool menu when Claude Code is picked", async () => {
+        const f = fake({ isTTY: true }, { answers: ["2", "2"] });
+        assert.equal(await run(install(), f.deps), 0);
+        assert.equal(f.asked.length, 2);
+        assert.match(f.asked[1]!, /Which organization's marketplace\?/);
+        assert.deepEqual(f.executed, steps("beta"));
       });
 
       it("takes the first without a terminal", async () => {

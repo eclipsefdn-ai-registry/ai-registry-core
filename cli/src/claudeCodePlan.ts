@@ -8,18 +8,17 @@
 // the way are the CLI's own.
 import { join } from "node:path";
 import type { RequireApprovalFrom } from "./guardrail.js";
-import type {
-  Action,
-  ClaudeCodeProbe,
-  FileRead,
-  ToolPlan,
+import { isObject } from "./json.js";
+import {
+  type Action,
+  type ClaudeCodeProbe,
+  type FileRead,
+  FULL_SHA,
+  type PlanContext,
+  type ToolPlan,
 } from "./pluginTools.js";
 import { feedLocation, isUrlRegistry } from "./registry.js";
 import type { Plugin, PublishedMarketplace } from "./types.js";
-
-// As FULL_SHA in website/src/installCommand.ts: a published entry carries
-// `sha` only when source.commit is a full SHA.
-const FULL_SHA = /^[0-9a-f]{40}$/;
 
 /** What planning Claude Code knows beyond the plugin and the probe. */
 export interface ClaudeCodeContext {
@@ -123,7 +122,7 @@ export function planClaudeCode(
     | "mcpConfigFiles"
   >,
   probe: { claudeCode?: ClaudeCodeProbe },
-  { claudeCode: context }: { claudeCode?: ClaudeCodeContext },
+  { claudeCode: context }: Pick<PlanContext, "claudeCode">,
 ): ToolPlan {
   const unavailable = (reason: string): ToolPlan => ({
     kind: "unavailable",
@@ -133,17 +132,15 @@ export function planClaudeCode(
   if (blocked) return unavailable(blocked);
   const listings = plugin.publishedMarketplaces ?? [];
   const commit = plugin.source.commit ?? "";
-  const listing = context?.listing;
-  if (!context || !listing) {
-    const orgName = context?.orgName ?? ((id: string) => id);
-    const accepted = context?.requireApprovalFrom;
+  const { listing, orgName, requireApprovalFrom: accepted } = context;
+  if (!listing) {
     return unavailable(
       `No organization the guardrail accepts${Array.isArray(accepted) ? ` (${accepted.join(", ")})` : ""} lists this plugin in its published marketplace, and Claude Code installs an approved plugin through one. It's listed by ${listings.map(({ orgId }) => `${orgName(orgId)} (${orgId})`).join(", ")}.`,
     );
   }
 
   const { orgId, marketplaceName: name, entryName } = listing;
-  const org = context.orgName(orgId);
+  const org = orgName(orgId);
   const entry = `${entryName}@${name}`;
   const origin = marketplaceOrigin(context, orgId);
   if ("problem" in origin) return unavailable(origin.problem);
@@ -392,8 +389,4 @@ export function parseClaudeInstalled(
     });
   }
   return result;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
