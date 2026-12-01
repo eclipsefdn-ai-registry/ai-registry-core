@@ -1,6 +1,6 @@
 {
   "name": "@eclipsefdn/ai-registry",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Install AI Registry approved artifacts through their ecosystem's own installer",
   "license": "EPL-2.0",
   "repository": {
