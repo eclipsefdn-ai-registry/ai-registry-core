@@ -12,6 +12,7 @@ import { ApprovalCard } from "./ServerDetail";
 import { sourceTreeUrl } from "../cliSource";
 import {
   pluginInstallOptions,
+  registryCliPluginCommand,
   type InstallStep,
   type PluginInstallOption,
 } from "../installCommand";
@@ -143,7 +144,9 @@ export function PluginDetail({
 
 type InstallTool = PluginInstallOption["tool"];
 
-// Every tool's way to install the plugin, one tab per tool in the order
+// The registry CLI's command first, since one command covers every tool: it
+// asks which to install into. Then every tool's own way to install the plugin,
+// for anyone who'd rather not run the CLI, one tab per tool in the order
 // pluginInstallOptions gives, so the page shows one tool at a time rather than
 // all of them stacked. A tool with several options (Claude Code, once per
 // organization marketplace) shows them all in its tab. A tool that can't
@@ -173,6 +176,15 @@ function InstallOptions({
     <div className="mt-6">
       <h3 className="text-base font-semibold mb-1">Install</h3>
       <AgentPluginIssues plugin={plugin} />
+      <InstallFromCli
+        className="mt-3 mb-6"
+        label="Install with the AI Registry CLI"
+        lead="Asks which of your tools to install into, then installs the approved commit into each."
+        command={registryCliPluginCommand(plugin)}
+      />
+      <p className="text-sm font-medium text-muted-foreground mb-1">
+        Or follow a tool&apos;s own instructions
+      </p>
       <div className="mb-4 border-b border-border">
         <TabButtons tabs={tabs} active={active} onSelect={setSelected} />
       </div>

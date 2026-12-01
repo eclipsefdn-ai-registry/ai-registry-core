@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { pluginInstallOptions, skillsCommand } from "./installCommand";
+import {
+  pluginInstallOptions,
+  registryCliPluginCommand,
+  registryCliSkillCommand,
+  skillsCommand,
+} from "./installCommand";
 import type { Plugin, Skill } from "./types";
 
 const COMMIT = "7b4a44e40e0112233445566778899aabbccddeef";
@@ -383,6 +388,37 @@ const EVERY_PLUGIN =
 
 const AGENT_PLUGIN = { isAgentPlugin: true };
 const NOT_AGENT_PLUGIN = { isAgentPlugin: false };
+
+describe("registryCliSkillCommand", () => {
+  it("installs the skill by id through the registry CLI", () => {
+    assert.equal(
+      registryCliSkillCommand({
+        ...skill({ ref: "v1.0.0", pinned: true, commit: COMMIT }),
+        skillId: "io.github.anthropics/code-review",
+      }),
+      "npx @eclipsefdn/ai-registry install skill io.github.anthropics/code-review",
+    );
+  });
+
+  it("offers no command where the skills CLI can't reach the approved path", () => {
+    assert.equal(
+      registryCliSkillCommand({
+        ...skill({ url: "https://gitlab.com/group/kit" }),
+        skillId: "com.gitlab.group/kit",
+      }),
+      undefined,
+    );
+  });
+});
+
+describe("registryCliPluginCommand", () => {
+  it("installs the plugin by id through the registry CLI", () => {
+    assert.equal(
+      registryCliPluginCommand({ pluginId: "io.github.aws/aws-core" }),
+      "npx @eclipsefdn/ai-registry install plugin io.github.aws/aws-core",
+    );
+  });
+});
 
 describe("pluginInstallOptions", () => {
   // Kiro, Claude Code, Codex and VS Code are always there, installable or
