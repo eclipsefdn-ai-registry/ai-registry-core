@@ -67,6 +67,9 @@ function fake(overrides: Partial<Deps> = {}, exitCode = 0): Fake {
         installs.push(args);
         return exitCode;
       },
+      ask: async () => undefined,
+      probe: async () => ({}),
+      execute: async () => ({ ok: true }),
       ...overrides,
     },
   };
@@ -467,7 +470,8 @@ describe("run usage", () => {
     [],
     ["install"],
     ["install", "skill"],
-    ["install", "plugin", "some/id"],
+    ["install", "plugin"],
+    ["install", "agent", "some/id"],
     ["install", "skill", "some/id", "--bogus"],
     ["install", "skill", "some/id", "extra"],
   ]) {
