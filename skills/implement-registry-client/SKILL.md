@@ -263,6 +263,11 @@ If you hand a plugin to another tool rather than installing it yourself, the reg
 
 A missing `isAgentPlugin` is unknown, not `false`, so it passes the Agent Plugin half of the rules that have one. The ref, host, commit, path and marketplace-file conditions still apply.
 
+A client that runs on the user's machine can do better than the website for two of these tools, for the same plugins (an Agent Plugin, or a missing verdict) and always at `source.commit`, whatever ref the approval names:
+
+- Kiro: fetch the plugin's folder at `source.commit`, without `.git`, with the user's own `git`, from any host, and run `kiro-cli powers install <folder>`. It needs `kiro-cli` 3.0.0 or later; older versions' chat ignores powers installed this way. Kiro keeps its own copy, so delete the folder afterwards. Installing again replaces the power, which is how to move it to a new approval. Fall back to the **Import power from GitHub** step above when `kiro-cli` can't run.
+- VS Code: keep the plugin's folder at `source.commit` in a directory you own, keyed by `pluginId` and commit, and add it as `"<folder>": true` to `chat.pluginLocations` in the user `settings.json` of the default profile; other profiles don't load it. It needs VS Code 1.115.0 or later, and works for any host, path or ref, since nothing reads a marketplace file. Keep the folder: VS Code loads the plugin from it. After a new approval, add the new commit's folder and remove the entries for the plugin's other commits, so only one loads, and leave entries you didn't write alone. Don't write VS Code's internal plugin storage, whose format changes between releases.
+
 ### Marketplace files in the plugin's repository
 
 `marketplaceFiles` lists the known marketplace files present in the plugin's repository at `source.commit`, one `{ path, marketplaceName, pluginRoot, entryName }` each, in no tool's order. The paths scanned are `.agents/plugins/marketplace.json`, `.agents/plugins/api_marketplace.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, `marketplace.json`, `.plugin/marketplace.json` and `.github/plugin/marketplace.json`. A file that isn't there has no record.

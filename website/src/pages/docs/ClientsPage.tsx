@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { InfoCallout } from "../../components/InfoCallout";
-import { ApiPreviewNotice } from "../../components/ApiPreviewNotice";
+import { BetaNotice } from "../../components/BetaNotice";
 import { DocsSection } from "../../components/docs/DocsSection";
 import { CodeBlock, InlineCode } from "../../components/docs/Code";
 
@@ -53,7 +53,7 @@ export function ClientsPage() {
       </h1>
 
       <div className="mb-8">
-        <ApiPreviewNotice />
+        <BetaNotice />
       </div>
 
       <p className="mb-3 leading-relaxed">
@@ -699,6 +699,43 @@ export function ClientsPage() {
           The ref, host, commit, path and marketplace-file conditions still
           apply.
         </p>
+        <p className="mt-3 mb-3 leading-relaxed">
+          A client that runs on the user&apos;s machine can do better than the
+          website for two of these tools, for the same plugins (an Agent Plugin,
+          or a missing verdict) and always at{" "}
+          <InlineCode>source.commit</InlineCode>, whatever ref the approval
+          names:
+        </p>
+        <ul className="mb-3 space-y-2 text-sm list-disc pl-5">
+          <li>
+            Kiro: fetch the plugin&apos;s folder at{" "}
+            <InlineCode>source.commit</InlineCode>, without{" "}
+            <InlineCode>.git</InlineCode>, with the user&apos;s own{" "}
+            <InlineCode>git</InlineCode>, from any host, and run{" "}
+            <InlineCode>{"kiro-cli powers install <folder>"}</InlineCode>. It
+            needs <InlineCode>kiro-cli</InlineCode> 3.0.0 or later; older
+            versions&apos; chat ignores powers installed this way. Kiro keeps
+            its own copy, so delete the folder afterwards. Installing again
+            replaces the power, which is how to move it to a new approval. Fall
+            back to the <strong>Import power from GitHub</strong> step above
+            when <InlineCode>kiro-cli</InlineCode> can&apos;t run.
+          </li>
+          <li>
+            VS Code: keep the plugin&apos;s folder at{" "}
+            <InlineCode>source.commit</InlineCode> in a directory you own, keyed
+            by <InlineCode>pluginId</InlineCode> and commit, and add it as{" "}
+            <InlineCode>{'"<folder>": true'}</InlineCode> to{" "}
+            <InlineCode>chat.pluginLocations</InlineCode> in the user{" "}
+            <InlineCode>settings.json</InlineCode> of the default profile; other
+            profiles don&apos;t load it. It needs VS Code 1.115.0 or later, and
+            works for any host, path or ref, since nothing reads a marketplace
+            file. Keep the folder: VS Code loads the plugin from it. After a new
+            approval, add the new commit&apos;s folder and remove the entries
+            for the plugin&apos;s other commits, so only one loads, and leave
+            entries you didn&apos;t write alone. Don&apos;t write VS Code&apos;s
+            internal plugin storage, whose format changes between releases.
+          </li>
+        </ul>
         <p className="mt-3 mb-3 leading-relaxed">
           <InlineCode>marketplaceFiles</InlineCode> lists the known marketplace
           files present in the plugin&apos;s repository at{" "}

@@ -1,6 +1,6 @@
 # AI Registry
 
-> **Preview** — This registry is currently in preview. Data, APIs, and the website may change as we iterate on the concept.
+> **Beta** — The registry is in beta. The API and metadata schema may still change.
 
 A vendor-neutral, federated trust registry for AI artifacts, hosted at the Eclipse Foundation. Supports [Model Context Protocol](https://modelcontextprotocol.io) (MCP) servers, [Agent Skills](https://agentskills.io), [Agent Plugins](https://agent-plugins.org), [A2A agents](https://a2a-protocol.org), and sandbox extensions for [Eclipse Enclave](https://enclave.eclipse.dev/).
 
@@ -442,9 +442,14 @@ Skills, plugins, and sandbox extensions also record whether their approval is pi
 
 If collection or MCP enrichment fails, the build stops and the previous deployment stays live.
 
+## Security
+
+See [SECURITY.md](SECURITY.md). Report security issues privately to security@open-vsx.org, never in a public issue.
+
 ## Links
 
 - [Development guide](DEVELOPMENT.md) — scripts, local development, GitHub Actions
+- [Runbook](RUNBOOK.md) — incidents, rebuilding the site, and taking down an artifact or organization
 - [Theia organization repo](https://github.com/eclipsefdn-ai-registry/ai-registry-theia) — reference organization implementation
 - [MCP approval skill](skills/create-mcp-approval/SKILL.md) — AI agent skill for generating MCP approval files
 - [Skill approval skill](skills/create-skill-approval/SKILL.md) — AI agent skill for generating skill approval files

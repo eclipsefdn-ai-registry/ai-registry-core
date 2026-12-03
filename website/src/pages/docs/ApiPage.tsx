@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ApiPreviewNotice } from "../../components/ApiPreviewNotice";
+import { BetaNotice } from "../../components/BetaNotice";
 import { DocsSection } from "../../components/docs/DocsSection";
 import { CodeBlock, FieldTable, InlineCode } from "../../components/docs/Code";
 
@@ -77,7 +77,7 @@ export function ApiPage() {
       <h1 className="text-2xl font-bold mb-6">API</h1>
 
       <div className="mb-8">
-        <ApiPreviewNotice />
+        <BetaNotice />
       </div>
 
       <p className="mb-3 leading-relaxed">
@@ -282,6 +282,12 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           <InlineCode>contentHash</InlineCode>, and the approvals themselves —
           free-form by the format's own rules, so it travels with the plugin
           without affecting how it installs.
+        </p>
+        <p className="mb-3 leading-relaxed">
+          An approval by an inferred organization carries{" "}
+          <InlineCode>inferred: true</InlineCode> there, since the file reaches
+          a client without the organization list. An inferred organization's own
+          file says its plugins are listed for it rather than approved by it.
         </p>
         <p className="mb-3 leading-relaxed">
           These files follow Claude Code's marketplace format, and they are the

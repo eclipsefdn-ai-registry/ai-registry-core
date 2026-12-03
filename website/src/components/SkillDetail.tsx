@@ -3,7 +3,7 @@ import type { Skill, Organization, Tool, SkillApproval } from "../types";
 import { sanitizeUrl } from "../sanitize";
 import { orgBadge } from "../orgBadge";
 import { sourceTreeUrl } from "../cliSource";
-import { skillsCommand } from "../installCommand";
+import { registryCliSkillCommand } from "../installCommand";
 import { sourceLinkTitle } from "../approvedTarget";
 import { InstallFromCli } from "./InstallFromCli";
 import { ApprovedTarget } from "./ApprovedTarget";
@@ -22,7 +22,7 @@ export function SkillDetail({
   generatedAt?: string;
 }) {
   const sourceUrl = sourceTreeUrl(skill.source);
-  const installCommand = skillsCommand(skill);
+  const installCommand = registryCliSkillCommand(skill);
 
   return (
     <div className="bg-card border border-primary/50 rounded-xl p-6 shadow-md">

@@ -1,8 +1,13 @@
 {
-  "name": "ai-registry-cli",
-  "version": "0.0.0",
+  "name": "@eclipsefdn/ai-registry",
+  "version": "0.1.0",
   "description": "Install AI Registry approved artifacts through their ecosystem's own installer",
-  "private": true,
+  "license": "EPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eclipsefdn-ai-registry/ai-registry-core.git",
+    "directory": "cli"
+  },
   "type": "module",
   "bin": {
     "ai-registry": "dist/cli.js"
@@ -18,10 +23,15 @@
     "prepare": "npm run build"
   },
   "dependencies": {
-    "skills": "1.7.4"
+    "jsonc-parser": "3.3.1",
+    "skills": "1.7.4",
+    "smol-toml": "1.9.1"
   },
   "devDependencies": {
     "@types/node": "^25.9.0",
     "typescript": "~6.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

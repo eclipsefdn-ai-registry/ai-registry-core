@@ -12,6 +12,14 @@ export function Footer() {
           />
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
             <a
+              href="https://status.ai.open-vsx.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+            >
+              Status
+            </a>
+            <a
               href="https://www.eclipse.org/legal/privacy/"
               target="_blank"
               rel="noopener noreferrer"
@@ -25,6 +33,22 @@ export function Footer() {
             >
               Terms of Use
             </Link>
+            <a
+              href="https://github.com/eclipsefdn-ai-registry/ai-registry-core/blob/main/SECURITY.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+            >
+              Security
+            </a>
+            <a
+              href="https://www.eclipse.org/legal/compliance/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+            >
+              Compliance
+            </a>
             <a
               href="https://www.eclipse.org/legal/"
               target="_blank"

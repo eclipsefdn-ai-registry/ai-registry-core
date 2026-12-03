@@ -1,26 +1,62 @@
 import { parseArgs } from "node:util";
 import { GUARDRAIL_ENV, PROJECT_CONFIG, resolveGuardrail } from "./config.js";
-import { describeSkill, field, organizationNamer } from "./describeSkill.js";
-import { checkApprovals, guardrailLines, type Guardrail } from "./guardrail.js";
+import type { Guardrail } from "./guardrail.js";
+import type { InstallContext } from "./install.js";
+import { installPlugin } from "./installPlugin.js";
+import { MIN_CODEX_TEXT } from "./codexPlan.js";
+import { MIN_KIRO_TEXT } from "./kiroPlan.js";
+import { MIN_VSCODE_TEXT } from "./vscodePlan.js";
+import { installSkill } from "./installSkill.js";
+import {
+  TOOLS,
+  type Action,
+  type ActionResult,
+  type Probe,
+  type ToolId,
+} from "./pluginTools.js";
 import {
   DEFAULT_REGISTRY,
   loadOrganizationsFeed,
-  loadSkillsFeed,
   resolveRegistry,
 } from "./registry.js";
-import { skillsAddArgs } from "./skillsAdd.js";
-import type { SkillsFeed } from "./types.js";
 
 const USAGE = `Usage: ai-registry install skill <id> [options]
+       ai-registry install plugin <id> [--tool <tool>...] [options]
 
-Installs a skill the AI Registry holds, through the skills CLI, after printing
-who approved it and what the approval targets.
+install skill installs a skill the AI Registry holds, through the skills CLI,
+after printing who approved it and what the approval targets.
+
+install plugin installs a plugin the AI Registry holds, at the commit that was
+approved, into each Tool named with --tool, after printing who approved it.
+Without --tool, on a terminal, it lists every Tool open to the plugin,
+marking those that need a manual step, already have it, or can't install it
+now (with why), and asks which to install into; without a terminal, or with
+--yes, it needs --tool. A plugin that isn't an Agent Plugin goes into
+Claude Code only. It asks once, listing every command it will run (without
+a terminal, only --yes gets past this), then reports one line per Tool:
+installed, already installed, manual step needed, unavailable or failed. It exits 0 only when every Tool ends installed or
+already installed, and 1 otherwise.
 
 Options:
-  -y, --yes             Install without asking, and let the skills CLI install
-                        to the agents it detects without asking either
-  -a, --agent <name>    Install for this agent; repeat for several
-  -g, --global          Install for the user rather than the project
+  -y, --yes             Install without asking; for install skill, also let
+                        the skills CLI install to the agents it detects
+                        without asking either
+  -a, --agent <name>    install skill: install for this agent; repeat for
+                        several
+  -g, --global          install skill: install for the user rather than the
+                        project
+      --tool <tool>     install plugin: install into this Tool, one of
+                        ${TOOLS.join(", ")}; repeat for several.
+                        Kiro needs git and kiro-cli ${MIN_KIRO_TEXT} or later on
+                        PATH; without a kiro-cli it can run, a github.com
+                        plugin gets the Kiro IDE's import step to take
+                        yourself.
+                        Claude Code needs claude on PATH, or the steps are
+                        printed for you to run.
+                        Codex needs codex ${MIN_CODEX_TEXT} or later on PATH, or the
+                        steps are printed for you to run.
+                        VS Code needs git and its user settings folder, and
+                        ${MIN_VSCODE_TEXT} or later when \`code\` is on PATH
       --registry <url|path>
                         Read the registry from this base URL or local
                         directory, such as dist/api/v1 (default:
@@ -36,6 +72,26 @@ Options:
 The approval guardrail binds installs that go through this CLI only. It can't
 stop anyone running the installers directly, such as npx skills add.
 
+For Kiro and VS Code, install plugin fetches the plugin's folder at the
+approved commit with your git into $XDG_DATA_HOME/ai-registry/plugins/
+(default ~/.local/share/ai-registry/plugins/), or uses one already there. It
+deletes a folder it fetched once Kiro has its copy, and keeps it for VS Code, which reads it from there: it adds the
+folder to chat.pluginLocations in the user settings.json of VS Code's default
+profile, removing this plugin's entries for other commits.
+
+For Claude Code, install plugin adds the marketplace the registry publishes for
+an organization that approved the plugin, or updates it when it is already
+added, and installs the plugin from it at user scope. The organization is the
+first such organization --require-approval-from accepts; with the guardrail off and several
+to choose from, you are asked on a terminal. From a local registry directory,
+the organization's marketplace file is copied to
+$XDG_DATA_HOME/ai-registry/marketplaces/<org>/.claude-plugin/ first, and added
+from there.
+
+For Codex, install plugin adds the plugin's repository as a marketplace pinned
+to the approved commit, or moves one added earlier from the same repository at
+another commit, then installs the plugin from it.
+
 Config files hold JSON: {"requireApprovalFrom": ["eclipse", "anthropic"]}
 or {"requireApprovalFrom": "off"}. $XDG_CONFIG_HOME replaces ~/.config.`;
 
@@ -48,15 +104,25 @@ export interface Deps {
   isTTY: boolean;
   printErr: (line: string) => void;
   confirm: (question: string) => Promise<boolean>;
+  // asks a question on the terminal, resolving to the line answered, or to
+  // undefined when the input ends first
+  ask: (question: string) => Promise<string | undefined>;
   // runs the skills CLI with these arguments, resolving to its exit code
   runSkills: (args: string[]) => Promise<number>;
+  // finds out what install plugin's planners need to know about these Tools
+  // on this machine, including whether the Snapshot store holds the folder
+  // `stored`; never throws, since what it can't read is unknown
+  probe: (tools: ToolId[], stored?: string) => Promise<Probe>;
+  // carries out one action of a Tool's plan
+  execute: (action: Action) => Promise<ActionResult>;
 }
 
 /**
  * Runs one command line and resolves to the exit code. Everything this CLI
  * says goes to stderr, so stdout carries only the installer's own output.
  *
- * Typed rather than inferred (`install skill <id>`) because ids are only
+ * Typed rather than inferred (`install skill <id>`, `install plugin <id>`)
+ * because ids are only
  * unique within a type.
  */
 export async function run(argv: string[], deps: Deps): Promise<number> {
@@ -71,6 +137,7 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
         yes: { type: "boolean", short: "y" },
         agent: { type: "string", short: "a", multiple: true },
         global: { type: "boolean", short: "g" },
+        tool: { type: "string", multiple: true },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -83,8 +150,33 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
     return 0;
   }
   const [command, type, id, ...rest] = positionals;
-  if (command !== "install" || type !== "skill" || !id || rest.length) {
+  if (
+    command !== "install" ||
+    (type !== "skill" && type !== "plugin") ||
+    !id ||
+    rest.length
+  ) {
     return usageError(deps);
+  }
+  const tools = values.tool ?? [];
+  if (type === "skill" && tools.length) {
+    return usageError(
+      deps,
+      "--tool is for install plugin; install skill takes --agent.",
+    );
+  }
+  if (type === "plugin" && (values.agent || values.global)) {
+    return usageError(
+      deps,
+      "--agent and --global are for install skill; install plugin takes --tool.",
+    );
+  }
+  const unknown = tools.find((tool) => !isToolId(tool));
+  if (unknown !== undefined) {
+    return usageError(
+      deps,
+      `Unknown tool ${unknown}: --tool takes ${TOOLS.join(", ")}.`,
+    );
   }
 
   let guardrail: Guardrail;
@@ -95,77 +187,32 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
     return 1;
   }
   const registry = resolveRegistry(values.registry, deps.env);
-  // Organization names are display only: without them approvals show ids,
-  // which is no reason to refuse an install.
-  const organizations = loadOrganizationsFeed(registry).then(
-    (feed) => feed.organizations,
-    () => [],
-  );
-  let skillsFeed: SkillsFeed;
-  try {
-    skillsFeed = await loadSkillsFeed(registry);
-  } catch (error) {
-    deps.printErr((error as Error).message);
-    return 1;
-  }
-
-  // Exact match only: a near miss installed in its place would be something
-  // nobody asked for.
-  const skill = skillsFeed.skills.find((s) => s.skillId === id);
-  if (!skill) {
-    deps.printErr(`No skill with id ${id} in the registry at ${registry}.`);
-    return 1;
-  }
-  const orgName = organizationNamer(await organizations);
-  for (const line of describeSkill(skill, orgName, skillsFeed.generatedAt)) {
-    deps.printErr(line);
-  }
-  const decision = checkApprovals(
-    skill.approvals,
-    guardrail.requireApprovalFrom,
-  );
-  for (const line of guardrailLines(
-    skill.approvals,
-    decision,
+  const context: InstallContext = {
+    registry,
     guardrail,
-    orgName,
-  )) {
-    deps.printErr(line);
-  }
-  if (!decision.allowed) return 1;
-
-  const args = skillsAddArgs(skill, {
-    yes: values.yes,
-    agents: values.agent,
-    global: values.global,
-  });
-  // Never falls back to the default branch or a search by name: either would
-  // install content nobody approved.
-  if (!args) {
-    const target = [skill.source.path, skill.source.ref]
-      .filter(Boolean)
-      .join(" at ");
-    deps.printErr(
-      `Not installing: the skills CLI can't be pointed at ${target} in ${skill.source.url}, and anything else would install something other than what was approved.`,
+    organizations: loadOrganizationsFeed(registry).then(
+      (feed) => feed.organizations,
+      () => [],
+    ),
+  };
+  if (type === "plugin") {
+    return installPlugin(
+      id,
+      { tools: tools.filter(isToolId), yes: values.yes },
+      context,
+      deps,
     );
-    return 1;
   }
-  deps.printErr(field("Command", `skills ${args.join(" ")}`));
+  return installSkill(
+    id,
+    { yes: values.yes, agents: values.agent, global: values.global },
+    context,
+    deps,
+  );
+}
 
-  if (!values.yes) {
-    // An agent can't answer a prompt, so waiting for one would hang it.
-    if (!deps.isTTY) {
-      deps.printErr(
-        "Not installing: there is no terminal to confirm on. Pass --yes to install without asking.",
-      );
-      return 1;
-    }
-    if (!(await deps.confirm("Install it?"))) {
-      deps.printErr("Nothing was installed.");
-      return 1;
-    }
-  }
-  return deps.runSkills(args);
+function isToolId(value: string): value is ToolId {
+  return (TOOLS as string[]).includes(value);
 }
 
 function usageError(deps: Deps, message?: string): number {
