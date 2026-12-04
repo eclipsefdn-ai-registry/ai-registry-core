@@ -111,7 +111,7 @@ describe("buildMarketplace", () => {
       ],
     });
 
-    const all = buildMarketplace([shared], undefined, new Set(), ["google"]);
+    const all = buildMarketplace([shared], undefined, ["google"]);
     assert.deepEqual(all.plugins[0].metadata.approvals, [
       { organizationId: "aws", date: "2026-09-11" },
       { organizationId: "google", date: "2026-09-11", inferred: true },
@@ -236,67 +236,6 @@ describe("buildMarketplace per organization", () => {
     );
   });
 
-  it("leaves an organization that approved another revision off the entry", () => {
-    const shared = plugin({
-      pluginId: "io.github.acme/one",
-      approvals: [approved("aws"), approved("google")],
-    });
-    const mismatches = new Set(["io.github.acme/one::google"]);
-
-    // The entry's source is AWS's, the one that was fetched and hashed, so
-    // Google can't be shown beside it.
-    const all = buildMarketplace([shared], undefined, mismatches);
-    assert.deepEqual(
-      all.plugins[0].metadata.approvals.map((a) => a.organizationId),
-      ["aws"],
-    );
-
-    // And Google's own marketplace doesn't offer it at all.
-    const google = buildMarketplace(
-      [shared],
-      { id: "google", name: "Google" },
-      mismatches,
-    );
-    assert.deepEqual(google.plugins, []);
-
-    // AWS's is unaffected.
-    const aws = buildMarketplace(
-      [shared],
-      { id: "aws", name: "AWS" },
-      mismatches,
-    );
-    assert.equal(aws.plugins.length, 1);
-  });
-
-  it("leaves off an approval trusted from an organization that approved another revision", () => {
-    const shared = plugin({
-      pluginId: "io.github.acme/one",
-      approvals: [
-        approved("aws"),
-        approved("google"),
-        { ...approved("theia"), viaTrust: "google" },
-        { ...approved("eclipse"), viaTrust: "aws" },
-      ],
-    });
-    const mismatches = new Set(["io.github.acme/one::google"]);
-
-    // Theia's approval is Google's, copied through trust, so it vouches for
-    // the revision Google approved, not the AWS one the entry pins. Eclipse's
-    // is AWS's, the revision the entry pins, so it stays.
-    const all = buildMarketplace([shared], undefined, mismatches);
-    assert.deepEqual(
-      all.plugins[0].metadata.approvals.map((a) => a.organizationId),
-      ["aws", "eclipse"],
-    );
-
-    const theia = buildMarketplace(
-      [shared],
-      { id: "theia", name: "Theia" },
-      mismatches,
-    );
-    assert.deepEqual(theia.plugins, []);
-  });
-
   it("carries viaTrust and sourcedFrom, and drops approval fields a client can't use", () => {
     const sourcedFrom = {
       marketplaceUrl: "https://github.com/google/skills.git",
@@ -333,19 +272,6 @@ describe("buildOrgMarketplace", () => {
       undefined,
     );
   });
-
-  it("has none for an organization whose every approval was left off", () => {
-    // Google approves, but at a revision that lost to another organization's,
-    // so orgs/google.json lists the plugin while no marketplace file exists.
-    assert.equal(
-      buildOrgMarketplace(
-        [plugin({ pluginId: "io.github.acme/one" })],
-        google,
-        new Set(["io.github.acme/one::google"]),
-      ),
-      undefined,
-    );
-  });
 });
 
 // --- buildOrgMarketplaces ---
@@ -364,14 +290,11 @@ describe("buildOrgMarketplaces", () => {
     };
   }
 
-  function buildAllQuietly(
-    plugins: PluginEntry[],
-    mismatches: ReadonlySet<string> = new Set(),
-  ) {
+  function buildAllQuietly(plugins: PluginEntry[]) {
     const originalWarn = console.warn;
     console.warn = () => {};
     try {
-      return buildOrgMarketplaces(plugins, [google, aws], mismatches);
+      return buildOrgMarketplaces(plugins, [google, aws]);
     } finally {
       console.warn = originalWarn;
     }
@@ -441,41 +364,6 @@ describe("buildOrgMarketplaces", () => {
     assert.equal(listings.get("a/b.c"), undefined);
     assert.deepEqual(listings.get("a.b/c"), listedIn(files, "a.b/c"));
     assert.equal(listings.get("a.b/c")?.length, 1);
-  });
-
-  it("leaves out the organization that approved another revision", () => {
-    const id = "io.github.acme/one";
-    const { files, listings } = buildAllQuietly(
-      [
-        plugin({
-          pluginId: id,
-          approvals: [approval("google"), approval("aws")],
-        }),
-      ],
-      new Set([`${id}::aws`]),
-    );
-    assert.deepEqual(listings.get(id), [
-      {
-        orgId: "google",
-        marketplaceName: "ai-registry-google",
-        entryName: "io.github.acme.one",
-      },
-    ]);
-    assert.deepEqual(listings.get(id), listedIn(files, id));
-  });
-
-  it("leaves out a trusting organization when the trusted revision lost", () => {
-    const id = "io.github.acme/one";
-    const { listings } = buildAllQuietly(
-      [
-        plugin({
-          pluginId: id,
-          approvals: [approval("google"), approval("aws", "google")],
-        }),
-      ],
-      new Set([`${id}::google`]),
-    );
-    assert.equal(listings.get(id), undefined);
   });
 });
 
