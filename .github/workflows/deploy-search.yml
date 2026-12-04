@@ -1,0 +1,74 @@
+name: Deploy search
+
+# Deploys lambda/ to the AWS Lambda behind /api/v1/search. Only code changes
+# need a deploy: the Lambda reads the feed itself on every request, so a
+# consolidation shows up in search results without one.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "lambda/**"
+      - "package-lock.json"
+      - ".github/workflows/deploy-search.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.SEARCH_LAMBDA_AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SEARCH_LAMBDA_AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ vars.SEARCH_LAMBDA_AWS_REGION }}
+      FUNCTION_NAME: ${{ vars.SEARCH_LAMBDA_FUNCTION_NAME }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npx tsx --test 'lambda/src/**/*.test.ts'
+
+      - name: Build
+        run: npm run lambda:build
+
+      - name: Deploy
+        run: |
+          cd lambda/dist
+          zip -q function.zip index.mjs
+          aws lambda update-function-code --function-name "$FUNCTION_NAME" \
+            --zip-file fileb://function.zip --output text --query LastUpdateStatus
+          aws lambda wait function-updated --function-name "$FUNCTION_NAME"
+
+      # Invokes the deployed function with a Function URL request and fails
+      # unless it answers a search, so a broken deploy shows up here.
+      - name: Smoke test
+        run: |
+          aws lambda invoke --function-name "$FUNCTION_NAME" \
+            --cli-binary-format raw-in-base64-out \
+            --payload '{"rawPath":"/api/v1/search","rawQueryString":"q=github&limit=1","requestContext":{"http":{"method":"GET"}}}' \
+            response.json > /dev/null
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("response.json", "utf8"));
+            const body = JSON.parse(r.body ?? "{}");
+            if (r.statusCode !== 200 || !(body.total > 0)) {
+              console.error(JSON.stringify(r));
+              process.exit(1);
+            }
+            console.log(`OK: ${body.total} results for "github"`);
+          '
