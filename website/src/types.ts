@@ -229,8 +229,16 @@ export interface SandboxExtensionApproval {
   viaTrust?: string;
 }
 
+// Mirrors SandboxFormat in src/consolidate.ts. An entry without a format is
+// an Eclipse Enclave extension from a git repository.
+export type SandboxFormat = "docker-kit-v3";
+
+export type DockerKitKind = "workload" | "mixin";
+
 export interface SandboxExtension {
   sandboxExtensionId: string;
+  // always absent: see SandboxFormat
+  format?: undefined;
   kind: SandboxKind;
   // display title: the spec's displayName, falling back to its name
   name: string;
@@ -252,6 +260,40 @@ export interface SandboxExtension {
   approvals: SandboxExtensionApproval[];
 }
 
+// A Docker Sandbox Kit approved by its published image. Everything about it
+// comes from the kit's v3 descriptor in the image index; the index digest is
+// what was approved and what `sbx` runs.
+export interface DockerKit {
+  // the approval's own id: an image approval publishes one kit
+  sandboxExtensionId: string;
+  format: SandboxFormat;
+  // workloads are listed with the sandbox tools, mixins with the features
+  kind: DockerKitKind;
+  // display title: the descriptor's displayName, falling back to extensionName
+  name: string;
+  // the kit's name, the image repository's last path segment
+  extensionName: string;
+  description: string;
+  version?: string;
+  // the descriptor's requires, as written
+  requires?: string[];
+  // digest is what the tag resolved to in the consolidation run. A tag is
+  // followed like a branch, so pinned is always false.
+  source: {
+    image: string;
+    tag: string;
+    digest: string;
+    pinned: false;
+  };
+  // the index digest
+  contentHash: string;
+  // always equal to contentHash: a kit approved by tag is never behind
+  latestHash: string;
+  approvals: SandboxExtensionApproval[];
+}
+
+export type SandboxEntry = SandboxExtension | DockerKit;
+
 export interface RegistryData {
   // When the consolidation run that wrote the data started. Every file
   // carries it (consolidate.ts stamps it in writeOutput, so it isn't part of
@@ -263,8 +305,8 @@ export interface RegistryData {
   skills: Skill[];
   plugins: Plugin[];
   agents: Agent[];
-  sandboxTools: SandboxExtension[];
-  sandboxFeatures: SandboxExtension[];
+  sandboxTools: SandboxEntry[];
+  sandboxFeatures: SandboxEntry[];
   // Only orgs/<id>.json carries it: whether orgs/<id>/marketplace.json was
   // written. An organization can list plugins and still have none, when every
   // entry was left out of it (see src/marketplace-output.ts).

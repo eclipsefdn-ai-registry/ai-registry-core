@@ -33,6 +33,7 @@ import {
   type PublishedMarketplace,
 } from "./marketplace-output.js";
 import { enrichSandboxExtensions, type SandboxKind } from "./sandbox-source.js";
+import { enrichDockerKits, type DockerKitKind } from "./docker-kit-source.js";
 import { authenticatedRepoUrl, remoteBranchesLookup } from "./git-source.js";
 import {
   deriveToolConfig,
@@ -357,11 +358,36 @@ export interface AgentEntry {
   approvals: AgentApproval[];
 }
 
-export interface SandboxExtensionApprovalData {
-  sandboxExtensionId: string;
-  date: string;
-  source: { url: string; ref?: string };
+// The format an image approval names. An approval without one is an Eclipse
+// Enclave approval of a git repository, and so is every entry it publishes:
+// Enclave entries carry no format at all, so their published shape is the
+// same as before Docker kits existed.
+export type SandboxFormat = "docker-kit-v3";
+
+export interface GitSandboxSource {
+  url: string;
+  ref?: string;
 }
+
+// A published Docker Sandbox Kit image on Docker Hub, and the tag to resolve.
+export interface ImageSandboxSource {
+  image: string;
+  tag: string;
+}
+
+export type SandboxExtensionApprovalData =
+  | {
+      sandboxExtensionId: string;
+      date: string;
+      format?: undefined;
+      source: GitSandboxSource;
+    }
+  | {
+      sandboxExtensionId: string;
+      date: string;
+      format: SandboxFormat;
+      source: ImageSandboxSource;
+    };
 
 export interface SandboxExtensionApproval {
   organizationId: string;
@@ -379,9 +405,21 @@ export interface SandboxExtensionApproval {
 // approvals before its glob is expanded.
 export interface PendingSandboxExtension {
   sandboxExtensionId: string;
-  source: { url: string; ref?: string };
+  format?: undefined;
+  source: GitSandboxSource;
   approvals: SandboxExtensionApproval[];
 }
+
+// One approved kit image, before its descriptor has been read. Unlike a
+// repository it yields exactly one entry, under the approval's own id.
+export interface PendingDockerKit {
+  sandboxExtensionId: string;
+  format: SandboxFormat;
+  source: ImageSandboxSource;
+  approvals: SandboxExtensionApproval[];
+}
+
+export type PendingSandboxApproval = PendingSandboxExtension | PendingDockerKit;
 
 // Published shape of one sandbox extension. Unlike every other artifact type
 // there are no installConfigs: nothing about installing a sandbox extension is
@@ -389,6 +427,8 @@ export interface PendingSandboxExtension {
 // and the install command is derived by the website from `source` and `kind`.
 export interface SandboxExtensionEntry {
   sandboxExtensionId: string;
+  // always absent: see SandboxFormat
+  format?: undefined;
   kind: SandboxKind;
   // display title: the spec's displayName, falling back to its name
   name: string;
@@ -411,6 +451,44 @@ export interface SandboxExtensionEntry {
   approvals: SandboxExtensionApproval[];
 }
 
+// Published shape of one Docker Sandbox Kit approved by image. Everything
+// about the kit comes from the v3 descriptor in the image index's
+// vnd.docker.sandbox.kit.descriptor annotation, and the index digest is both
+// what was approved and what users run.
+export interface DockerKitEntry {
+  // the approval's own id: an image approval publishes one entry
+  sandboxExtensionId: string;
+  format: SandboxFormat;
+  // workloads are published with the sandbox tools, mixins with the features
+  kind: DockerKitKind;
+  // display title: the descriptor's displayName, falling back to extensionName
+  name: string;
+  // the kit's name, the image repository's last path segment (claude in
+  // docker.io/sbx/claude)
+  extensionName: string;
+  description: string;
+  version?: string;
+  // the descriptor's requires, as written
+  requires?: string[];
+  // digest is the image index's, resolved from tag during consolidation. A tag
+  // is followed like a branch, so pinned is always false.
+  source: {
+    image: string;
+    tag: string;
+    digest: string;
+    pinned: false;
+  };
+  // the index digest
+  contentHash: string;
+  // Always equal to contentHash: the approval follows its tag, and the tag
+  // was just resolved, so a kit approved by tag is never behind. There is no
+  // latestCommit, since there is no git.
+  latestHash: string;
+  approvals: SandboxExtensionApproval[];
+}
+
+export type SandboxEntry = SandboxExtensionEntry | DockerKitEntry;
+
 export interface ConsolidatedOutput {
   organizations: Organization[];
   tools: Tool[];
@@ -418,8 +496,8 @@ export interface ConsolidatedOutput {
   skills: SkillEntry[];
   plugins: PluginEntry[];
   agents: AgentEntry[];
-  sandboxTools: SandboxExtensionEntry[];
-  sandboxFeatures: SandboxExtensionEntry[];
+  sandboxTools: SandboxEntry[];
+  sandboxFeatures: SandboxEntry[];
 }
 
 // --- Pure logic (testable) ---
@@ -1071,23 +1149,15 @@ export function buildToolAgentView(
 export function addSandboxExtensionApproval(
   approvalData: SandboxExtensionApprovalData,
   organizationId: string,
-  pending: PendingSandboxExtension[],
+  pending: PendingSandboxApproval[],
 ): void {
-  const { entry, created } = findOrCreate(
+  const { entry, created } = findOrCreate<PendingSandboxApproval>(
     pending,
     (p) => p.sandboxExtensionId === approvalData.sandboxExtensionId,
-    () => ({
-      sandboxExtensionId: approvalData.sandboxExtensionId,
-      source: approvalData.source,
-      approvals: [],
-    }),
+    () => pendingSandboxApproval(approvalData),
   );
 
-  if (
-    !created &&
-    (entry.source.url !== approvalData.source.url ||
-      entry.source.ref !== approvalData.source.ref)
-  ) {
+  if (!created && !sameSandboxSource(entry, approvalData)) {
     // First-collected vendor's source wins, matching addPluginApproval — a
     // disagreement between vendors is surfaced but doesn't fail the shared
     // build.
@@ -1101,6 +1171,42 @@ export function addSandboxExtensionApproval(
     date: approvalData.date,
     configHash: configHashOf(approvalData),
   });
+}
+
+// A pending record with no approvals yet, keeping the approval's format, so
+// consolidation and vendor validation split approvals the same way.
+export function pendingSandboxApproval(
+  data: SandboxExtensionApprovalData,
+): PendingSandboxApproval {
+  return data.format === undefined
+    ? {
+        sandboxExtensionId: data.sandboxExtensionId,
+        source: data.source,
+        approvals: [],
+      }
+    : {
+        sandboxExtensionId: data.sandboxExtensionId,
+        format: data.format,
+        source: data.source,
+        approvals: [],
+      };
+}
+
+function sameSandboxSource(
+  a: PendingSandboxApproval,
+  b: SandboxExtensionApprovalData,
+): boolean {
+  if (a.format === undefined && b.format === undefined) {
+    return a.source.url === b.source.url && a.source.ref === b.source.ref;
+  }
+  if (a.format !== undefined && b.format !== undefined) {
+    return (
+      a.format === b.format &&
+      a.source.image === b.source.image &&
+      a.source.tag === b.source.tag
+    );
+  }
+  return false;
 }
 
 // Mirrors resolveAgentTrust, minus install configs: a sandbox extension
@@ -1395,7 +1501,7 @@ function collectVendorData(
   agentTrusts: TrustEntry[],
   sandboxExtensionTrusts: TrustEntry[],
   pendingMarketplaces: PendingMarketplace[],
-  pendingSandboxExtensions: PendingSandboxExtension[],
+  pendingSandboxExtensions: PendingSandboxApproval[],
   pluginSourceMismatches: Set<string>,
 ): void {
   const result = validateVendorFiles(vendorPath, vendorId);
@@ -1665,7 +1771,7 @@ export async function main(): Promise<void> {
   // See addPluginApproval: approvals whose source lost to an earlier one, kept
   // for the marketplace files and not published.
   const pluginSourceMismatches = new Set<string>();
-  const pendingSandboxExtensions: PendingSandboxExtension[] = [];
+  const pendingSandboxExtensions: PendingSandboxApproval[] = [];
 
   // Step 1: Collect all vendor data (fails build on any error)
   const tmpDir = resolve(ROOT, ".tmp-vendors");
@@ -1819,11 +1925,17 @@ export async function main(): Promise<void> {
   // extensions, split by kind (network, skips a repository or a single
   // extension on error)
   const { sandboxTools, sandboxFeatures } = enrichSandboxExtensions(
-    pendingSandboxExtensions,
+    pendingSandboxExtensions.filter((p) => p.format === undefined),
     remote,
   );
-  output.sandboxTools = sandboxTools;
-  output.sandboxFeatures = sandboxFeatures;
+  // Kits approved by image: no git, one Docker Hub read per image (network,
+  // skips an image on error). Workloads go with the tools, mixins with the
+  // features, the way Enclave publishes its two kinds.
+  const { workloads, mixins } = await enrichDockerKits(
+    pendingSandboxExtensions.filter((p) => p.format === "docker-kit-v3"),
+  );
+  output.sandboxTools = [...sandboxTools, ...workloads];
+  output.sandboxFeatures = [...sandboxFeatures, ...mixins];
 
   // Resolve trust delegations into derived sandbox extension approvals. Must
   // run after expansion so trust matches against the final, per-extension ids

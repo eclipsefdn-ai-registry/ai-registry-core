@@ -6,7 +6,7 @@ import {
   displayRef,
   sourceLinkTitle,
 } from "./approvedTarget";
-import type { Skill } from "./types";
+import type { DockerKit, Skill } from "./types";
 
 const APPROVED_COMMIT = "db28b191f5a0c1b2d3e4f5a6b7c8d9e0f1a2b3c4";
 const MOVED_COMMIT = "2df10e25bb00112233445566778899aabbccddee";
@@ -191,6 +191,40 @@ describe("displayRef", () => {
     for (const name of ["deadbee", "g".repeat(40), "v1.2.0"]) {
       assert.equal(displayRef(name), name);
     }
+  });
+});
+
+// A Docker kit approved by image follows its tag the way a branch approval
+// follows its branch: every run resolves the tag to the build it names then.
+describe("approvedTarget — image tag", () => {
+  const DIGEST = `sha256:${"b".repeat(64)}`;
+  const kit: DockerKit = {
+    sandboxExtensionId: "io.docker/sbx/shell",
+    format: "docker-kit-v3",
+    kind: "workload",
+    name: "Shell",
+    extensionName: "shell",
+    description: "",
+    source: {
+      image: "docker.io/sbx/shell",
+      tag: "latest",
+      digest: DIGEST,
+      pinned: false,
+    },
+    contentHash: DIGEST,
+    latestHash: DIGEST,
+    approvals: [],
+  };
+
+  it("tracks the tag, not the default branch", () => {
+    assert.deepEqual(approvedTarget(kit), { kind: "tracks", tag: "latest" });
+    const { text, title } = approvedTargetText(
+      approvedTarget(kit),
+      GENERATED_AT,
+    );
+    assert.equal(text, "Tracks the tag latest");
+    assert.match(title, /digest/);
+    assert.doesNotMatch(title, /branch/);
   });
 });
 

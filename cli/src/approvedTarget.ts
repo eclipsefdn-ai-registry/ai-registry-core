@@ -5,7 +5,8 @@
 const COMMIT_SHA = /^[0-9a-f]{40}$/i;
 
 export interface ApprovedVsCurrent {
-  source: { ref?: string; pinned?: boolean };
+  // tag is a Docker kit's image tag, followed the way a branch is
+  source: { ref?: string; pinned?: boolean; tag?: string };
   contentHash: string;
   latestHash?: string;
 }
@@ -15,12 +16,13 @@ export interface ApprovedVsCurrent {
 export type SourceChange = "same" | "changed" | "unknown";
 
 export type ApprovedTarget =
-  | { kind: "tracks"; branch?: string }
+  | { kind: "tracks"; branch?: string; tag?: string }
   | { kind: "pinned"; ref: string; change: SourceChange }
   | { kind: "ref"; ref: string; change: Exclude<SourceChange, "changed"> };
 
 export function approvedTarget(entry: ApprovedVsCurrent): ApprovedTarget {
-  const { ref, pinned } = entry.source;
+  const { ref, pinned, tag } = entry.source;
+  if (tag !== undefined) return { kind: "tracks", tag };
   if (ref === undefined) return { kind: "tracks" };
   if (pinned === false) return { kind: "tracks", branch: ref };
 
@@ -54,6 +56,7 @@ export function approvedTargetText(
   const date = generatedAt?.slice(0, 10);
   switch (target.kind) {
     case "tracks":
+      if (target.tag !== undefined) return `Tracks the tag ${target.tag}`;
       return `Tracks ${target.branch ?? "the default branch"}`;
     case "pinned": {
       const text = `Pinned to ${displayRef(target.ref)}`;

@@ -205,3 +205,30 @@ describe("enclaveCommand", () => {
     );
   });
 });
+
+// A Docker kit approved by image has no repository for Enclave to add.
+describe("enclaveCommand — Docker kits", () => {
+  it("builds nothing for a kit approved by image", () => {
+    const digest = `sha256:${"c".repeat(64)}`;
+    assert.equal(
+      enclaveCommand({
+        sandboxExtensionId: "io.docker/sbx/shell",
+        format: "docker-kit-v3",
+        kind: "workload",
+        name: "Shell",
+        extensionName: "shell",
+        description: "",
+        source: {
+          image: "docker.io/sbx/shell",
+          tag: "latest",
+          digest,
+          pinned: false,
+        },
+        contentHash: digest,
+        latestHash: digest,
+        approvals: [],
+      }),
+      undefined,
+    );
+  });
+});

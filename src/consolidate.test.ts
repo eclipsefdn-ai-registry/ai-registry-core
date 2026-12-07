@@ -43,6 +43,7 @@ import {
   type SandboxExtensionApprovalData,
   type SandboxExtensionEntry,
   type PendingSandboxExtension,
+  type PendingSandboxApproval,
 } from "./consolidate.js";
 import type { GenericMcpConfig } from "./mcp-config-templates/types.js";
 
@@ -3832,6 +3833,82 @@ describe("addSandboxExtensionApproval", () => {
       b,
     );
 
+    assert.notEqual(a[0].approvals[0].configHash, b[0].approvals[0].configHash);
+  });
+});
+
+describe("addSandboxExtensionApproval — image approvals", () => {
+  const imageApproval: SandboxExtensionApprovalData = {
+    sandboxExtensionId: "io.docker/sbx/claude",
+    date: "2026-12-08",
+    format: "docker-kit-v3",
+    source: { image: "docker.io/sbx/claude", tag: "latest" },
+  };
+
+  it("records a pending kit image with its format", () => {
+    const pending: PendingSandboxApproval[] = [];
+    addSandboxExtensionApproval(imageApproval, "docker", pending);
+
+    assert.deepEqual(pending, [
+      {
+        sandboxExtensionId: "io.docker/sbx/claude",
+        format: "docker-kit-v3",
+        source: { image: "docker.io/sbx/claude", tag: "latest" },
+        approvals: [
+          {
+            organizationId: "docker",
+            date: "2026-12-08",
+            configHash: pending[0].approvals[0].configHash,
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("records no format on a git approval", () => {
+    const pending: PendingSandboxApproval[] = [];
+    addSandboxExtensionApproval(
+      {
+        sandboxExtensionId: "io.github.acme/kits",
+        date: "2026-09-09",
+        source: { url: "https://github.com/acme/kits.git" },
+      },
+      "acme",
+      pending,
+    );
+    assert.ok(!("format" in pending[0]));
+  });
+
+  it("keeps the first-collected source when one vendor names a repository and another an image", () => {
+    const pending: PendingSandboxApproval[] = [];
+    addSandboxExtensionApproval(imageApproval, "docker", pending);
+    addSandboxExtensionApproval(
+      {
+        sandboxExtensionId: "io.docker/sbx/claude",
+        date: "2026-12-08",
+        source: { url: "https://github.com/docker/kits.git" },
+      },
+      "other-org",
+      pending,
+    );
+    assert.equal(pending.length, 1);
+    assert.equal(pending[0].format, "docker-kit-v3");
+    assert.equal(pending[0].approvals.length, 2);
+  });
+
+  it("produces a different configHash when the tag changes", () => {
+    const a: PendingSandboxApproval[] = [];
+    const b: PendingSandboxApproval[] = [];
+    addSandboxExtensionApproval(imageApproval, "docker", a);
+    addSandboxExtensionApproval(
+      {
+        ...imageApproval,
+        format: "docker-kit-v3",
+        source: { image: "docker.io/sbx/claude", tag: "1.1.0" },
+      },
+      "docker",
+      b,
+    );
     assert.notEqual(a[0].approvals[0].configHash, b[0].approvals[0].configHash);
   });
 });
