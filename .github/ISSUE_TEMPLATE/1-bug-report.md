@@ -1,11 +1,14 @@
 ---
 name: Bug report
-about: Something on the website, in the API, the CLI or vendor validation does not work as expected.
+about: Something on the website, in the API, the CLI or vendor validation does not work as expected. Never use it for security issues, see the security policy.
 labels: bug
 ---
 
 <!--
-Security issues do not belong here, report them to security@open-vsx.org as described in SECURITY.md.
+DO NOT REPORT SECURITY ISSUES IN A PUBLIC ISSUE.
+Report vulnerabilities in the registry and malicious or compromised artifacts privately by email to security@open-vsx.org,
+as described in https://github.com/eclipsefdn-ai-registry/ai-registry-core/security/policy
+
 For wrong or unwanted listings use the "Problem with a listing" template instead.
 -->
 
