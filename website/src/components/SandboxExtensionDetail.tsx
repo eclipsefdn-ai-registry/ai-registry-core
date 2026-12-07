@@ -11,7 +11,12 @@ import { orgBadge } from "../orgBadge";
 import { sourceTreeUrl } from "../cliSource";
 import { sourceLinkTitle } from "../approvedTarget";
 import { enclaveCommand } from "../enclaveCommand";
-import { dockerHubUrl, sbxRunCommand } from "../sbxCommand";
+import {
+  SBX_BUILT_IN_AGENTS,
+  dockerHubUrl,
+  sbxMixinCommand,
+  sbxRunCommand,
+} from "../sbxCommand";
 import { InstallFromCli } from "./InstallFromCli";
 import { ApprovedTarget } from "./ApprovedTarget";
 
@@ -72,6 +77,8 @@ function DockerKitDetail({
 }) {
   const hubUrl = sanitizeUrl(dockerHubUrl(kit.source.image));
   const runCommand = sbxRunCommand(kit);
+  const mixinCommand = sbxMixinCommand(kit);
+  const pinnedNote = `Pinned to the digest ${kit.source.tag} pointed to when the registry was last built, which is the build approved here. sbx mounts the current directory as the workspace.`;
 
   return (
     <DetailFrame
@@ -123,7 +130,19 @@ function DockerKitDetail({
         <InstallFromCli
           label="Run with sbx"
           command={runCommand}
-          note={`Pinned to the digest ${kit.source.tag} pointed to when the registry was last built, which is the build approved here. sbx mounts the current directory as the workspace.`}
+          note={pinnedNote}
+        />
+      )}
+      {mixinCommand && (
+        <InstallFromCli
+          label="Add to an agent with sbx"
+          command={mixinCommand.command}
+          lead={
+            mixinCommand.agent
+              ? `This mixin requires ${mixinCommand.agent}, so the command runs that agent with the mixin added.`
+              : `A mixin is added to an agent rather than run on its own. Replace <agent> with the agent to run it with, one of sbx's built-in agents: ${SBX_BUILT_IN_AGENTS.join(", ")}.${kit.requires?.length ? " Check it meets the mixin's requirements above." : ""}`
+          }
+          note={pinnedNote}
         />
       )}
     </DetailFrame>

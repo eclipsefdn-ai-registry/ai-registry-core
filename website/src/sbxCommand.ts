@@ -22,11 +22,62 @@ const SHA256_DIGEST = /^sha256:[0-9a-f]{64}$/;
  */
 export function sbxRunCommand(kit: DockerKit): string | undefined {
   if (kit.kind !== "workload") return undefined;
+  const reference = kitReference(kit);
+  return reference && `sbx run ${reference}`;
+}
+
+/**
+ * The agents `sbx run` takes by name (`sbx run --help`, "Available agents",
+ * sbx v0.55.0).
+ */
+export const SBX_BUILT_IN_AGENTS: readonly string[] = [
+  "claude",
+  "codex",
+  "copilot",
+  "cursor",
+  "devin",
+  "docker-agent",
+  "droid",
+  "kiro",
+  "opencode",
+  "shell",
+];
+
+/**
+ * Builds the `sbx` command that adds a Docker Sandbox Kit mixin to an agent:
+ * `sbx run <agent> --kit <image>@<digest>`, pinned to the digest for the same
+ * reason as `sbxRunCommand`.
+ *
+ * `agent` is the first of the descriptor's `requires` that is exactly one of
+ * `SBX_BUILT_IN_AGENTS`, and then stands in the command. A requirement with a
+ * version constraint (`glibc >= 2.26`) or naming anything else (a workload
+ * that isn't built in, such as `pi`) is never taken for one. Without one the
+ * command keeps `<agent>` for the reader to replace, and `agent` is absent.
+ *
+ * Returns undefined for a workload, and when the image or digest isn't one a
+ * correct command can be built from.
+ */
+export function sbxMixinCommand(
+  kit: DockerKit,
+): { command: string; agent?: string } | undefined {
+  if (kit.kind !== "mixin") return undefined;
+  const reference = kitReference(kit);
+  if (!reference) return undefined;
+  const agent = (kit.requires ?? []).find((requirement) =>
+    SBX_BUILT_IN_AGENTS.includes(requirement),
+  );
+  return agent
+    ? { command: `sbx run ${agent} --kit ${reference}`, agent }
+    : { command: `sbx run <agent> --kit ${reference}` };
+}
+
+// `<image>@<digest>`, or undefined unless both are safe to paste into a shell.
+function kitReference(kit: DockerKit): string | undefined {
   const { image, digest } = kit.source;
   if (!DOCKER_HUB_IMAGE.test(image) || !SHA256_DIGEST.test(digest)) {
     return undefined;
   }
-  return `sbx run ${image}@${digest}`;
+  return `${image}@${digest}`;
 }
 
 /** The image's repository page on Docker Hub, the kit's "Source" link. */
