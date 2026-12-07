@@ -590,14 +590,36 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           ]}
         />
 
+        <p className="mt-5 mb-3 leading-relaxed">
+          <InlineCode>sandboxTools</InlineCode> and{" "}
+          <InlineCode>sandboxFeatures</InlineCode> hold entries of two formats,
+          told apart by <InlineCode>format</InlineCode>. An entry without{" "}
+          <InlineCode>format</InlineCode> is an Eclipse Enclave extension read
+          from a git repository. An entry with{" "}
+          <InlineCode>format: "docker-kit-v3"</InlineCode> is a Docker Sandbox
+          Kit approved by its published image: a{" "}
+          <InlineCode>workload</InlineCode> is listed in{" "}
+          <InlineCode>sandboxTools</InlineCode>, a{" "}
+          <InlineCode>mixin</InlineCode> in{" "}
+          <InlineCode>sandboxFeatures</InlineCode>. Read{" "}
+          <InlineCode>format</InlineCode> before <InlineCode>source</InlineCode>
+          , since the two sources have different fields.
+        </p>
+
         <FieldTable
-          caption="sandboxTools[] and sandboxFeatures[]"
+          caption="sandboxTools[] and sandboxFeatures[], Enclave extensions (no format)"
           fields={[
             {
               name: "sandboxExtensionId",
               type: "string",
               description:
                 "Approval id plus the extension's repository path, e.g. io.github.eclipse-enclave/enclave-extensions/tools/openclaw.",
+            },
+            {
+              name: "format",
+              type: "absent",
+              description:
+                "Never present on an Enclave extension. Its absence is what says the entry is one.",
             },
             {
               name: "kind",
@@ -634,6 +656,83 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
               description: "Hash of the extension directory, at source.commit.",
             },
             ...LATEST_FIELDS,
+            {
+              name: "approvals",
+              type: "array",
+              description:
+                "One entry per approving organization. These carry no installConfigs.",
+            },
+          ]}
+        />
+
+        <FieldTable
+          caption='sandboxTools[] and sandboxFeatures[], Docker Sandbox Kits (format "docker-kit-v3")'
+          fields={[
+            {
+              name: "sandboxExtensionId",
+              type: "string",
+              description:
+                "The approval's own id, e.g. io.docker/sbx/claude: an image approval publishes exactly one kit.",
+            },
+            {
+              name: "format",
+              type: "string",
+              description:
+                '"docker-kit-v3": a Docker Sandbox Kit (spec v3), approved by its published image.',
+            },
+            {
+              name: "kind",
+              type: "string",
+              description:
+                '"workload" for a kit that runs on its own as an agent sandbox (listed in sandboxTools), "mixin" for one added to an agent (listed in sandboxFeatures). Taken from the kit\'s v3 descriptor.',
+            },
+            {
+              name: "name",
+              type: "string",
+              description:
+                "displayName from the descriptor, falling back to extensionName.",
+            },
+            {
+              name: "extensionName",
+              type: "string",
+              description:
+                "The kit's name: the image repository's last path segment, e.g. claude for docker.io/sbx/claude.",
+            },
+            {
+              name: "description",
+              type: "string",
+              description: "Description from the descriptor.",
+            },
+            {
+              name: "version",
+              type: "string?",
+              description:
+                "Version from the descriptor, where it declares one.",
+            },
+            {
+              name: "requires",
+              type: "string[]?",
+              description:
+                "The descriptor's requires, as written: agent or workload names, and package constraints such as glibc >= 2.26.",
+            },
+            {
+              name: "source",
+              type: "object",
+              description:
+                "image: the Docker Hub repository (docker.io/sbx/claude); tag: the tag the organization approved (latest); digest: the sha256 digest of the image index the tag resolved to in this consolidation run; pinned: always false, since the approval follows its tag the way a git approval can follow a branch. No url, path, ref or commit.",
+            },
+            {
+              name: "contentHash",
+              type: "string",
+              description:
+                "The image index digest, equal to source.digest: exactly the build that was approved, and what sbx runs.",
+            },
+            {
+              name: "latestHash",
+              type: "string",
+              description:
+                "Always equal to contentHash: every run resolves the tag again, so a kit approved by tag is never behind. There is no latestCommit.",
+            },
             {
               name: "approvals",
               type: "array",
@@ -714,7 +813,7 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
               ],
               [
                 "sandbox-extension-approval.schema.json",
-                "Sandbox extension approval file (one repository, fans out into its individual extensions)",
+                "Sandbox extension approval file: an Enclave git repository, which fans out into its individual extensions, or, with format docker-kit-v3, one Docker Sandbox Kit image",
               ],
             ].map(([file, description]) => (
               <tr key={file} className="border-b border-border align-top">
@@ -745,9 +844,10 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           >
             Anthropic MCP registry
           </a>{" "}
-          metadata and in skill, plugin, and sandbox extension sources. Each
-          build stamps every file with <InlineCode>generatedAt</InlineCode>, so
-          a client can tell how old the data it holds is.
+          metadata, in skill, plugin, and sandbox extension sources, and in the
+          builds Docker kit image tags point to. Each build stamps every file
+          with <InlineCode>generatedAt</InlineCode>, so a client can tell how
+          old the data it holds is.
         </p>
         <p className="mb-3 leading-relaxed">
           The API is versioned by path. New fields and new top-level keys can

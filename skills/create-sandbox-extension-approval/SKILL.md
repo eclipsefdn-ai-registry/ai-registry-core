@@ -2,9 +2,9 @@
 name: create-sandbox-extension-approval
 description: >
   Generate sandbox extension approval files for the AI Registry.
-  Use this when a user wants to approve the sandbox tool and feature extensions
-  in a git repository from their vendor repository.
-argument-hint: "<source-url> [ref] — the git repo URL holding the extensions, and an optional tag, branch, or commit SHA"
+  Use this when a user wants to approve, from their vendor repository, the sandbox tool and
+  feature extensions in a git repository, or a published Docker Sandbox Kit image.
+argument-hint: "<source-url> [ref] | <docker.io/image> [tag] — a git repo URL holding Enclave extensions and an optional tag, branch, or commit SHA; or a Docker Sandbox Kit image and an optional tag"
 ---
 
 # AI Registry — Sandbox Extension Approval Generator
@@ -32,6 +32,16 @@ The spec's `kind` field decides which of two registry types the extension is pub
 **One approval covers a whole repository.** There is no path field: consolidation clones the
 repository, publishes every extension it finds under `tools/*` and `features/*`, and creates
 one registry entry per extension.
+
+**Two kinds of approval** share this schema and the `sandbox-extensions/` directory:
+
+- **An Enclave git repository** (no `format`): everything below up to
+  [Approving a Docker Sandbox Kit image](#approving-a-docker-sandbox-kit-image).
+- **A published Docker Sandbox Kit image** (`"format": "docker-kit-v3"`): one approval per kit
+  image. Go to [Approving a Docker Sandbox Kit image](#approving-a-docker-sandbox-kit-image).
+
+Decide by what the user gives you: a git URL is an Enclave repository, an image reference
+(`docker.io/sbx/claude`) is a Docker kit.
 
 ## Read this before writing an approval
 
@@ -117,6 +127,63 @@ Example: `io.github.eclipse-enclave/enclave-extensions` becomes
   "source": {
     "url": "https://github.com/eclipse-enclave/enclave-extensions.git",
     "ref": "v1.2.0"
+  }
+}
+```
+
+## Approving a Docker Sandbox Kit image
+
+A Docker Sandbox Kit (spec v3) published as an image carries its whole v3 descriptor in the
+image index's `vnd.docker.sandbox.kit.descriptor` annotation. The approval names the image
+and a tag; there is no git repository, path, or ref. Like an Enclave extension, a kit is code
+that runs in the sandbox, so report what it does before the user approves it.
+
+1. **Identify the image** — The user provides an image on Docker Hub, such as
+   `docker.io/sbx/claude`, and optionally a tag (default `latest`). Only Docker Hub is read:
+   the image must start with `docker.io/` and carry no tag or digest of its own. Prefer
+   `docker.io/sbx/<kit>` for Docker's catalog kits over `dhi.io/<kit>`, which can need a
+   login.
+2. **Read the descriptor** — Run
+   `docker buildx imagetools inspect --raw <image>:<tag>` and read the
+   `vnd.docker.sandbox.kit.descriptor` annotation (a JSON string) from the index. Without
+   Docker, make the two anonymous requests consolidation makes:
+   `curl -s "https://auth.docker.io/token?service=registry.docker.io&scope=repository:sbx/claude:pull"`
+   for a token, then
+   `curl -s -H "Authorization: Bearer <token>" -H "Accept: application/vnd.oci.image.index.v1+json" https://registry-1.docker.io/v2/sbx/claude/manifests/latest`.
+   Report its
+   `kind`, `displayName`, `description`, `version` and `requires` to the user. `kind` must be
+   `workload` (published as a sandbox tool) or `mixin` (published as a sandbox feature); an
+   image without the annotation, or of another kind, publishes nothing.
+3. **Determine the sandboxExtensionId** — The id of the one kit the approval publishes, in
+   reverse-domain notation from the image: `docker.io/sbx/claude` becomes
+   `io.docker/sbx/claude`. Nothing is appended to it.
+4. **Read the vendor's organization.json** and **the approval schema**, as for a repository.
+5. **Generate the approval file** — `sandbox-extensions/<id with / replaced by -->.json`, e.g.
+   `sandbox-extensions/io.docker--sbx--claude.json`. One file per kit image.
+6. **Validate** — `npm run validate`. Phase 7 resolves the tag on Docker Hub and prints the
+   kit's kind, name and the digest it resolved to. Docker Hub allows 100 anonymous requests an
+   hour per IP, so a validation run over many images can hit the limit: that shows as a
+   warning on the images it couldn't read, not as an error.
+
+Key rules:
+
+- **format** (required for an image): `"docker-kit-v3"`. An image source without it fails the
+  schema, and an approval without it is an Enclave git approval.
+- **source** (required): `image` and `tag`, both required, nothing else.
+- **The approval follows the tag.** Every consolidation run resolves the tag to the image
+  index's digest and publishes that digest, so a rebuild pushed under the tag is published
+  under this approval. The website's `sbx` command pins the digest. Approving an exact digest
+  is not supported.
+- **installConfigs**: not part of this schema, as for a repository.
+
+```json
+{
+  "sandboxExtensionId": "io.docker/sbx/claude",
+  "date": "2026-12-07",
+  "format": "docker-kit-v3",
+  "source": {
+    "image": "docker.io/sbx/claude",
+    "tag": "latest"
   }
 }
 ```

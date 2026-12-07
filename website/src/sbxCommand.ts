@@ -28,7 +28,9 @@ export function sbxRunCommand(kit: DockerKit): string | undefined {
 
 /**
  * The agents `sbx run` takes by name (`sbx run --help`, "Available agents",
- * sbx v0.55.0).
+ * sbx v0.55.0). Listed by hand in the client guides too, which a change here
+ * must follow: skills/implement-registry-client/SKILL.md and
+ * website/src/pages/docs/ClientsPage.tsx.
  */
 export const SBX_BUILT_IN_AGENTS: readonly string[] = [
   "claude",
