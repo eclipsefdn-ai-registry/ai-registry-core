@@ -237,6 +237,7 @@ export function HomePage() {
         <SandboxExtensionDetail
           extension={selectedSandboxExtension}
           getOrg={getOrg}
+          getTool={getTool}
           onBack={() => setSearchParams({})}
           generatedAt={data.generatedAt}
         />
@@ -368,6 +369,8 @@ export function HomePage() {
               skills={data.skills ?? []}
               plugins={data.plugins ?? []}
               agents={data.agents ?? []}
+              sandboxTools={data.sandboxTools ?? []}
+              sandboxFeatures={data.sandboxFeatures ?? []}
               getOrg={getOrg}
             />
           )}

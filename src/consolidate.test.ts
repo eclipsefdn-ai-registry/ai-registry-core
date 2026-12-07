@@ -40,6 +40,8 @@ import {
   type TrustEntry,
   addSandboxExtensionApproval,
   resolveSandboxExtensionTrust,
+  buildToolSandboxView,
+  type SandboxEntry,
   type SandboxExtensionApprovalData,
   type SandboxExtensionEntry,
   type PendingSandboxExtension,
@@ -3763,13 +3765,24 @@ describe("addSandboxExtensionApproval", () => {
     assert.equal(pending[0].approvals[0].organizationId, "acme");
   });
 
-  // Sandbox extension approvals carry no installConfigs at all — nothing about
-  // installing one is tool-specific.
-  it("produces an approval with no installConfigs field", () => {
+  it("publishes installConfigs as [] when the approval has none", () => {
     const pending: PendingSandboxExtension[] = [];
     addSandboxExtensionApproval(approvalData, "acme", pending);
 
-    assert.ok(!("installConfigs" in pending[0].approvals[0]));
+    assert.deepEqual(pending[0].approvals[0].installConfigs, []);
+  });
+
+  it("copies the approval's installConfigs", () => {
+    const pending: PendingSandboxExtension[] = [];
+    addSandboxExtensionApproval(
+      { ...approvalData, installConfigs: [{ tool: "enclave" }] },
+      "acme",
+      pending,
+    );
+
+    assert.deepEqual(pending[0].approvals[0].installConfigs, [
+      { tool: "enclave" },
+    ]);
   });
 
   it("merges approvals from several vendors onto one repository", () => {
@@ -3859,9 +3872,22 @@ describe("addSandboxExtensionApproval — image approvals", () => {
             organizationId: "docker",
             date: "2026-12-08",
             configHash: pending[0].approvals[0].configHash,
+            installConfigs: [],
           },
         ],
       },
+    ]);
+  });
+
+  it("copies an image approval's installConfigs", () => {
+    const pending: PendingSandboxApproval[] = [];
+    addSandboxExtensionApproval(
+      { ...imageApproval, installConfigs: [{ tool: "docker-sandboxes" }] },
+      "docker",
+      pending,
+    );
+    assert.deepEqual(pending[0].approvals[0].installConfigs, [
+      { tool: "docker-sandboxes" },
     ]);
   });
 
@@ -3939,12 +3965,22 @@ describe("resolveSandboxExtensionTrust", () => {
     const output = emptyOutput();
     output.sandboxTools = [
       entry("io.github.g/kits/tools/a", "sandbox", [
-        { organizationId: "google", date: "2026-09-09", configHash: "h1" },
+        {
+          organizationId: "google",
+          date: "2026-09-09",
+          configHash: "h1",
+          installConfigs: [],
+        },
       ]),
     ];
     output.sandboxFeatures = [
       entry("io.github.g/kits/features/b", "mixin", [
-        { organizationId: "google", date: "2026-09-09", configHash: "h1" },
+        {
+          organizationId: "google",
+          date: "2026-09-09",
+          configHash: "h1",
+          installConfigs: [],
+        },
       ]),
     ];
 
@@ -3961,8 +3997,18 @@ describe("resolveSandboxExtensionTrust", () => {
     const output = emptyOutput();
     output.sandboxTools = [
       entry("io.github.g/kits/tools/a", "sandbox", [
-        { organizationId: "google", date: "2026-09-09", configHash: "h1" },
-        { organizationId: "acme", date: "2026-09-01", configHash: "h2" },
+        {
+          organizationId: "google",
+          date: "2026-09-09",
+          configHash: "h1",
+          installConfigs: [],
+        },
+        {
+          organizationId: "acme",
+          date: "2026-09-01",
+          configHash: "h2",
+          installConfigs: [],
+        },
       ]),
     ];
 
@@ -3979,6 +4025,7 @@ describe("resolveSandboxExtensionTrust", () => {
           organizationId: "google",
           date: "2026-09-09",
           configHash: "h1",
+          installConfigs: [],
           viaTrust: "someone-else",
         },
       ]),
@@ -3989,6 +4036,34 @@ describe("resolveSandboxExtensionTrust", () => {
     assert.equal(output.sandboxTools[0].approvals.length, 1);
   });
 
+  // As skill and agent trust do: the trusted org's tools aren't the
+  // trusting org's, so the derived approval names the trusting org's own.
+  it("gives a derived approval the trusting organization's own tools", () => {
+    const output = emptyOutput();
+    output.tools = [
+      { id: "acme-ide", name: "Acme IDE", organizationId: "acme" },
+      { id: "acme-cli", name: "Acme CLI", organizationId: "acme" },
+      { id: "google-ide", name: "Google IDE", organizationId: "google" },
+    ];
+    output.sandboxTools = [
+      entry("io.github.g/kits/tools/a", "sandbox", [
+        {
+          organizationId: "google",
+          date: "2026-09-09",
+          configHash: "h1",
+          installConfigs: [{ tool: "google-ide" }],
+        },
+      ]),
+    ];
+
+    resolveSandboxExtensionTrust(output, trusts);
+
+    assert.deepEqual(output.sandboxTools[0].approvals[1].installConfigs, [
+      { tool: "acme-ide" },
+      { tool: "acme-cli" },
+    ]);
+  });
+
   it("leaves entries the trusted org never approved alone", () => {
     const output = emptyOutput();
     output.sandboxTools = [
@@ -3997,6 +4072,7 @@ describe("resolveSandboxExtensionTrust", () => {
           organizationId: "someone-else",
           date: "2026-09-09",
           configHash: "h1",
+          installConfigs: [],
         },
       ]),
     ];
@@ -4004,6 +4080,85 @@ describe("resolveSandboxExtensionTrust", () => {
     resolveSandboxExtensionTrust(output, trusts);
 
     assert.equal(output.sandboxTools[0].approvals.length, 1);
+  });
+});
+
+describe("buildToolSandboxView", () => {
+  function entries(): SandboxEntry[] {
+    return [
+      {
+        sandboxExtensionId: "io.docker/sbx/claude",
+        format: "docker-kit-v3",
+        kind: "workload",
+        name: "Claude",
+        extensionName: "claude",
+        description: "",
+        source: {
+          image: "docker.io/sbx/claude",
+          tag: "latest",
+          digest: "sha256:aaa",
+          pinned: false,
+        },
+        contentHash: "sha256:aaa",
+        latestHash: "sha256:aaa",
+        approvals: [
+          {
+            organizationId: "docker",
+            date: "2026-12-08",
+            configHash: "h1",
+            installConfigs: [{ tool: "docker-sandboxes" }, { tool: "narwhal" }],
+          },
+          {
+            organizationId: "other",
+            date: "2026-12-09",
+            configHash: "h2",
+            installConfigs: [],
+          },
+        ],
+      },
+      {
+        sandboxExtensionId: "io.github.acme/kits/tools/openclaw",
+        kind: "sandbox",
+        name: "OpenClaw",
+        extensionName: "openclaw",
+        description: "",
+        source: {
+          url: "https://github.com/acme/kits.git",
+          path: "tools/openclaw",
+        },
+        contentHash: "abc",
+        approvals: [
+          {
+            organizationId: "acme",
+            date: "2026-09-09",
+            configHash: "h3",
+            installConfigs: [],
+          },
+        ],
+      },
+    ];
+  }
+
+  it("only includes entries with an approval for the tool", () => {
+    const view = buildToolSandboxView("docker-sandboxes", entries());
+    assert.deepEqual(
+      view.map((e) => e.sandboxExtensionId),
+      ["io.docker/sbx/claude"],
+    );
+  });
+
+  it("strips other tools' installConfigs and keeps every approval", () => {
+    const view = buildToolSandboxView("docker-sandboxes", entries());
+    assert.equal(view[0].approvals.length, 2);
+    assert.deepEqual(view[0].approvals[0].installConfigs, [
+      { tool: "docker-sandboxes" },
+    ]);
+  });
+
+  it("does not mutate the input", () => {
+    const original = entries();
+    buildToolSandboxView("docker-sandboxes", original);
+    assert.equal(original[0].approvals[0].installConfigs.length, 2);
   });
 });
 
@@ -4069,7 +4224,12 @@ describe("buildOrgEntryView — sandbox extensions", () => {
         source: { url: "https://github.com/g/kits.git", path: "tools/a" },
         contentHash: "aaaaaaaaaaaa",
         approvals: [
-          { organizationId: "acme", date: "2026-09-09", configHash: "h1" },
+          {
+            organizationId: "acme",
+            date: "2026-09-09",
+            configHash: "h1",
+            installConfigs: [],
+          },
         ],
       },
       {
@@ -4081,7 +4241,12 @@ describe("buildOrgEntryView — sandbox extensions", () => {
         source: { url: "https://github.com/g/kits.git", path: "tools/b" },
         contentHash: "bbbbbbbbbbbb",
         approvals: [
-          { organizationId: "other", date: "2026-09-09", configHash: "h2" },
+          {
+            organizationId: "other",
+            date: "2026-09-09",
+            configHash: "h2",
+            installConfigs: [],
+          },
         ],
       },
     ];

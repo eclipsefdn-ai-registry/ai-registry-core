@@ -102,9 +102,11 @@ Example: `io.github.eclipse-enclave/enclave-extensions` becomes
     branch. Omit `ref` to follow the default branch, which is also what `enclave add` does
     with no `--ref`.
   - There is **no** `path`. The two directory prefixes are the convention.
-- **installConfigs**: not part of this schema. Nothing about installing a sandbox extension is
-  tool-specific, so an approval is the organization, the date, and the hash. The website builds
-  the `enclave` command from the published metadata.
+- **installConfigs** (optional): the vendor's tools that run the extensions, as
+  `[{ "tool": "<tool-id>" }]`, each a tool id from their `organization.json`. Every extension
+  the approval publishes then appears in those tools' `tools/<tool-id>.json`. Each entry holds
+  `tool` and nothing else: the website builds the `enclave` command from the published
+  metadata. Omit it when the vendor provides no tool that runs Enclave extensions.
 
 ## Example: Approving a repository at its default branch
 
@@ -174,7 +176,8 @@ Key rules:
   index's digest and publishes that digest, so a rebuild pushed under the tag is published
   under this approval. The website's `sbx` command pins the digest. Approving an exact digest
   is not supported.
-- **installConfigs**: not part of this schema, as for a repository.
+- **installConfigs** (optional): as for a repository, `[{ "tool": "<tool-id>" }]` naming the
+  vendor's tools that run the kit (for Docker, the tools that run `sbx`).
 
 ```json
 {

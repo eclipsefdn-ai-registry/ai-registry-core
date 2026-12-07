@@ -525,6 +525,39 @@ describe("enrichSandboxExtensions", () => {
   });
 });
 
+describe("enrichSandboxExtensions — installConfigs", () => {
+  it("carries a git approval's installConfigs onto every extension", () => {
+    const dir = makeKitRepo([
+      { path: "tools/openclaw", spec: spec("sandbox", "openclaw") },
+      { path: "features/github-cli", spec: spec("mixin", "github-cli") },
+    ]);
+    try {
+      const { sandboxTools, sandboxFeatures } = enrichSandboxExtensions([
+        {
+          sandboxExtensionId: "io.github.acme/kits",
+          source: { url: `file://${dir}` },
+          approvals: [
+            {
+              organizationId: "acme",
+              date: "2026-09-09",
+              configHash: "h",
+              installConfigs: [{ tool: "enclave" }],
+            },
+          ],
+        },
+      ]);
+      for (const entry of [...sandboxTools, ...sandboxFeatures]) {
+        assert.deepEqual(entry.approvals[0].installConfigs, [
+          { tool: "enclave" },
+        ]);
+      }
+      assert.equal(sandboxTools.length + sandboxFeatures.length, 2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 // --- enrichSandboxExtensions latestCommit and latestHash ---
 
 describe("enrichSandboxExtensions latest", () => {

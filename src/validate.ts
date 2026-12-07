@@ -582,11 +582,10 @@ export function validateVendorData(
     result,
   );
 
-  // Sandbox extension approvals. These fit validateSimpleApprovals even
-  // though they carry no installConfigs — checkToolIds is a no-op on an
-  // approval without them, and the id dedupe and filename check are exactly
-  // what's wanted. The id names a repository rather than one artifact, so the
-  // dedupe means "one approval per repository per vendor".
+  // Sandbox extension approvals. checkToolIds checks their installConfigs
+  // like any other type's. The id of a git approval names a repository rather
+  // than one artifact, so the dedupe means "one approval per repository per
+  // vendor".
   result.sandboxExtensionApprovals = validateSimpleApprovals(
     sandboxExtensionApprovals,
     {

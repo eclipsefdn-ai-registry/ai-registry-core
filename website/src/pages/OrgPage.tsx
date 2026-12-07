@@ -193,6 +193,7 @@ export function OrgPage() {
         <SandboxExtensionDetail
           extension={selectedSandboxExtension}
           getOrg={getOrg}
+          getTool={getTool}
           onBack={() => setSearchParams({})}
           generatedAt={data.generatedAt}
         />

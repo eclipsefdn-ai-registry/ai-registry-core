@@ -8,6 +8,9 @@ import {
 } from "../components/ServerDetail";
 import { McpVerificationBadge } from "../components/McpVerificationBadge";
 import { OrgBadges } from "../components/OrgBadges";
+import { SandboxExtensionList } from "../components/SandboxExtensionList";
+import { SandboxExtensionDetail } from "../components/SandboxExtensionDetail";
+import { TabButtons } from "../components/TabButtons";
 import { NotFoundPage } from "./NotFoundPage";
 import type {
   McpServer,
@@ -21,13 +24,21 @@ import { sanitizeUrl, safeCssColor } from "../sanitize";
 import { orgBadge } from "../orgBadge";
 import { filterByNameDescId } from "../filterArtifacts";
 
-type Tab = "servers" | "skills" | "plugins" | "agents";
+type Tab =
+  | "servers"
+  | "skills"
+  | "plugins"
+  | "agents"
+  | "sandbox-tools"
+  | "sandbox-features";
 
 const SEARCH_LABELS: Record<Tab, string> = {
   servers: "MCP servers",
   skills: "skills",
   plugins: "plugins",
   agents: "agents",
+  "sandbox-tools": "sandbox tool extensions",
+  "sandbox-features": "sandbox feature extensions",
 };
 
 export function ToolPage() {
@@ -37,6 +48,9 @@ export function ToolPage() {
   const [tab, setTab] = useState<Tab>("servers");
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedServerId = searchParams.get("server") ?? undefined;
+  const selectedSandboxToolId = searchParams.get("sandboxTool") ?? undefined;
+  const selectedSandboxFeatureId =
+    searchParams.get("sandboxFeature") ?? undefined;
 
   const filteredServers = useMemo(() => {
     if (!data) return [];
@@ -56,6 +70,24 @@ export function ToolPage() {
   const filteredAgents = useMemo(() => {
     if (!data) return [];
     return filterByNameDescId(data.agents ?? [], search, (a) => a.agentId);
+  }, [data, search]);
+
+  const filteredSandboxTools = useMemo(() => {
+    if (!data) return [];
+    return filterByNameDescId(
+      data.sandboxTools ?? [],
+      search,
+      (e) => e.sandboxExtensionId,
+    );
+  }, [data, search]);
+
+  const filteredSandboxFeatures = useMemo(() => {
+    if (!data) return [];
+    return filterByNameDescId(
+      data.sandboxFeatures ?? [],
+      search,
+      (e) => e.sandboxExtensionId,
+    );
   }, [data, search]);
 
   if (notFound) return <NotFoundPage />;
@@ -97,11 +129,45 @@ export function ToolPage() {
     );
   }
 
+  const selectedSandboxExtension = selectedSandboxToolId
+    ? (data.sandboxTools ?? []).find(
+        (e) => e.sandboxExtensionId === selectedSandboxToolId,
+      )
+    : selectedSandboxFeatureId
+      ? (data.sandboxFeatures ?? []).find(
+          (e) => e.sandboxExtensionId === selectedSandboxFeatureId,
+        )
+      : undefined;
+
+  if (selectedSandboxExtension) {
+    return (
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <SandboxExtensionDetail
+          extension={selectedSandboxExtension}
+          getOrg={getOrg}
+          getTool={getTool}
+          onBack={() => setSearchParams({})}
+          generatedAt={data.generatedAt}
+        />
+      </div>
+    );
+  }
+
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: "servers", label: "MCP Servers", count: filteredServers.length },
     { key: "skills", label: "Skills", count: filteredSkills.length },
     { key: "plugins", label: "Plugins", count: filteredPlugins.length },
     { key: "agents", label: "Agents", count: filteredAgents.length },
+    {
+      key: "sandbox-tools",
+      label: "Sandbox Tools",
+      count: filteredSandboxTools.length,
+    },
+    {
+      key: "sandbox-features",
+      label: "Sandbox Features",
+      count: filteredSandboxFeatures.length,
+    },
   ];
 
   return (
@@ -142,21 +208,10 @@ export function ToolPage() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-end mb-8 border-b border-border">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`h-11 px-4 text-sm font-medium border-b-2 transition-colors ${
-              tab === t.key
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t.label} ({t.count})
-          </button>
-        ))}
+      {/* Tabs. Six of them, as on the organization page, which is more than
+          fits a phone-width row — TabButtons wraps rather than clipping. */}
+      <div className="mb-8 border-b border-border">
+        <TabButtons tabs={tabs} active={tab} onSelect={setTab} />
       </div>
 
       {/* Tab content */}
@@ -236,6 +291,24 @@ export function ToolPage() {
             No agents found.
           </div>
         ))}
+
+      {tab === "sandbox-tools" && (
+        <SandboxExtensionList
+          extensions={filteredSandboxTools}
+          emptyLabel="No sandbox tool extensions found."
+          getOrg={getOrg}
+          onSelect={(id) => setSearchParams({ sandboxTool: id })}
+        />
+      )}
+
+      {tab === "sandbox-features" && (
+        <SandboxExtensionList
+          extensions={filteredSandboxFeatures}
+          emptyLabel="No sandbox feature extensions found."
+          getOrg={getOrg}
+          onSelect={(id) => setSearchParams({ sandboxFeature: id })}
+        />
+      )}
     </div>
   );
 }

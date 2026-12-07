@@ -36,7 +36,7 @@ Base URL: `https://ai.open-vsx.org/api/v1/`
 
 | Endpoint                                                                                                | What it gives you                                                                                                                                         |
 | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tools/<tool-id>.json`                                                                                  | Artifacts endorsed for your tool, with other tools' install configs stripped — no sandbox extensions, which have no install configs                       |
+| `tools/<tool-id>.json`                                                                                  | Artifacts endorsed for your tool, with other tools' install configs stripped                                                                              |
 | `orgs/<org-id>.json`                                                                                    | Artifacts endorsed by one organization, across every tool, full install configs kept                                                                      |
 | `organizations.json`                                                                                    | Organization identity: name, description, website, colour                                                                                                 |
 | `mcp.json`, `skills.json`, `plugins.json`, `agents.json`, `sandbox-tools.json`, `sandbox-features.json` | Every endorsed artifact of one type, across every tool, full install configs kept — each keyed by its type, e.g. `{ "generatedAt": "...", "mcp": [...] }` |
@@ -353,7 +353,13 @@ A sandbox extension configures an agent sandbox: the container an agent runs ins
   "contentHash": "9f2c1ba7d340",
   "latestCommit": "e4a6c8b0d2f4061a3c5e7b9d1f3a5c7e9b1d3f50",
   "latestHash": "9f2c1ba7d340",
-  "approvals": [{ "organizationId": "example-org", "date": "2026-09-09" }]
+  "approvals": [
+    {
+      "organizationId": "example-org",
+      "date": "2026-09-09",
+      "installConfigs": [{ "tool": "example-sandbox-host" }]
+    }
+  ]
 }
 ```
 
@@ -366,7 +372,7 @@ The registry does not publish those capabilities today, and the description is n
 - `source.path` points at the extension's own directory inside the repository. Its last segment equals `extensionName`, and both equal the `name` in the spec: the registry publishes nothing where those disagree.
 - `extensionName` is the identity, the way a skill's frontmatter name is. Two extensions of the same kind with the same name collide no matter which directories they occupy.
 - `name` is a display title, taken from the spec's `displayName`. Do not address an extension by it.
-- Approvals carry no `installConfigs` — nothing about installing an extension is tool-specific — so sandbox extensions appear in `orgs/<org-id>.json` but never in `tools/<tool-id>.json`.
+- An approval's `installConfigs` only name the tools that run the extension: each is `{ "tool": "<tool-id>" }`, with no `installUrl` or `config`. An extension appears in `tools/<tool-id>.json` when an approval names that tool, and an approval naming none leaves it in `orgs/<org-id>.json` only.
 - The registry publishes only extensions found at `tools/<name>/` and `features/<name>/` in a repository root. A host may accept other layouts; an endorsement here never covers one.
 
 Install means downloading `source.path` from `source.url` at `source.commit`, verifying it against `contentHash` exactly as for a skill, and placing it where your sandbox host keeps extensions. `source.ref`, where set, is the revision the organization endorsed. With no `source.ref`, the default branch is what was endorsed and what a later update will follow.
@@ -397,7 +403,8 @@ An entry with `format: "docker-kit-v3"` is a Docker Sandbox Kit (spec v3) endors
     {
       "organizationId": "example-org",
       "date": "2026-12-07",
-      "configHash": "3b8e0f1c6a2d"
+      "configHash": "3b8e0f1c6a2d",
+      "installConfigs": [{ "tool": "docker-sandboxes" }]
     }
   ]
 }

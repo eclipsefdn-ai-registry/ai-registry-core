@@ -219,13 +219,13 @@ export interface Agent {
 
 export type SandboxKind = "sandbox" | "mixin";
 
-// No installConfigs, unlike every other approval type: nothing about
-// installing a sandbox extension is tool-specific, so an approval is the
-// organization, the date, and the hash.
+// installConfigs only name the tools that run the extension: there is no
+// installUrl, since the enclave and sbx commands are built by the website.
 export interface SandboxExtensionApproval {
   organizationId: string;
   date: string;
   configHash: string;
+  installConfigs: { tool: string }[];
   viaTrust?: string;
 }
 

@@ -938,11 +938,14 @@ export function ClientsPage() {
             it.
           </li>
           <li className="leading-relaxed">
-            Approvals carry no <InlineCode>installConfigs</InlineCode> — nothing
-            about installing an extension is tool-specific — so sandbox
-            extensions appear in{" "}
-            <InlineCode>orgs/&lt;org-id&gt;.json</InlineCode> but not in{" "}
-            <InlineCode>tools/&lt;tool-id&gt;.json</InlineCode>.
+            An approval's <InlineCode>installConfigs</InlineCode> only name the
+            tools that run the extension: each is{" "}
+            <InlineCode>{'{ "tool": "<tool-id>" }'}</InlineCode>, with no{" "}
+            <InlineCode>installUrl</InlineCode> or{" "}
+            <InlineCode>config</InlineCode>. An extension appears in{" "}
+            <InlineCode>tools/&lt;tool-id&gt;.json</InlineCode> when an approval
+            names that tool, and an approval naming none leaves it in{" "}
+            <InlineCode>orgs/&lt;org-id&gt;.json</InlineCode> only.
           </li>
           <li className="leading-relaxed">
             The registry publishes only extensions found at{" "}
@@ -1000,7 +1003,8 @@ export function ClientsPage() {
     {
       "organizationId": "example-org",
       "date": "2026-12-07",
-      "configHash": "3b8e0f1c6a2d"
+      "configHash": "3b8e0f1c6a2d",
+      "installConfigs": [{ "tool": "docker-sandboxes" }]
     }
   ]
 }`}</CodeBlock>

@@ -105,7 +105,12 @@ function sandboxExtension(
     latestCommit: LATEST,
     latestHash: "latest-hash",
     approvals: [
-      { organizationId: "acme", date: "2026-09-01", configHash: "c" },
+      {
+        organizationId: "acme",
+        date: "2026-09-01",
+        configHash: "c",
+        installConfigs: [],
+      },
     ],
   };
 }
@@ -415,7 +420,12 @@ describe("Docker kits approved by image", () => {
       contentHash: digest,
       latestHash: digest,
       approvals: [
-        { organizationId: "docker", date: "2026-12-08", configHash: "c" },
+        {
+          organizationId: "docker",
+          date: "2026-12-08",
+          configHash: "c",
+          installConfigs: [],
+        },
       ],
     };
   }

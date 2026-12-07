@@ -376,7 +376,7 @@ Unlike every other approval type, one file covers a whole repository and there i
 
 Those two directories are a registry convention, stricter than what [Eclipse Enclave](https://enclave.eclipse.dev/) itself accepts — an extension elsewhere in the repository, or one whose `kind` or `name` contradicts its own directory, is skipped with a warning rather than published.
 
-`installConfigs` is not part of this schema: nothing about installing a sandbox extension is tool-specific, so an approval is the organization, the date, and the hash. The website builds the `enclave tools add` / `enclave features add` command from the published metadata.
+An approval can name the organization's tools that run what it approves, as `installConfigs: [{ "tool": "<tool-id>" }]` with nothing else in each entry. Every entry it publishes then appears in those tools' `tools/<tool-id>.json` and on their tool pages. There is no `installUrl`: the website builds the `enclave tools add` / `enclave features add` command (or the `sbx` command, for a Docker kit) from the published metadata. Without `installConfigs`, the approval appears in `orgs/<org-id>.json` but in no tool's file.
 
 ### Validation
 
@@ -415,11 +415,11 @@ The registry is served as static JSON files from the registry website. Base URL:
 https://ai.open-vsx.org/api/v1/
 ```
 
-| Endpoint                                                                  | Description                                                                                                                                                                                                       |
-| :------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`all.json`](https://ai.open-vsx.org/api/v1/all.json)                     | Full registry — organizations, tools, MCP servers, skills, plugins, agents, and sandbox extensions with merged approvals                                                                                          |
-| [`organizations.json`](https://ai.open-vsx.org/api/v1/organizations.json) | All organizations and their tools                                                                                                                                                                                 |
-| `tools/<tool-id>.json`                                                    | Per-tool view — servers, skills, plugins, and agents approved for that tool, with install configs for other tools stripped. Sandbox extensions have no install configs and appear in `orgs/<org-id>.json` instead |
+| Endpoint                                                                  | Description                                                                                                                                    |
+| :------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`all.json`](https://ai.open-vsx.org/api/v1/all.json)                     | Full registry — organizations, tools, MCP servers, skills, plugins, agents, and sandbox extensions with merged approvals                       |
+| [`organizations.json`](https://ai.open-vsx.org/api/v1/organizations.json) | All organizations and their tools                                                                                                              |
+| `tools/<tool-id>.json`                                                    | Per-tool view — servers, skills, plugins, agents, and sandbox extensions approved for that tool, with install configs for other tools stripped |
 
 Every file carries `generatedAt`, the time the consolidation run that produced it started.
 

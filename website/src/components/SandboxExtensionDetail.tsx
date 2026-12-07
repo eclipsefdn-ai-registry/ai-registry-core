@@ -5,6 +5,7 @@ import type {
   SandboxExtension,
   SandboxExtensionApproval,
   Organization,
+  Tool,
 } from "../types";
 import { sanitizeUrl } from "../sanitize";
 import { orgBadge } from "../orgBadge";
@@ -39,11 +40,13 @@ const KIT_KIND_LABEL: Record<DockerKit["kind"], string> = {
 export function SandboxExtensionDetail({
   extension,
   getOrg,
+  getTool,
   onBack,
   generatedAt,
 }: {
   extension: SandboxEntry;
   getOrg: (id: string) => Organization | undefined;
+  getTool: (id: string) => Tool | undefined;
   onBack: () => void;
   generatedAt?: string;
 }) {
@@ -51,6 +54,7 @@ export function SandboxExtensionDetail({
     <DockerKitDetail
       kit={extension}
       getOrg={getOrg}
+      getTool={getTool}
       onBack={onBack}
       generatedAt={generatedAt}
     />
@@ -58,6 +62,7 @@ export function SandboxExtensionDetail({
     <EnclaveExtensionDetail
       extension={extension}
       getOrg={getOrg}
+      getTool={getTool}
       onBack={onBack}
       generatedAt={generatedAt}
     />
@@ -67,11 +72,13 @@ export function SandboxExtensionDetail({
 function DockerKitDetail({
   kit,
   getOrg,
+  getTool,
   onBack,
   generatedAt,
 }: {
   kit: DockerKit;
   getOrg: (id: string) => Organization | undefined;
+  getTool: (id: string) => Tool | undefined;
   onBack: () => void;
   generatedAt?: string;
 }) {
@@ -86,6 +93,7 @@ function DockerKitDetail({
       description={kit.description}
       approvals={kit.approvals}
       getOrg={getOrg}
+      getTool={getTool}
       onBack={onBack}
       meta={
         <>
@@ -152,11 +160,13 @@ function DockerKitDetail({
 function EnclaveExtensionDetail({
   extension,
   getOrg,
+  getTool,
   onBack,
   generatedAt,
 }: {
   extension: SandboxExtension;
   getOrg: (id: string) => Organization | undefined;
+  getTool: (id: string) => Tool | undefined;
   onBack: () => void;
   generatedAt?: string;
 }) {
@@ -169,6 +179,7 @@ function EnclaveExtensionDetail({
       description={extension.description}
       approvals={extension.approvals}
       getOrg={getOrg}
+      getTool={getTool}
       onBack={onBack}
       meta={
         <>
@@ -219,6 +230,7 @@ function DetailFrame({
   meta,
   approvals,
   getOrg,
+  getTool,
   onBack,
   children,
 }: {
@@ -227,6 +239,7 @@ function DetailFrame({
   meta: React.ReactNode;
   approvals: SandboxExtensionApproval[];
   getOrg: (id: string) => Organization | undefined;
+  getTool: (id: string) => Tool | undefined;
   onBack: () => void;
   children?: React.ReactNode;
 }) {
@@ -254,6 +267,7 @@ function DetailFrame({
             key={i}
             approval={approval}
             org={getOrg(approval.organizationId)}
+            getTool={getTool}
           />
         ))}
       </div>
@@ -263,16 +277,21 @@ function DetailFrame({
   );
 }
 
-// Its own card rather than the shared ApprovalCard: with no installConfigs
-// there is no tool section to render, so the shared component's whole body
-// would be dead weight here.
+// Its own card rather than the shared ApprovalCard: installConfigs only name
+// tools, with no installUrl or config, so the card lists the tools by name, as
+// the skill detail does, and nothing else.
 function SandboxExtensionApprovalCard({
   approval,
   org,
+  getTool,
 }: {
   approval: SandboxExtensionApproval;
   org: Organization | undefined;
+  getTool: (id: string) => Tool | undefined;
 }) {
+  const tools = approval.installConfigs.flatMap(
+    (config) => getTool(config.tool) ?? [],
+  );
   const badge = orgBadge(org, {
     fallbackId: approval.organizationId,
     approvedTitle: org
@@ -292,6 +311,16 @@ function SandboxExtensionApprovalCard({
         </span>
         <span className="text-muted-foreground">Approved: {approval.date}</span>
       </div>
+      {tools.map((tool) => (
+        <div
+          key={tool.id}
+          className="mt-2 p-3 bg-card border border-border rounded-md text-sm"
+        >
+          <div className="font-medium text-muted-foreground">
+            Tool: {tool.name}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

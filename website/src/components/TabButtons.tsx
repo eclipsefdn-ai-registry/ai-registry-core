@@ -14,10 +14,10 @@ export interface TabButtonSpec<K extends string> {
 /**
  * A row of tab buttons with their counts, wrapping rather than clipping.
  *
- * Shared by the home page browser (once per group, inside `BrowserTabsRow`)
- * and the per-organization page, so a row that outgrows its container behaves
- * the same on both — adding an artifact type adds a tab to each, and neither
- * has room to spare.
+ * Shared by the home page browser (once per group, inside `BrowserTabsRow`),
+ * the per-organization page and the per-tool page, so a row that outgrows its container behaves
+ * the same on all three — adding an artifact type adds a tab to each, and
+ * none has room to spare.
  *
  * `className` is where a caller turns wrapping off at a breakpoint where it
  * knows the row fits.

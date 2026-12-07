@@ -26,7 +26,7 @@ const APPROVAL_FIELDS = [
     name: "installConfigs",
     type: "array",
     description:
-      "Tool-specific install configuration. Empty when the organization approved without configuring anything, and absent entirely on sandbox extension approvals.",
+      "Tool-specific install configuration. Empty when the organization approved without configuring anything. On sandbox extension approvals each entry is only a tool id, since the install command is built from the entry itself.",
   },
   {
     name: "version",
@@ -137,9 +137,7 @@ export function ApiPage() {
               </td>
               <td className="py-2">
                 Artifacts approved for one tool, with other tools' install
-                configs stripped. Carries no sandbox extensions: their approvals
-                have no install configs, so nothing scopes them to a tool.
-                Example:{" "}
+                configs stripped. Example:{" "}
                 <a
                   href={`${BASE_URL}api/v1/tools/theia-ide.json`}
                   className="text-primary hover:underline"
@@ -306,12 +304,10 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           top-level keys. <InlineCode>orgs/&lt;org-id&gt;.json</InlineCode>{" "}
           returns the six artifact-type keys, filtered, plus{" "}
           <InlineCode>hasMarketplace</InlineCode>;{" "}
-          <InlineCode>tools/&lt;tool-id&gt;.json</InlineCode> returns the four
-          that carry install configs (<InlineCode>mcp</InlineCode>,{" "}
-          <InlineCode>skills</InlineCode>, <InlineCode>plugins</InlineCode>,{" "}
-          <InlineCode>agents</InlineCode>) — fetch{" "}
-          <InlineCode>organizations.json</InlineCode> alongside them to resolve
-          organization and tool names. The per-type files (
+          <InlineCode>tools/&lt;tool-id&gt;.json</InlineCode> returns the six
+          artifact-type keys, filtered to the entries with an approval for that
+          tool — fetch <InlineCode>organizations.json</InlineCode> alongside
+          them to resolve organization and tool names. The per-type files (
           <InlineCode>mcp.json</InlineCode>,{" "}
           <InlineCode>skills.json</InlineCode>,{" "}
           <InlineCode>plugins.json</InlineCode>,{" "}
@@ -660,7 +656,7 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
               name: "approvals",
               type: "array",
               description:
-                "One entry per approving organization. These carry no installConfigs.",
+                "One entry per approving organization. installConfigs lists the tools that run it, each as { tool } only.",
             },
           ]}
         />
@@ -737,7 +733,7 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
               name: "approvals",
               type: "array",
               description:
-                "One entry per approving organization. These carry no installConfigs.",
+                "One entry per approving organization. installConfigs lists the tools that run it, each as { tool } only.",
             },
           ]}
         />

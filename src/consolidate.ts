@@ -381,18 +381,28 @@ export type SandboxExtensionApprovalData =
       date: string;
       format?: undefined;
       source: GitSandboxSource;
+      installConfigs?: SandboxExtensionInstallConfig[];
     }
   | {
       sandboxExtensionId: string;
       date: string;
       format: SandboxFormat;
       source: ImageSandboxSource;
+      installConfigs?: SandboxExtensionInstallConfig[];
     };
+
+// Names a tool that runs the extension, and nothing else: the enclave and sbx
+// commands are built by the website, so there is no installUrl.
+export interface SandboxExtensionInstallConfig {
+  tool: string;
+}
 
 export interface SandboxExtensionApproval {
   organizationId: string;
   date: string;
   configHash: string;
+  installConfigs: SandboxExtensionInstallConfig[];
+  // installConfigs is always present in output (defaults to [])
   viaTrust?: string;
   // present only on trust-derived approvals; holds the id of the
   // organization that actually filed the approval
@@ -421,10 +431,10 @@ export interface PendingDockerKit {
 
 export type PendingSandboxApproval = PendingSandboxExtension | PendingDockerKit;
 
-// Published shape of one sandbox extension. Unlike every other artifact type
-// there are no installConfigs: nothing about installing a sandbox extension is
-// tool-specific, so an approval is the organization, the date and the hash,
-// and the install command is derived by the website from `source` and `kind`.
+// Published shape of one sandbox extension. An approval's installConfigs only
+// name the tools that run it (Enclave for these, Docker Sandboxes for a kit),
+// which lists the entry in those tools' files; the install command itself is
+// derived by the website from `source` and `kind`.
 export interface SandboxExtensionEntry {
   sandboxExtensionId: string;
   // always absent: see SandboxFormat
@@ -860,10 +870,8 @@ interface HasOrganizationId {
 // filtering to the matching org's approvals alone would throw that context
 // away for no benefit — nothing in installConfigs is org-specific.
 //
-// The constraint asks only for organizationId, unlike buildToolEntryView:
-// sandbox extension approvals have no installConfigs at all, and this function
-// never reads them. That also means sandbox extensions appear in the per-org
-// files but not the per-tool ones — there is nothing to scope to a tool.
+// The constraint asks only for organizationId, unlike buildToolEntryView,
+// since this function never reads installConfigs.
 export function buildOrgEntryView<
   A extends HasOrganizationId,
   E extends { approvals: A[] },
@@ -1170,6 +1178,9 @@ export function addSandboxExtensionApproval(
     organizationId,
     date: approvalData.date,
     configHash: configHashOf(approvalData),
+    installConfigs: (approvalData.installConfigs ?? []).map((ic) => ({
+      tool: ic.tool,
+    })),
   });
 }
 
@@ -1209,16 +1220,17 @@ function sameSandboxSource(
   return false;
 }
 
-// Mirrors resolveAgentTrust, minus install configs: a sandbox extension
-// approval carries none, so a derived approval is just the delegating
-// organization's name against the trusted organization's date and hash. Runs
-// over both published kinds, since one approval yields both and the trust flag
-// that produced it doesn't distinguish them.
+// Mirrors resolveSkillTrust: a derived approval is the delegating
+// organization's name and its own tools against the trusted organization's
+// date and hash, since an installConfig only names a tool. Runs over both
+// published kinds, since one approval yields both and the trust flag that
+// produced it doesn't distinguish them.
 export function resolveSandboxExtensionTrust(
   output: ConsolidatedOutput,
   sandboxExtensionTrusts: TrustEntry[],
 ): void {
   for (const { org, trustedOrg } of sandboxExtensionTrusts) {
+    const ownTools = output.tools.filter((t) => t.organizationId === org);
     for (const entry of [...output.sandboxTools, ...output.sandboxFeatures]) {
       const sourceApproval = entry.approvals.find(
         (a) => a.organizationId === trustedOrg && !a.viaTrust,
@@ -1230,10 +1242,18 @@ export function resolveSandboxExtensionTrust(
         organizationId: org,
         date: sourceApproval.date,
         configHash: sourceApproval.configHash,
+        installConfigs: ownTools.map((t) => ({ tool: t.id })),
         viaTrust: trustedOrg,
       });
     }
   }
+}
+
+export function buildToolSandboxView(
+  toolId: string,
+  entries: SandboxEntry[],
+): SandboxEntry[] {
+  return buildToolEntryView(toolId, entries);
 }
 
 // Splits trust entries (skill, mcp, plugin, or agent) into those referencing
@@ -1678,10 +1698,6 @@ function writeOutput(
     sandboxFeatures: output.sandboxFeatures,
   });
 
-  // Sandbox extensions are deliberately absent from the per-tool files below:
-  // their approvals carry no installConfigs, so there is nothing that scopes an
-  // entry to one tool. They do appear in the per-org files, which scope by
-  // approving organization instead.
   const toolsDir = resolve(outputDir, "tools");
   mkdirSync(toolsDir, { recursive: true });
 
@@ -1691,6 +1707,8 @@ function writeOutput(
       skills: buildToolSkillView(tool.id, output.skills),
       plugins: buildToolPluginView(tool.id, output.plugins),
       agents: buildToolAgentView(tool.id, output.agents),
+      sandboxTools: buildToolSandboxView(tool.id, output.sandboxTools),
+      sandboxFeatures: buildToolSandboxView(tool.id, output.sandboxFeatures),
     });
   }
 

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Sandbox Extension Approval",
-  "description": "Vendor approval for sandbox extensions. Without a format, it approves an Eclipse Enclave git repository: one approval covers the whole repository, and consolidation publishes every extension under tools/ (kind: sandbox) and features/ (kind: mixin) as its own entry. With format docker-kit-v3, it approves one published Docker Sandbox Kit image: consolidation resolves the tag to the image index's digest and reads the kit's v3 descriptor from the index, publishing a workload or a mixin.",
+  "description": "Vendor approval for sandbox extensions. Without a format, it approves an Eclipse Enclave git repository: one approval covers the whole repository, and consolidation publishes every extension under tools/ (kind: sandbox) and features/ (kind: mixin) as its own entry. With format docker-kit-v3, it approves one published Docker Sandbox Kit image: consolidation resolves the tag to the image index's digest and reads the kit's v3 descriptor from the index, publishing a workload or a mixin. Either kind can name the organization's tools that run what it approves in installConfigs, which lists every entry it publishes in those tools' tools/<id>.json; there is no installUrl, since the install command is built by the website.",
   "type": "object",
   "required": ["sandboxExtensionId", "date", "source"],
   "additionalProperties": false,
@@ -23,6 +23,21 @@
     "source": {
       "type": "object",
       "description": "Where the extensions come from: a git repository without format, an image with format docker-kit-v3."
+    },
+    "installConfigs": {
+      "type": "array",
+      "description": "The organization's tools that run the approved extensions, each one a tool id from organization.json. Every entry the approval publishes appears in each named tool's tools/<id>.json. Optional; omit to approve without naming a tool.",
+      "items": {
+        "type": "object",
+        "required": ["tool"],
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string",
+            "description": "Tool id from the organization's organization.json"
+          }
+        }
+      }
     }
   },
   "if": { "required": ["format"] },

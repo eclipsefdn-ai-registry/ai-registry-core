@@ -62,7 +62,12 @@ function pending(name: string, tag = "latest"): PendingDockerKit {
     format: "docker-kit-v3",
     source: { image: `docker.io/sbx/${name}`, tag },
     approvals: [
-      { organizationId: "docker", date: "2026-12-08", configHash: "h" },
+      {
+        organizationId: "docker",
+        date: "2026-12-08",
+        configHash: "h",
+        installConfigs: [],
+      },
     ],
   };
 }
@@ -197,7 +202,12 @@ describe("dockerKitEntry", () => {
       contentHash: digest,
       latestHash: digest,
       approvals: [
-        { organizationId: "docker", date: "2026-12-08", configHash: "h" },
+        {
+          organizationId: "docker",
+          date: "2026-12-08",
+          configHash: "h",
+          installConfigs: [],
+        },
       ],
     });
   });
@@ -213,6 +223,19 @@ describe("dockerKitEntry", () => {
     assert.equal(entry.name, "shell");
     assert.ok(!("version" in entry) || entry.version === "1.1.0");
     assert.ok(!("requires" in entry));
+  });
+
+  it("carries the approval's installConfigs onto the kit", () => {
+    const p = pending("shell");
+    p.approvals[0].installConfigs = [{ tool: "docker-sandboxes" }];
+    const entry = dockerKitEntry(
+      p,
+      parseKitDescriptor(index(SHELL_DESCRIPTOR)),
+      digest,
+    );
+    assert.deepEqual(entry.approvals[0].installConfigs, [
+      { tool: "docker-sandboxes" },
+    ]);
   });
 
   it("copies approvals rather than sharing them with the pending record", () => {
