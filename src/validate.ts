@@ -10,7 +10,7 @@ import {
 import { execSync } from "node:child_process";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lookupServer } from "./anthropic-registry.js";
+import { lookupServer, registryStatusWarning } from "./anthropic-registry.js";
 import { isGlobPattern, resolveSkillPaths } from "./skill-source.js";
 import { fetchAgentCard } from "./agent-source.js";
 import {
@@ -812,14 +812,14 @@ export async function validateVendorRepo(repoDir: string): Promise<boolean> {
     for (const { file, data } of result.approvals) {
       try {
         const lookup = await lookupServer(data.serverId);
-        const { status, message } = lookup?.registry ?? {};
+        const statusWarning = registryStatusWarning(lookup?.registry);
         if (!lookup) {
           console.warn(
             `  WARNING: ${file} — serverId "${data.serverId}" not found in Anthropic MCP registry (may be newly submitted)`,
           );
-        } else if (status === "deprecated" || status === "deleted") {
+        } else if (statusWarning) {
           console.warn(
-            `  WARNING: ${file} — serverId "${data.serverId}" is ${status} in the Anthropic MCP registry${message ? `: ${message}` : ""}`,
+            `  WARNING: ${file} — serverId "${data.serverId}" ${statusWarning}`,
           );
         } else {
           console.log(`  PASS: ${file}`);

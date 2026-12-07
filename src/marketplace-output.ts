@@ -331,8 +331,8 @@ export interface PublishedMarketplace {
  *
  * The listing is read back off the built files rather than worked out
  * alongside them, so an entry can't name a marketplace that left it out —
- * whether for an unusable name or a collision. A plugin listed nowhere has no key. Listings follow the
- * order of `orgs`.
+ * whether for an unusable name or a collision. A plugin listed nowhere has no
+ * key. Listings follow the order of `orgs`.
  */
 export function buildOrgMarketplaces(
   plugins: PluginEntry[],

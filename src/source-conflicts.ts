@@ -77,7 +77,10 @@ export interface LeftOutApproval {
 // expanded from (a glob, a sandbox extension repository) while `source` is
 // the one that won there. Without it, trust would copy an approval back in,
 // onto the source the organization didn't approve. An unrelated entry under
-// the same prefix, from another repository, is left alone. A Docker kit image
+// the same prefix, from another repository, is left alone. The prefix match
+// compares url and ref but not path, so an entry from the same repository
+// that came from a separate approval is skipped too: that errs towards
+// withholding trust, never towards granting it. A Docker kit image
 // is never expanded, so only its own id matches.
 export function leftOutLookup(
   leftOut: readonly LeftOutApproval[],
@@ -109,7 +112,12 @@ function sourceText(source: ComparableSource): string {
     .join(", ");
 }
 
-export function leftOutMessage(kind: string, leftOut: LeftOutApproval): string {
+export type SourceKind = "skill" | "plugin" | "agent" | "sandbox extension";
+
+export function leftOutMessage(
+  kind: SourceKind,
+  leftOut: LeftOutApproval,
+): string {
   const { id, organizationId, source, keptOrganizationId, keptSource } =
     leftOut;
   if (organizationId === keptOrganizationId) {

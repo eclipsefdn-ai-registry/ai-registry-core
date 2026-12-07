@@ -32,6 +32,20 @@ export interface McpRegistryStatus {
   message?: string;
 }
 
+/**
+ * The warning a deprecated or deleted server gets, as "is <status> in the MCP
+ * registry" plus the registry's message; undefined for any other status.
+ */
+export function registryStatusWarning(
+  registry: McpRegistryStatus | undefined,
+): string | undefined {
+  if (registry?.status !== "deprecated" && registry?.status !== "deleted") {
+    return undefined;
+  }
+  const { status, message } = registry;
+  return `is ${status} in the MCP registry${message ? `: ${message}` : ""}`;
+}
+
 export interface ServerLookupResult extends ServerMetadata {
   // false only when the latest version is deleted
   verified: boolean;

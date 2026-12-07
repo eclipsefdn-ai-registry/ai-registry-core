@@ -13,6 +13,7 @@ import { validateVendorFiles } from "./validate.js";
 import {
   lookupServers,
   type McpRegistryStatus,
+  registryStatusWarning,
   type ServerLookupResult,
 } from "./anthropic-registry.js";
 import { annotate } from "./annotate.js";
@@ -25,6 +26,7 @@ import {
   settleRivals,
   SourceRivals,
   type LeftOutApproval,
+  type SourceKind,
 } from "./source-conflicts.js";
 import { enrichSkillMetadata } from "./skill-source.js";
 import {
@@ -1136,7 +1138,7 @@ export function addAgentApproval(
     configHash,
     installConfigs: resolvedInstallConfigs,
   };
-  if (!created && agentEntry.source.url !== approvalData.source.url) {
+  if (!created && !sameSource(agentEntry.source, approvalData.source)) {
     rivals.agents.add(approvalData.agentId, approvalData.source, approval);
     return;
   }
@@ -1637,7 +1639,7 @@ function collectVendorData(
 
 // Annotates each left-out approval and hands the list on, for trust.
 function annotateLeftOut(
-  kind: string,
+  kind: SourceKind,
   leftOut: LeftOutApproval[],
 ): LeftOutApproval[] {
   for (const approval of leftOut) annotate(leftOutMessage(kind, approval));
@@ -1665,11 +1667,9 @@ async function enrichRegistryMetadata(
       );
       console.log(`    Name: ${result.name}`);
       console.log(`    Description: ${result.description}`);
-      const { status, message } = result.registry ?? {};
-      if (status === "deprecated" || status === "deleted") {
-        annotate(
-          `MCP server "${entry.serverId}" is ${status} in the MCP registry${message ? `: ${message}` : ""}`,
-        );
+      const statusWarning = registryStatusWarning(result.registry);
+      if (statusWarning) {
+        annotate(`MCP server "${entry.serverId}" ${statusWarning}`);
       }
     } else {
       console.log(
