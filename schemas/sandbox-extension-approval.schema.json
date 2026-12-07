@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Sandbox Extension Approval",
-  "description": "Vendor approval for the sandbox extensions in a git repository. One approval covers a whole repository: consolidation publishes every extension under tools/ (kind: sandbox) and features/ (kind: mixin) as its own entry.",
+  "description": "Vendor approval for sandbox extensions. Without a format, it approves an Eclipse Enclave git repository: one approval covers the whole repository, and consolidation publishes every extension under tools/ (kind: sandbox) and features/ (kind: mixin) as its own entry. With format docker-kit-v3, it approves one published Docker Sandbox Kit image: consolidation resolves the tag to the image index's digest and reads the kit's v3 descriptor from the index, publishing a workload or a mixin. Either kind can name the organization's tools that run what it approves in installConfigs, which lists every entry it publishes in those tools' tools/<id>.json; there is no installUrl, since the install command is built by the website.",
   "type": "object",
   "required": ["sandboxExtensionId", "date", "source"],
   "additionalProperties": false,
@@ -9,14 +9,46 @@
     "sandboxExtensionId": {
       "type": "string",
       "minLength": 1,
-      "description": "Identifier prefix for the repository, in reverse-domain notation (e.g., io.github.eclipse-enclave/enclave-extensions). Each published extension appends its repository path, giving ids like io.github.eclipse-enclave/enclave-extensions/tools/openclaw. Use a prefix that names the repository, not just the owner, so two kit repositories from one owner can't collide."
+      "description": "For a git repository: identifier prefix for the repository, in reverse-domain notation (e.g., io.github.eclipse-enclave/enclave-extensions). Each published extension appends its repository path, giving ids like io.github.eclipse-enclave/enclave-extensions/tools/openclaw. Use a prefix that names the repository, not just the owner, so two kit repositories from one owner can't collide. For an image: the id of the one kit it publishes (e.g., io.docker/sbx/claude)."
     },
     "date": {
       "type": "string",
       "format": "date",
       "description": "ISO date of approval (YYYY-MM-DD)"
     },
+    "format": {
+      "const": "docker-kit-v3",
+      "description": "The kit format the source holds. docker-kit-v3 is a Docker Sandbox Kit (spec v3) published as an image, and requires an image source. Omit for an Eclipse Enclave git repository."
+    },
     "source": {
+      "type": "object",
+      "description": "Where the extensions come from: a git repository without format, an image with format docker-kit-v3."
+    },
+    "installConfigs": {
+      "type": "array",
+      "description": "The organization's tools that run the approved extensions, each one a tool id from organization.json. Every entry the approval publishes appears in each named tool's tools/<id>.json. Optional; omit to approve without naming a tool.",
+      "items": {
+        "type": "object",
+        "required": ["tool"],
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string",
+            "description": "Tool id from the organization's organization.json"
+          }
+        }
+      }
+    }
+  },
+  "if": { "required": ["format"] },
+  "then": {
+    "properties": { "source": { "$ref": "#/definitions/imageSource" } }
+  },
+  "else": {
+    "properties": { "source": { "$ref": "#/definitions/gitSource" } }
+  },
+  "definitions": {
+    "gitSource": {
       "type": "object",
       "required": ["url"],
       "additionalProperties": false,
@@ -31,6 +63,24 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
           "description": "Git ref (tag, branch name, or full commit SHA) to read and hash instead of the default branch. Omit to follow the default branch, which is also what `enclave add` does when given no --ref. Restricted to safe git ref characters (no whitespace or shell metacharacters, since this value is passed to a git command during consolidation and appears in the copy-paste `enclave` install command on the website)."
+        }
+      }
+    },
+    "imageSource": {
+      "type": "object",
+      "required": ["image", "tag"],
+      "additionalProperties": false,
+      "description": "The published kit image. Consolidation resolves the tag to its image index's digest on every run, so the approval follows the tag the way a git approval can follow a branch, and the website's sbx command pins the digest it resolved to.",
+      "properties": {
+        "image": {
+          "type": "string",
+          "pattern": "^docker\\.io/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)+$",
+          "description": "Image repository on Docker Hub, with the docker.io/ prefix and without a tag or digest (e.g., docker.io/sbx/claude). Only Docker Hub is read."
+        },
+        "tag": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$",
+          "description": "Image tag to resolve to a digest (e.g., latest)."
         }
       }
     }

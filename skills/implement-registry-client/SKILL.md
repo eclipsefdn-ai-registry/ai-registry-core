@@ -26,7 +26,7 @@ Six limits shape everything below:
 - MCP servers are described by configuration, not by content. The registry publishes the command or URL to run. Nothing in the feed covers the server's code, and that code can change under a stable command at any time.
 - Skills and plugins carry a content hash of their source as of the last consolidation run, which happens daily and whenever an organization pushes, and `source.commit`, the commit that run checked out and hashed. Both can also carry an optional `source.ref` (a git tag, branch, or full commit SHA) naming the revision the organization endorsed instead of the default branch. The ref says what was endorsed and the commit says what was hashed, so fetch `source.commit` to verify the hash. With no `source.ref`, the endorsement follows the default branch and `source.commit` moves with it on every run. `source.pinned` says whether the ref is a fixed point: `true` for a tag or a full commit SHA, `false` for a branch or no ref, and absent when consolidation couldn't tell. Each entry also carries `latestCommit` and `latestHash`, what the source ships at the same path now, whenever consolidation could find that out. They show when a pinned endorsement has fallen behind its source, and they are never something to install. See [what the source ships now](references/staying-current.md#what-the-source-ships-now).
 - Agents carry a content hash too, but of a single fetched Agent Card JSON file, not a directory — there is no path to pin.
-- Sandbox extensions carry a content hash of their directory, a `source.commit`, and `latestCommit` and `latestHash`, all the same way. They can also name a revision: `source.ref` holds a git tag, branch, or full commit SHA when the organization endorsed one. A branch ref is still a moving target, so read `source.pinned` rather than treating the ref's presence as a pin.
+- Eclipse Enclave sandbox extensions, the entries without `format`, carry a content hash of their directory, a `source.commit`, and `latestCommit` and `latestHash`, all the same way. They can also name a revision: `source.ref` holds a git tag, branch, or full commit SHA when the organization endorsed one. A branch ref is still a moving target, so read `source.pinned` rather than treating the ref's presence as a pin. An entry with `format: "docker-kit-v3"` is a Docker Sandbox Kit endorsed by its published image: no git, no commit, and its `contentHash` is the image index's digest. See [Docker Sandbox Kits](#docker-sandbox-kits).
 - An entry's `source` is one organization's. When organizations endorse one ID at different sources, the entry publishes the first one collected, and `source.pinned`, `contentHash`, and the latest fields all describe that one. Another endorsement on the same entry may have named a different ref, and nothing in the feed says so.
 - Withdrawing an endorsement removes the entry from the feed, but so does a source that was briefly unreachable when consolidation ran. Nothing in the data separates the two, so there is no revocation signal a client can act on. See [Disappearing entries](#disappearing-entries).
 
@@ -36,7 +36,7 @@ Base URL: `https://ai.open-vsx.org/api/v1/`
 
 | Endpoint                                                                                                | What it gives you                                                                                                                                         |
 | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tools/<tool-id>.json`                                                                                  | Artifacts endorsed for your tool, with other tools' install configs stripped — no sandbox extensions, which have no install configs                       |
+| `tools/<tool-id>.json`                                                                                  | Artifacts endorsed for your tool, with other tools' install configs stripped                                                                              |
 | `orgs/<org-id>.json`                                                                                    | Artifacts endorsed by one organization, across every tool, full install configs kept                                                                      |
 | `organizations.json`                                                                                    | Organization identity: name, description, website, colour                                                                                                 |
 | `mcp.json`, `skills.json`, `plugins.json`, `agents.json`, `sandbox-tools.json`, `sandbox-features.json` | Every endorsed artifact of one type, across every tool, full install configs kept — each keyed by its type, e.g. `{ "generatedAt": "...", "mcp": [...] }` |
@@ -353,7 +353,13 @@ A sandbox extension configures an agent sandbox: the container an agent runs ins
   "contentHash": "9f2c1ba7d340",
   "latestCommit": "e4a6c8b0d2f4061a3c5e7b9d1f3a5c7e9b1d3f50",
   "latestHash": "9f2c1ba7d340",
-  "approvals": [{ "organizationId": "example-org", "date": "2026-09-09" }]
+  "approvals": [
+    {
+      "organizationId": "example-org",
+      "date": "2026-09-09",
+      "installConfigs": [{ "tool": "example-sandbox-host" }]
+    }
+  ]
 }
 ```
 
@@ -366,10 +372,57 @@ The registry does not publish those capabilities today, and the description is n
 - `source.path` points at the extension's own directory inside the repository. Its last segment equals `extensionName`, and both equal the `name` in the spec: the registry publishes nothing where those disagree.
 - `extensionName` is the identity, the way a skill's frontmatter name is. Two extensions of the same kind with the same name collide no matter which directories they occupy.
 - `name` is a display title, taken from the spec's `displayName`. Do not address an extension by it.
-- Approvals carry no `installConfigs` — nothing about installing an extension is tool-specific — so sandbox extensions appear in `orgs/<org-id>.json` but never in `tools/<tool-id>.json`.
+- An approval's `installConfigs` only name the tools that run the extension: each is `{ "tool": "<tool-id>" }`, with no `installUrl` or `config`. An extension appears in `tools/<tool-id>.json` when an approval names that tool, and an approval naming none leaves it in `orgs/<org-id>.json` only.
 - The registry publishes only extensions found at `tools/<name>/` and `features/<name>/` in a repository root. A host may accept other layouts; an endorsement here never covers one.
 
 Install means downloading `source.path` from `source.url` at `source.commit`, verifying it against `contentHash` exactly as for a skill, and placing it where your sandbox host keeps extensions. `source.ref`, where set, is the revision the organization endorsed. With no `source.ref`, the default branch is what was endorsed and what a later update will follow.
+
+### Docker Sandbox Kits
+
+An entry with `format: "docker-kit-v3"` is a Docker Sandbox Kit (spec v3) endorsed by its published image instead of a git repository. An entry without `format` is an Enclave extension, and everything above applies to it. Read `format` before `source`: the two sources have different fields. Skip an entry whose `format` you don't recognise rather than reading it as Enclave.
+
+```json
+{
+  "sandboxExtensionId": "io.docker/sbx/claude-sessions",
+  "format": "docker-kit-v3",
+  "kind": "mixin",
+  "name": "Claude host sessions",
+  "extensionName": "claude-sessions",
+  "description": "Retain Claude session state on the host across sandbox removal",
+  "version": "1.1.1",
+  "requires": ["claude"],
+  "source": {
+    "image": "docker.io/sbx/claude-sessions",
+    "tag": "latest",
+    "digest": "sha256:ff30c101283d060ac296846657651019dfe62a7c8574ea64dd2a883247484b7c",
+    "pinned": false
+  },
+  "contentHash": "sha256:ff30c101283d060ac296846657651019dfe62a7c8574ea64dd2a883247484b7c",
+  "latestHash": "sha256:ff30c101283d060ac296846657651019dfe62a7c8574ea64dd2a883247484b7c",
+  "approvals": [
+    {
+      "organizationId": "example-org",
+      "date": "2026-12-07",
+      "configHash": "3b8e0f1c6a2d",
+      "installConfigs": [{ "tool": "docker-sandboxes" }]
+    }
+  ]
+}
+```
+
+- `kind` is `workload` (a kit that runs on its own as an agent sandbox, listed in `sandboxTools`) or `mixin` (one added to an agent, listed in `sandboxFeatures`). It, `name` (the descriptor's `displayName`, falling back to `extensionName`), `description`, `version` and `requires` all come from the kit's v3 descriptor, which the image index carries in its `vnd.docker.sandbox.kit.descriptor` annotation.
+- `sandboxExtensionId` is the endorsement's own id: one endorsement covers one image. `extensionName` is the image repository's last segment.
+- `source.tag` is what the organization endorsed, and `source.digest` the image index digest it resolved to when consolidation ran. The endorsement follows the tag the way an Enclave endorsement can follow a branch, so `source.pinned` is always `false`, `latestHash` always equals `contentHash`, and there is no `source.commit` or `latestCommit`.
+- `contentHash` is that digest. Nothing about a kit is hashed by the registry's own algorithm.
+
+A kit is code that runs in the sandbox just as an Enclave extension is, so say what it can do before installing one. Its descriptor, in the index annotation, is where that is declared.
+
+Install means running the image by its digest, `<source.image>@<source.digest>`, never by the tag, which can have moved on to a build nobody endorsed. A digest is content-addressed, so the container runtime verifies the bytes against it as it pulls: there is no separate hash to check. With Docker's `sbx`:
+
+- A workload: `sbx run docker.io/sbx/claude@sha256:<digest>`.
+- A mixin, added to an agent: `sbx run <agent> --kit docker.io/sbx/claude-sessions@sha256:<digest>`. When one of the kit's `requires` is exactly one of `sbx`'s built-in agents (claude, codex, copilot, cursor, devin, docker-agent, droid, kiro, opencode, shell), the first such one is the agent. A requirement with a version constraint (`glibc >= 2.26`) or naming anything else is not. Without one, let the user pick the agent.
+
+`docker.io/` is in `sbx`'s default `kit.allowedSources`, so no setup step comes first. An update is a new `contentHash`: the tag pointed to a new build when consolidation ran.
 
 ## Disappearing entries
 
@@ -396,7 +449,8 @@ Removing artifacts automatically deletes working installations whenever a source
 - [ ] Ignore fields you do not recognise rather than rejecting the document
 - [ ] Pick an install config by `date` descending and `organizationId` ascending
 - [ ] Verify `contentHash` before installing anything that has one, and let the user override an explicit mismatch warning
-- [ ] Download skills, plugins, and sandbox extensions at `source.commit`, so a hash mismatch means changed content rather than a newer commit
+- [ ] Download skills, plugins, and Enclave sandbox extensions at `source.commit`, so a hash mismatch means changed content rather than a newer commit
+- [ ] Tell a Docker Sandbox Kit from an Enclave extension by `format`, and run a kit by `source.digest`, never by its tag
 - [ ] Hand installation to another tool only if it can reach `source.ref`, and offer nothing rather than a command that drops it
 - [ ] Record provenance for everything you install, and never overwrite what you did not
 - [ ] Offer adoption when a local slot is already occupied

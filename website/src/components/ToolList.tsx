@@ -7,26 +7,29 @@ import type {
   Skill,
   Plugin,
   Agent,
+  SandboxEntry,
 } from "../types";
 import { safeCssColor } from "../sanitize";
 import { filterByTool } from "../filterArtifacts";
 import { approvedArtifactsLabel } from "../approvedArtifacts";
 
-// Counts what the tool's page lists. Sandbox extensions aren't among the
-// lists: nothing about installing one is tool-specific, so no tool's page
-// shows them.
+// Counts what the tool's page lists.
 function countToolArtifacts(
   toolId: string,
   servers: McpServer[],
   skills: Skill[],
   plugins: Plugin[],
   agents: Agent[],
+  sandboxTools: SandboxEntry[],
+  sandboxFeatures: SandboxEntry[],
 ): number {
   return (
     filterByTool(servers, toolId).length +
     filterByTool(skills, toolId).length +
     filterByTool(plugins, toolId).length +
-    filterByTool(agents, toolId).length
+    filterByTool(agents, toolId).length +
+    filterByTool(sandboxTools, toolId).length +
+    filterByTool(sandboxFeatures, toolId).length
   );
 }
 
@@ -36,6 +39,8 @@ export function ToolList({
   skills,
   plugins,
   agents,
+  sandboxTools,
+  sandboxFeatures,
   getOrg,
 }: {
   tools: Tool[];
@@ -43,6 +48,8 @@ export function ToolList({
   skills: Skill[];
   plugins: Plugin[];
   agents: Agent[];
+  sandboxTools: SandboxEntry[];
+  sandboxFeatures: SandboxEntry[];
   getOrg: (id: string) => Organization | undefined;
 }) {
   if (tools.length === 0) {
@@ -63,6 +70,8 @@ export function ToolList({
           skills,
           plugins,
           agents,
+          sandboxTools,
+          sandboxFeatures,
         );
         return (
           <Link

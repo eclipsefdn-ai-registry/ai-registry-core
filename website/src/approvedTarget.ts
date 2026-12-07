@@ -32,9 +32,11 @@
 // src/git-source.ts): only a full SHA is a commit, a short one is a name.
 const COMMIT_SHA = /^[0-9a-f]{40}$/i;
 
-// Structural, so a Skill, Plugin or SandboxExtension can be passed as is.
+// Structural, so a Skill, Plugin, SandboxExtension or DockerKit can be passed
+// as is. tag is a DockerKit's: an image tag, which consolidation resolves to a
+// digest on every run, so it is followed the way a branch is.
 export interface ApprovedVsCurrent {
-  source: { ref?: string; pinned?: boolean };
+  source: { ref?: string; pinned?: boolean; tag?: string };
   contentHash: string;
   latestHash?: string;
 }
@@ -44,13 +46,14 @@ export interface ApprovedVsCurrent {
 export type SourceChange = "same" | "changed" | "unknown";
 
 export type ApprovedTarget =
-  | { kind: "tracks"; branch?: string }
+  | { kind: "tracks"; branch?: string; tag?: string }
   | { kind: "pinned"; ref: string; change: SourceChange }
   // A change would have made it a pin, so a ref is only ever same or unknown.
   | { kind: "ref"; ref: string; change: Exclude<SourceChange, "changed"> };
 
 export function approvedTarget(entry: ApprovedVsCurrent): ApprovedTarget {
-  const { ref, pinned } = entry.source;
+  const { ref, pinned, tag } = entry.source;
+  if (tag !== undefined) return { kind: "tracks", tag };
   if (ref === undefined) return { kind: "tracks" };
   if (pinned === false) return { kind: "tracks", branch: ref };
 
@@ -95,6 +98,12 @@ export function approvedTargetText(
 
   switch (target.kind) {
     case "tracks":
+      if (target.tag !== undefined) {
+        return {
+          text: `Tracks the tag ${target.tag}`,
+          title: `Approved at the image tag ${target.tag}, which it follows: every consolidation run resolves the tag to the digest it names then, and that digest is what was published.`,
+        };
+      }
       return target.branch === undefined
         ? {
             text: "Tracks the default branch",

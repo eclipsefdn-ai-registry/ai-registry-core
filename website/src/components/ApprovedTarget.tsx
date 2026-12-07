@@ -1,4 +1,4 @@
-import { GitBranch, Pin, type LucideIcon } from "lucide-react";
+import { GitBranch, Pin, Tag, type LucideIcon } from "lucide-react";
 import {
   approvedTarget,
   approvedTargetText,
@@ -17,7 +17,8 @@ const ICONS: Record<Target["kind"], LucideIcon | undefined> = {
 /**
  * What an approval targets in its source, and whether the source has changed
  * at that path since, as one statement:
- *  - tracks: "Tracks the default branch" or "Tracks release-1.x".
+ *  - tracks: "Tracks the default branch", "Tracks release-1.x", or for a
+ *    Docker kit approved by image, "Tracks the tag latest".
  *  - pinned: "Pinned to v1.2.0", plus ", the source has changed since" when
  *    the entry's own path differs on the default branch now.
  *  - ref: "Ref: v1.2.0", for a named ref the feed doesn't classify.
@@ -38,7 +39,11 @@ export function ApprovedTarget({
 }) {
   const target = approvedTarget(entry);
   const { text, title } = approvedTargetText(target, generatedAt);
-  const Icon = ICONS[target.kind];
+  // An image tag is followed like a branch, but it isn't one.
+  const Icon =
+    target.kind === "tracks" && target.tag !== undefined
+      ? Tag
+      : ICONS[target.kind];
 
   return (
     <span

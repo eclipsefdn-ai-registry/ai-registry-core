@@ -44,9 +44,8 @@ interface OrgsData {
 // file carries full, unstripped install configs (see buildOrgEntryView), but
 // otherwise matches the per-tool file's shape, so one type serves both.
 //
-// The sandbox keys are optional because only the per-org file has them: a
-// sandbox extension approval carries no install configs, so there is nothing
-// for the per-tool view to scope by.
+// The sandbox keys are optional because per-tool files written before
+// sandbox extension approvals could name a tool don't have them.
 interface ScopedData {
   generatedAt: RegistryData["generatedAt"];
   mcp: RegistryData["mcp"];

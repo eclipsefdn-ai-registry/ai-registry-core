@@ -26,7 +26,7 @@ const APPROVAL_FIELDS = [
     name: "installConfigs",
     type: "array",
     description:
-      "Tool-specific install configuration. Empty when the organization approved without configuring anything, and absent entirely on sandbox extension approvals.",
+      "Tool-specific install configuration. Empty when the organization approved without configuring anything. On sandbox extension approvals each entry is only a tool id, since the install command is built from the entry itself.",
   },
   {
     name: "version",
@@ -137,9 +137,7 @@ export function ApiPage() {
               </td>
               <td className="py-2">
                 Artifacts approved for one tool, with other tools' install
-                configs stripped. Carries no sandbox extensions: their approvals
-                have no install configs, so nothing scopes them to a tool.
-                Example:{" "}
+                configs stripped. Example:{" "}
                 <a
                   href={`${BASE_URL}api/v1/tools/theia-ide.json`}
                   className="text-primary hover:underline"
@@ -306,12 +304,10 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           top-level keys. <InlineCode>orgs/&lt;org-id&gt;.json</InlineCode>{" "}
           returns the six artifact-type keys, filtered, plus{" "}
           <InlineCode>hasMarketplace</InlineCode>;{" "}
-          <InlineCode>tools/&lt;tool-id&gt;.json</InlineCode> returns the four
-          that carry install configs (<InlineCode>mcp</InlineCode>,{" "}
-          <InlineCode>skills</InlineCode>, <InlineCode>plugins</InlineCode>,{" "}
-          <InlineCode>agents</InlineCode>) — fetch{" "}
-          <InlineCode>organizations.json</InlineCode> alongside them to resolve
-          organization and tool names. The per-type files (
+          <InlineCode>tools/&lt;tool-id&gt;.json</InlineCode> returns the six
+          artifact-type keys, filtered to the entries with an approval for that
+          tool — fetch <InlineCode>organizations.json</InlineCode> alongside
+          them to resolve organization and tool names. The per-type files (
           <InlineCode>mcp.json</InlineCode>,{" "}
           <InlineCode>skills.json</InlineCode>,{" "}
           <InlineCode>plugins.json</InlineCode>,{" "}
@@ -590,14 +586,36 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           ]}
         />
 
+        <p className="mt-5 mb-3 leading-relaxed">
+          <InlineCode>sandboxTools</InlineCode> and{" "}
+          <InlineCode>sandboxFeatures</InlineCode> hold entries of two formats,
+          told apart by <InlineCode>format</InlineCode>. An entry without{" "}
+          <InlineCode>format</InlineCode> is an Eclipse Enclave extension read
+          from a git repository. An entry with{" "}
+          <InlineCode>format: "docker-kit-v3"</InlineCode> is a Docker Sandbox
+          Kit approved by its published image: a{" "}
+          <InlineCode>workload</InlineCode> is listed in{" "}
+          <InlineCode>sandboxTools</InlineCode>, a{" "}
+          <InlineCode>mixin</InlineCode> in{" "}
+          <InlineCode>sandboxFeatures</InlineCode>. Read{" "}
+          <InlineCode>format</InlineCode> before <InlineCode>source</InlineCode>
+          , since the two sources have different fields.
+        </p>
+
         <FieldTable
-          caption="sandboxTools[] and sandboxFeatures[]"
+          caption="sandboxTools[] and sandboxFeatures[], Enclave extensions (no format)"
           fields={[
             {
               name: "sandboxExtensionId",
               type: "string",
               description:
                 "Approval id plus the extension's repository path, e.g. io.github.eclipse-enclave/enclave-extensions/tools/openclaw.",
+            },
+            {
+              name: "format",
+              type: "absent",
+              description:
+                "Never present on an Enclave extension. Its absence is what says the entry is one.",
             },
             {
               name: "kind",
@@ -638,7 +656,84 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
               name: "approvals",
               type: "array",
               description:
-                "One entry per approving organization. These carry no installConfigs.",
+                "One entry per approving organization. installConfigs lists the tools that run it, each as { tool } only.",
+            },
+          ]}
+        />
+
+        <FieldTable
+          caption='sandboxTools[] and sandboxFeatures[], Docker Sandbox Kits (format "docker-kit-v3")'
+          fields={[
+            {
+              name: "sandboxExtensionId",
+              type: "string",
+              description:
+                "The approval's own id, e.g. io.docker/sbx/claude: an image approval publishes exactly one kit.",
+            },
+            {
+              name: "format",
+              type: "string",
+              description:
+                '"docker-kit-v3": a Docker Sandbox Kit (spec v3), approved by its published image.',
+            },
+            {
+              name: "kind",
+              type: "string",
+              description:
+                '"workload" for a kit that runs on its own as an agent sandbox (listed in sandboxTools), "mixin" for one added to an agent (listed in sandboxFeatures). Taken from the kit\'s v3 descriptor.',
+            },
+            {
+              name: "name",
+              type: "string",
+              description:
+                "displayName from the descriptor, falling back to extensionName.",
+            },
+            {
+              name: "extensionName",
+              type: "string",
+              description:
+                "The kit's name: the image repository's last path segment, e.g. claude for docker.io/sbx/claude.",
+            },
+            {
+              name: "description",
+              type: "string",
+              description: "Description from the descriptor.",
+            },
+            {
+              name: "version",
+              type: "string?",
+              description:
+                "Version from the descriptor, where it declares one.",
+            },
+            {
+              name: "requires",
+              type: "string[]?",
+              description:
+                "The descriptor's requires, as written: agent or workload names, and package constraints such as glibc >= 2.26.",
+            },
+            {
+              name: "source",
+              type: "object",
+              description:
+                "image: the Docker Hub repository (docker.io/sbx/claude); tag: the tag the organization approved (latest); digest: the sha256 digest of the image index the tag resolved to in this consolidation run; pinned: always false, since the approval follows its tag the way a git approval can follow a branch. No url, path, ref or commit.",
+            },
+            {
+              name: "contentHash",
+              type: "string",
+              description:
+                "The image index digest, equal to source.digest: exactly the build that was approved, and what sbx runs.",
+            },
+            {
+              name: "latestHash",
+              type: "string",
+              description:
+                "Always equal to contentHash: every run resolves the tag again, so a kit approved by tag is never behind. There is no latestCommit.",
+            },
+            {
+              name: "approvals",
+              type: "array",
+              description:
+                "One entry per approving organization. installConfigs lists the tools that run it, each as { tool } only.",
             },
           ]}
         />
@@ -714,7 +809,7 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
               ],
               [
                 "sandbox-extension-approval.schema.json",
-                "Sandbox extension approval file (one repository, fans out into its individual extensions)",
+                "Sandbox extension approval file: an Enclave git repository, which fans out into its individual extensions, or, with format docker-kit-v3, one Docker Sandbox Kit image",
               ],
             ].map(([file, description]) => (
               <tr key={file} className="border-b border-border align-top">
@@ -745,9 +840,10 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           >
             Anthropic MCP registry
           </a>{" "}
-          metadata and in skill, plugin, and sandbox extension sources. Each
-          build stamps every file with <InlineCode>generatedAt</InlineCode>, so
-          a client can tell how old the data it holds is.
+          metadata, in skill, plugin, and sandbox extension sources, and in the
+          builds Docker kit image tags point to. Each build stamps every file
+          with <InlineCode>generatedAt</InlineCode>, so a client can tell how
+          old the data it holds is.
         </p>
         <p className="mb-3 leading-relaxed">
           The API is versioned by path. New fields and new top-level keys can

@@ -1,4 +1,4 @@
-import type { SandboxExtension } from "./types";
+import type { SandboxEntry } from "./types";
 import { approvedTarget } from "./approvedTarget";
 import { cliSource } from "./cliSource";
 
@@ -20,10 +20,12 @@ const OWNER_REPO = /^[^/:]+\/[^/:]+$/;
  * `owner/repo` shorthand assumes `https://github.com` and is exactly two
  * segments, so a GitLab or self-hosted source has no shorthand form — and
  * printing one anyway would name a GitHub repository that may not exist.
+ * Also undefined for a Docker kit approved by image, which Enclave can't add.
  */
-export function enclaveCommand(
-  extension: SandboxExtension,
-): string | undefined {
+export function enclaveCommand(extension: SandboxEntry): string | undefined {
+  // A Docker kit approved by image has no repository: see sbxCommand.ts.
+  if (extension.format !== undefined) return undefined;
+
   // Reuses the same normalization the skills and plugins install boxes use, so
   // a fix there — an SSH form, a new .git edge case — reaches this too.
   const shorthand = cliSource(extension.source.url);

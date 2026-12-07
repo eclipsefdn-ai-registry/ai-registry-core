@@ -6,7 +6,7 @@ import type {
   Skill,
   Plugin,
   Agent,
-  SandboxExtension,
+  SandboxEntry,
   Tool,
 } from "../types";
 import { sanitizeUrl, safeCssColor } from "../sanitize";
@@ -41,8 +41,8 @@ export function OrgList({
   skills: Skill[];
   plugins: Plugin[];
   agents: Agent[];
-  sandboxTools: SandboxExtension[];
-  sandboxFeatures: SandboxExtension[];
+  sandboxTools: SandboxEntry[];
+  sandboxFeatures: SandboxEntry[];
   getToolsForOrg: (orgId: string) => Tool[];
 }) {
   if (organizations.length === 0) {

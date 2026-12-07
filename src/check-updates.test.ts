@@ -8,6 +8,7 @@ import {
   type Feed,
 } from "./check-updates.js";
 import type {
+  DockerKitEntry,
   PluginEntry,
   SandboxExtensionEntry,
   SkillEntry,
@@ -104,7 +105,12 @@ function sandboxExtension(
     latestCommit: LATEST,
     latestHash: "latest-hash",
     approvals: [
-      { organizationId: "acme", date: "2026-09-01", configHash: "c" },
+      {
+        organizationId: "acme",
+        date: "2026-09-01",
+        configHash: "c",
+        installConfigs: [],
+      },
     ],
   };
 }
@@ -390,5 +396,46 @@ describe("summarize", () => {
       behind: 0,
       unchecked: 0,
     });
+  });
+});
+
+// A kit approved by image follows its tag, which consolidation has just
+// resolved: there is no pin to fall behind, and nothing left to check.
+describe("Docker kits approved by image", () => {
+  function kit(kind: DockerKitEntry["kind"]): DockerKitEntry {
+    const digest = `sha256:${"a".repeat(64)}`;
+    return {
+      sandboxExtensionId: `io.docker/sbx/${kind}`,
+      format: "docker-kit-v3",
+      kind,
+      name: kind,
+      extensionName: kind,
+      description: "",
+      source: {
+        image: `docker.io/sbx/${kind}`,
+        tag: "latest",
+        digest,
+        pinned: false,
+      },
+      contentHash: digest,
+      latestHash: digest,
+      approvals: [
+        {
+          organizationId: "docker",
+          date: "2026-12-08",
+          configHash: "c",
+          installConfigs: [],
+        },
+      ],
+    };
+  }
+
+  it("are never behind or unchecked", () => {
+    const f = feed({
+      sandboxTools: [kit("workload")],
+      sandboxFeatures: [kit("mixin")],
+    });
+    assert.deepEqual(findBehindApprovals(f), []);
+    assert.deepEqual(summarize(f), { behind: 0, unchecked: 0 });
   });
 });
