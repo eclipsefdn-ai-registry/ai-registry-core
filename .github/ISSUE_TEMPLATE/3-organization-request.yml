@@ -1,0 +1,80 @@
+name: Request an organization
+description: Join the AI Registry as an organization, or claim an organization that is currently listed as inferred.
+labels: ["Vendor Requests"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Once your request is accepted we create an organization repository for you from our template and give the people below write access. You then fill in `organization.json`, add your approvals and open a PR here that adds your repository to `vendors.json`. The [README](https://github.com/eclipsefdn-ai-registry/ai-registry-core#readme) describes the files.
+  - type: dropdown
+    id: request-type
+    attributes:
+      label: Request type
+      description: An inferred organization is one we list from its official public sources. Its page says "listed for" instead of "approved by".
+      options:
+        - New organization
+        - Claim an inferred organization
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Organization name
+    validations:
+      required: true
+  - type: input
+    id: org-id
+    attributes:
+      label: Proposed organization id
+      description: Lowercase, used for the repository name `ai-registry-<id>`. For an inferred organization, the id it already has.
+      placeholder: typefox
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Website
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A short description for your organization page.
+    validations:
+      required: true
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Do you provide a tool that reads the registry?
+      description: If yes, your approvals can carry install configurations for it and the tool gets its own feed.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: maintainers
+    attributes:
+      label: Maintainers
+      description: GitHub handles that should get write access to the organization repository.
+      placeholder: |
+        @alice
+        @bob
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How can we verify that these people belong to the organization?
+      description: For example membership in the organization's GitHub org, or a page on the company website.
+    validations:
+      required: true
+  - type: checkboxes
+    id: eca
+    attributes:
+      label: Eclipse Contributor Agreement
+      description: The ECA check runs on every PR in the organization repository.
+      options:
+        - label: The maintainers above have signed the [Eclipse Contributor Agreement](https://www.eclipse.org/legal/eca/).
+          required: true

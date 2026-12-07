@@ -1,0 +1,36 @@
+name: Problem with a listing
+description: Wrong or unwanted listing of an inferred organization, a disputed publisher, or impersonation of another vendor.
+labels: ["listing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for listings of inferred organizations (their pages say "listed for" instead of "approved by"), for a disputed publisher, or when a listing impersonates another vendor.
+        For any other listing, open an issue in the repository of the organization that approves it, `https://github.com/eclipsefdn-ai-registry/ai-registry-<organization id>`.
+        A malicious or compromised artifact is a security issue, report it to security@open-vsx.org as described in [SECURITY.md](https://github.com/eclipsefdn-ai-registry/ai-registry-core/security/policy).
+  - type: input
+    id: url
+    attributes:
+      label: Entry
+      description: Link to the entry on ai.open-vsx.org.
+      placeholder: https://ai.open-vsx.org/...
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - Wrong metadata
+        - Discontinued
+        - Removal request
+        - Disputed publisher or impersonation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+    validations:
+      required: true
