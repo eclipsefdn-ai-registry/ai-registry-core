@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security issue
+    url: https://github.com/eclipsefdn-ai-registry/ai-registry-core/security/policy
+    about: Vulnerabilities in the registry and malicious or compromised artifacts. Report them privately to security@open-vsx.org, never in a public issue.
+  - name: Documentation
+    url: https://github.com/eclipsefdn-ai-registry/ai-registry-core#readme
+    about: How organizations, approvals and the published API work.
