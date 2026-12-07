@@ -17,15 +17,12 @@ export function Header() {
   return (
     <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-        <Link to="/" className="flex flex-col items-start group">
+        <Link to="/" className="flex items-center group">
           <img
-            src={`${import.meta.env.BASE_URL}logo.png`}
+            src={`${import.meta.env.BASE_URL}logo.svg`}
             alt="AI Registry"
             className="h-8 w-auto"
           />
-          <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider text-center">
-            Powered by Open VSX
-          </span>
         </Link>
         <nav className="flex items-center gap-6">
           <Link
