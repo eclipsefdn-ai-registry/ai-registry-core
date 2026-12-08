@@ -156,13 +156,14 @@ export function ClientsPage() {
             .
           </li>
           <li className="leading-relaxed">
-            An entry's <InlineCode>source</InlineCode> is one organization's.
-            When organizations approve one ID at different sources, the entry
-            publishes the first one collected, and{" "}
-            <InlineCode>source.pinned</InlineCode>,{" "}
-            <InlineCode>contentHash</InlineCode>, and the latest fields all
-            describe that one. Another approval on the same entry may have named
-            a different ref, and nothing in the feed says so.
+            Every approval on an entry named its <InlineCode>source</InlineCode>
+            , so <InlineCode>source.pinned</InlineCode>,{" "}
+            <InlineCode>contentHash</InlineCode>, and the latest fields describe
+            what each of them approved. When organizations approve one ID at
+            different sources, one source is published: a direct approval's
+            before one from a marketplace, then the earliest. The others are
+            left out of the feed. An organization missing from an entry may have
+            approved a different source.
           </li>
           <li className="leading-relaxed">
             Withdrawing an approval removes the entry from the feed, but so does
@@ -395,8 +396,26 @@ export function ClientsPage() {
           </li>
           <li className="leading-relaxed">
             <InlineCode>mcpRegistryVerified</InlineCode> means the server is
-            listed in the Anthropic MCP registry. It says nothing about the
-            server's behaviour or safety.
+            listed in the Anthropic MCP registry and its latest version isn't
+            deleted there. It says nothing about the server's behaviour or
+            safety.
+          </li>
+          <li className="leading-relaxed">
+            <InlineCode>mcpRegistry</InlineCode>, when present, is the
+            registry's status of the latest version:{" "}
+            <InlineCode>status</InlineCode> is <InlineCode>active</InlineCode>,{" "}
+            <InlineCode>deprecated</InlineCode> or{" "}
+            <InlineCode>deleted</InlineCode>, with the registry's{" "}
+            <InlineCode>message</InlineCode> when it gives one. Show{" "}
+            <InlineCode>deprecated</InlineCode> and{" "}
+            <InlineCode>deleted</InlineCode> with the message before install. A
+            deprecated server is still listed, and its publisher usually names a
+            successor. A deleted one usually broke the registry's moderation
+            policy, though renames and merges are deleted too, which the message
+            then says. The approvals stand either way: they are each
+            organization's decision, not the registry's. Absent means the server
+            isn't in the registry, the registry gave a status the feed doesn't
+            know, or the feed predates the field.
           </li>
           <li className="leading-relaxed">
             <InlineCode>publisherClaimedBy</InlineCode> names an organization

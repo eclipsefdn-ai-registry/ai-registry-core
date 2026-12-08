@@ -565,6 +565,49 @@ describe("validateVendorData — skill approvals", () => {
     assert.ok(result.errors.some((e) => e.includes("explicit installUrl")));
   });
 
+  it("fails when two paths of an array end in the same folder name", () => {
+    const result = validateVendorData(validOrg, [], {
+      skillApprovals: [
+        {
+          file: "io.example.json",
+          data: {
+            skillId: "io.example",
+            date: "2026-06-01",
+            source: {
+              url: "https://github.com/example/skills.git",
+              path: ["a/foo", "b/foo"],
+            },
+          },
+        },
+      ],
+    });
+    assert.equal(result.valid, false);
+    assert.ok(
+      result.errors.some((e) =>
+        e.includes('more than one path ending in "foo"'),
+      ),
+    );
+  });
+
+  it("allows an array of globs, whose clashes only show at expansion", () => {
+    const result = validateVendorData(validOrg, [], {
+      skillApprovals: [
+        {
+          file: "io.example.json",
+          data: {
+            skillId: "io.example",
+            date: "2026-06-01",
+            source: {
+              url: "https://github.com/example/skills.git",
+              path: ["skills/engineering/*", "skills/misc/*"],
+            },
+          },
+        },
+      ],
+    });
+    assert.equal(result.valid, true);
+  });
+
   it("allows a multi-path source with prefix-based installConfigs", () => {
     const result = validateVendorData(validOrg, [], {
       skillApprovals: [

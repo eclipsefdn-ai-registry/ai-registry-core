@@ -12,8 +12,22 @@ import { execSync } from "node:child_process";
 import { validateVendorFiles } from "./validate.js";
 import {
   lookupServers,
+  type McpRegistryStatus,
+  registryStatusWarning,
   type ServerLookupResult,
 } from "./anthropic-registry.js";
+import { annotate } from "./annotate.js";
+import {
+  byEstablished,
+  leftOutLookup,
+  leftOutMessage,
+  sameSource,
+  settleDuplicateIds,
+  settleRivals,
+  SourceRivals,
+  type LeftOutApproval,
+  type SourceKind,
+} from "./source-conflicts.js";
 import { enrichSkillMetadata } from "./skill-source.js";
 import {
   enrichPluginMetadata,
@@ -171,7 +185,13 @@ export interface McpEntry {
   name: string;
   description: string;
   latestVersion?: string;
+  // false when the server isn't in the MCP registry, or its latest version
+  // was deleted there
   mcpRegistryVerified: boolean;
+  // the registry's status of the latest version, absent when the server isn't
+  // in the registry, the registry gave no status this feed knows, or the feed
+  // predates it
+  mcpRegistry?: McpRegistryStatus;
   approvals: Approval[];
   publisherClaimedBy?: string;
   // organization id of the single approval claiming to be the publisher
@@ -510,6 +530,25 @@ export interface ConsolidatedOutput {
   sandboxFeatures: SandboxEntry[];
 }
 
+// Approvals set aside while collecting because they name a different source
+// for an id than the entry already has, per artifact type. Settled once every
+// approval of that type is in (see source-conflicts.ts).
+export interface Rivals {
+  skills: SourceRivals<SkillEntry["source"], SkillApproval>;
+  plugins: SourceRivals<PluginEntry["source"], PluginApproval>;
+  agents: SourceRivals<AgentEntry["source"], AgentApproval>;
+  sandboxExtensions: SourceRivals<SandboxOrigin, SandboxExtensionApproval>;
+}
+
+export function emptyRivals(): Rivals {
+  return {
+    skills: new SourceRivals(),
+    plugins: new SourceRivals(),
+    agents: new SourceRivals(),
+    sandboxExtensions: new SourceRivals(),
+  };
+}
+
 // --- Pure logic (testable) ---
 
 export function addOrganization(
@@ -646,6 +685,7 @@ export function enrichWithRegistryData(
   entry.description = result.description;
   entry.latestVersion = result.latestVersion;
   entry.mcpRegistryVerified = result.verified;
+  if (result.registry) entry.mcpRegistry = result.registry;
   // latestVersion stays on the entry and is not copied into approvals that
   // gave no version: that would read as each of them naming a version it
   // never named, and the config, not the version, decides what runs.
@@ -761,48 +801,46 @@ export function findServerKeyCollisions(output: ConsolidatedOutput): string[] {
  * > publisher-claimed metadata > earliest-dated vendor-suggested metadata.
  * The one exception is the name of a registry entry without a title, which
  * the registry names by its bare id: vendor metadata names it instead, while
- * the registry's description stays.
+ * the registry's description stays. A server the registry deleted is still
+ * in the registry here.
  *
- * Throws if two different organizations both claim to be the publisher of the
- * same server — that's a genuine contradiction, not a matter of opinion.
+ * A server has one publisher, so when several organizations claim to be it,
+ * the earliest claim (by date, then organization id) stands and the others
+ * are dropped from their approvals, which stay. Returns the organizations
+ * whose claims were dropped.
  */
-export function resolveVendorMetadata(entry: McpEntry): void {
-  const claimingOrgs = [
-    ...new Set(
-      entry.approvals
-        .filter((a) => a.selfPublished)
-        .map((a) => a.organizationId),
-    ),
-  ];
-
-  if (claimingOrgs.length > 1) {
-    throw new Error(
-      `Conflicting publisher claim for MCP server "${entry.serverId}": ${claimingOrgs.join(", ")}`,
-    );
+export function resolveVendorMetadata(entry: McpEntry): string[] {
+  const claims = entry.approvals
+    .filter((a) => a.selfPublished)
+    .sort(byEstablished);
+  const dropped: string[] = [];
+  for (const claim of claims.slice(1)) {
+    if (claim.organizationId === claims[0].organizationId) continue;
+    delete claim.selfPublished;
+    dropped.push(claim.organizationId);
   }
 
-  if (claimingOrgs.length === 1) {
-    entry.publisherClaimedBy = claimingOrgs[0];
+  if (claims.length > 0) {
+    entry.publisherClaimedBy = claims[0].organizationId;
   }
 
-  const untitled = entry.mcpRegistryVerified && entry.name === entry.serverId;
-  if (entry.mcpRegistryVerified && !untitled) {
-    return;
+  // In the registry means found there, deleted included: a deleted server is
+  // unverified, but the name and description the registry gave it still beat
+  // vendor metadata. Only a found server has a latestVersion.
+  const inRegistry = entry.latestVersion !== undefined;
+  const untitled = inRegistry && entry.name === entry.serverId;
+  if (inRegistry && !untitled) {
+    return dropped;
   }
 
   const withMetadata = entry.approvals.filter((a) => a.metadata);
   if (withMetadata.length === 0) {
-    return;
+    return dropped;
   }
 
   const claimantWithMetadata = withMetadata.find((a) => a.selfPublished);
   const winner =
-    claimantWithMetadata ??
-    [...withMetadata].sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) ||
-        a.organizationId.localeCompare(b.organizationId),
-    )[0];
+    claimantWithMetadata ?? [...withMetadata].sort(byEstablished)[0];
 
   entry.name = winner.metadata!.name;
   if (!untitled) {
@@ -818,6 +856,7 @@ export function resolveVendorMetadata(entry: McpEntry): void {
       `  WARNING: multiple vendor metadata suggestions for "${entry.serverId}" — using ${winner.organizationId}'s`,
     );
   }
+  return dropped;
 }
 
 interface HasInstallConfigs {
@@ -885,6 +924,7 @@ export function addSkillApproval(
   approvalData: SkillApprovalData,
   organizationId: string,
   output: ConsolidatedOutput,
+  rivals: Rivals,
 ): void {
   const { entry: skillEntry, created } = findOrCreate(
     output.skills,
@@ -899,30 +939,16 @@ export function addSkillApproval(
     }),
   );
 
-  // First-collected vendor's source wins, matching addPluginApproval. path
-  // is compared via JSON.stringify rather than !== because it can be a
-  // string, an array, or undefined — a bare !== would spuriously flag two
-  // approvals whose arrays hold the same paths but aren't the same object.
-  if (
-    !created &&
-    (skillEntry.source.url !== approvalData.source.url ||
-      JSON.stringify(skillEntry.source.path) !==
-        JSON.stringify(approvalData.source.path) ||
-      skillEntry.source.ref !== approvalData.source.ref)
-  ) {
-    console.warn(
-      `  WARNING: skill "${approvalData.skillId}" approved with a different source by "${organizationId}" — using "${skillEntry.approvals[0]?.organizationId}"'s (first collected)`,
-    );
-  }
-
-  const configHash = configHashOf(approvalData);
-
   const approval: SkillApproval = {
     organizationId,
     date: approvalData.date,
-    configHash,
+    configHash: configHashOf(approvalData),
     installConfigs: approvalData.installConfigs ?? [],
   };
+  if (!created && !sameSource(skillEntry.source, approvalData.source)) {
+    rivals.skills.add(approvalData.skillId, approvalData.source, approval);
+    return;
+  }
   skillEntry.approvals.push(approval);
 }
 
@@ -930,13 +956,8 @@ export function addPluginApproval(
   approvalData: PluginApprovalData,
   organizationId: string,
   output: ConsolidatedOutput,
-  sourcedFrom?: { marketplaceUrl: string; format: string },
-  // Collects "<pluginId>::<organizationId>" for each approval whose source
-  // lost to an earlier one, so the published marketplaces can leave that
-  // organization off an entry it never approved at this revision. Kept out of
-  // ConsolidatedOutput deliberately: it decides what to publish, it isn't
-  // itself published. See marketplace-output.ts.
-  sourceMismatches?: Set<string>,
+  sourcedFrom: { marketplaceUrl: string; format: string } | undefined,
+  rivals: Rivals,
 ): void {
   const { entry: pluginEntry, created } = findOrCreate(
     output.plugins,
@@ -952,28 +973,6 @@ export function addPluginApproval(
       approvals: [],
     }),
   );
-  if (
-    !created &&
-    (pluginEntry.source.url !== approvalData.source.url ||
-      pluginEntry.source.path !== approvalData.source.path ||
-      pluginEntry.source.ref !== approvalData.source.ref)
-  ) {
-    // First-collected vendor's source wins. Mirrors resolveVendorMetadata's
-    // non-fatal warn-on-disagreement pattern for MCP vendor metadata: a
-    // genuine mismatch between vendors' claims is surfaced, not hidden,
-    // but doesn't fail the shared build.
-    //
-    // Everything enrichment resolves later, source.pinned, contentHash and
-    // the latest fields, then describes the winner's source alone, while the
-    // other approvals are published on the entry as if they shared it. That
-    // holds for every type that keeps one source per entry, until a source is
-    // published per approval.
-    console.warn(
-      `  WARNING: plugin "${approvalData.pluginId}" approved with a different source by "${organizationId}" — using "${pluginEntry.approvals[0]?.organizationId}"'s (first collected)`,
-    );
-    sourceMismatches?.add(`${approvalData.pluginId}::${organizationId}`);
-  }
-
   const configHash = configHashOf(approvalData);
 
   // Plugin IDs never change after this point (no glob/multi-path expansion,
@@ -1003,6 +1002,10 @@ export function addPluginApproval(
   if (sourcedFrom) {
     approval.sourcedFrom = sourcedFrom;
   }
+  if (!created && !sameSource(pluginEntry.source, approvalData.source)) {
+    rivals.plugins.add(approvalData.pluginId, approvalData.source, approval);
+    return;
+  }
   pluginEntry.approvals.push(approval);
 }
 
@@ -1013,7 +1016,7 @@ export function addPluginApproval(
 export function expandMarketplaceApprovals(
   pending: PendingMarketplace[],
   output: ConsolidatedOutput,
-  sourceMismatches?: Set<string>,
+  rivals: Rivals,
 ): void {
   if (pending.length === 0) return;
 
@@ -1047,9 +1050,11 @@ export function expandMarketplaceApprovals(
         try {
           const pluginId = derivePluginIdFromSource(resolved);
           const existing = output.plugins.find((p) => p.pluginId === pluginId);
-          if (
-            existing?.approvals.some((a) => a.organizationId === organizationId)
-          ) {
+          const approvedBySameOrg = [
+            ...(existing?.approvals ?? []),
+            ...rivals.plugins.get(pluginId).flatMap((r) => r.approvals),
+          ].some((a) => a.organizationId === organizationId);
+          if (approvedBySameOrg) {
             console.warn(
               `  WARNING: marketplace "${url}" — "${organizationId}" already has a direct approval for plugin "${pluginId}", skipping marketplace-derived duplicate`,
             );
@@ -1069,7 +1074,7 @@ export function expandMarketplaceApprovals(
             organizationId,
             output,
             { marketplaceUrl: url, format },
-            sourceMismatches,
+            rivals,
           );
           console.log(`  Collected plugin (via marketplace): ${pluginId}`);
         } catch (err) {
@@ -1096,6 +1101,7 @@ export function addAgentApproval(
   approvalData: AgentApprovalData,
   organizationId: string,
   output: ConsolidatedOutput,
+  rivals: Rivals,
 ): void {
   const { entry: agentEntry, created } = findOrCreate(
     output.agents,
@@ -1109,12 +1115,6 @@ export function addAgentApproval(
       approvals: [],
     }),
   );
-
-  if (!created && agentEntry.source.url !== approvalData.source.url) {
-    console.warn(
-      `  WARNING: agent "${approvalData.agentId}" approved with a different source by "${organizationId}" — using "${agentEntry.approvals[0]?.organizationId}"'s (first collected)`,
-    );
-  }
 
   const configHash = configHashOf(approvalData);
 
@@ -1138,6 +1138,10 @@ export function addAgentApproval(
     configHash,
     installConfigs: resolvedInstallConfigs,
   };
+  if (!created && !sameSource(agentEntry.source, approvalData.source)) {
+    rivals.agents.add(approvalData.agentId, approvalData.source, approval);
+    return;
+  }
   agentEntry.approvals.push(approval);
 }
 
@@ -1158,6 +1162,7 @@ export function addSandboxExtensionApproval(
   approvalData: SandboxExtensionApprovalData,
   organizationId: string,
   pending: PendingSandboxApproval[],
+  rivals: Rivals,
 ): void {
   const { entry, created } = findOrCreate<PendingSandboxApproval>(
     pending,
@@ -1165,23 +1170,24 @@ export function addSandboxExtensionApproval(
     () => pendingSandboxApproval(approvalData),
   );
 
-  if (!created && !sameSandboxSource(entry, approvalData)) {
-    // First-collected vendor's source wins, matching addPluginApproval — a
-    // disagreement between vendors is surfaced but doesn't fail the shared
-    // build.
-    console.warn(
-      `  WARNING: sandbox extensions "${approvalData.sandboxExtensionId}" approved with a different source by "${organizationId}" — using "${entry.approvals[0]?.organizationId}"'s (first collected)`,
-    );
-  }
-
-  entry.approvals.push({
+  const approval: SandboxExtensionApproval = {
     organizationId,
     date: approvalData.date,
     configHash: configHashOf(approvalData),
     installConfigs: (approvalData.installConfigs ?? []).map((ic) => ({
       tool: ic.tool,
     })),
-  });
+  };
+  const source = sandboxOrigin(approvalData);
+  if (!created && !sameSource(sandboxOrigin(entry), source)) {
+    rivals.sandboxExtensions.add(
+      approvalData.sandboxExtensionId,
+      source,
+      approval,
+    );
+    return;
+  }
+  entry.approvals.push(approval);
 }
 
 // A pending record with no approvals yet, keeping the approval's format, so
@@ -1203,21 +1209,49 @@ export function pendingSandboxApproval(
       };
 }
 
-function sameSandboxSource(
-  a: PendingSandboxApproval,
-  b: SandboxExtensionApprovalData,
-): boolean {
-  if (a.format === undefined && b.format === undefined) {
-    return a.source.url === b.source.url && a.source.ref === b.source.ref;
-  }
-  if (a.format !== undefined && b.format !== undefined) {
-    return (
-      a.format === b.format &&
-      a.source.image === b.source.image &&
-      a.source.tag === b.source.tag
-    );
-  }
-  return false;
+// What a sandbox approval's source is compared by when settling conflicts.
+// A kit image carries its format, so a git repository and an image never
+// compare equal.
+export type SandboxOrigin =
+  | GitSandboxSource
+  | (ImageSandboxSource & { format: SandboxFormat });
+
+export function sandboxOrigin(
+  p: PendingSandboxApproval | SandboxExtensionApprovalData,
+): SandboxOrigin {
+  return p.format === undefined
+    ? {
+        url: p.source.url,
+        ...(p.source.ref !== undefined && { ref: p.source.ref }),
+      }
+    : { format: p.format, image: p.source.image, tag: p.source.tag };
+}
+
+// settleRivals over the pending sandbox approvals, which keep the format next
+// to the source rather than in it: each record is rebuilt from the source that
+// stands, so a kit image that wins over a repository gets its format back.
+export function settleSandboxRivals(
+  pending: PendingSandboxApproval[],
+  rivals: Rivals["sandboxExtensions"],
+): LeftOutApproval[] {
+  const views = pending.map((p) => ({
+    sandboxExtensionId: p.sandboxExtensionId,
+    source: sandboxOrigin(p),
+    approvals: p.approvals,
+  }));
+  const leftOut = settleRivals(views, (v) => v.sandboxExtensionId, rivals);
+  views.forEach(({ sandboxExtensionId, source, approvals }, i) => {
+    pending[i] =
+      "image" in source
+        ? {
+            sandboxExtensionId,
+            format: source.format,
+            source: { image: source.image, tag: source.tag },
+            approvals,
+          }
+        : { sandboxExtensionId, source, approvals };
+  });
+  return leftOut;
 }
 
 // Mirrors resolveSkillTrust: a derived approval is the delegating
@@ -1228,7 +1262,9 @@ function sameSandboxSource(
 export function resolveSandboxExtensionTrust(
   output: ConsolidatedOutput,
   sandboxExtensionTrusts: TrustEntry[],
+  leftOut: readonly LeftOutApproval[] = [],
 ): void {
+  const isLeftOut = leftOutLookup(leftOut);
   for (const { org, trustedOrg } of sandboxExtensionTrusts) {
     const ownTools = output.tools.filter((t) => t.organizationId === org);
     for (const entry of [...output.sandboxTools, ...output.sandboxFeatures]) {
@@ -1237,6 +1273,7 @@ export function resolveSandboxExtensionTrust(
       );
       if (!sourceApproval) continue;
       if (entry.approvals.some((a) => a.organizationId === org)) continue;
+      if (isLeftOut(entry.sandboxExtensionId, org, entry.source)) continue;
 
       entry.approvals.push({
         organizationId: org,
@@ -1349,7 +1386,9 @@ export function resolveMcpTrust(
 export function resolveSkillTrust(
   output: ConsolidatedOutput,
   skillTrusts: TrustEntry[],
+  leftOut: readonly LeftOutApproval[] = [],
 ): void {
+  const isLeftOut = leftOutLookup(leftOut);
   for (const { org, trustedOrg } of skillTrusts) {
     const ownTools = output.tools.filter((t) => t.organizationId === org);
     for (const skill of output.skills) {
@@ -1358,6 +1397,7 @@ export function resolveSkillTrust(
       );
       if (!sourceApproval) continue;
       if (skill.approvals.some((a) => a.organizationId === org)) continue;
+      if (isLeftOut(skill.skillId, org, skill.source)) continue;
 
       skill.approvals.push({
         organizationId: org,
@@ -1400,7 +1440,9 @@ export function resolveSkillInstallUrls(output: ConsolidatedOutput): void {
 export function resolvePluginTrust(
   output: ConsolidatedOutput,
   pluginTrusts: TrustEntry[],
+  leftOut: readonly LeftOutApproval[] = [],
 ): void {
+  const isLeftOut = leftOutLookup(leftOut);
   for (const { org, trustedOrg } of pluginTrusts) {
     const ownTools = output.tools.filter((t) => t.organizationId === org);
     for (const plugin of output.plugins) {
@@ -1409,6 +1451,7 @@ export function resolvePluginTrust(
       );
       if (!sourceApproval) continue;
       if (plugin.approvals.some((a) => a.organizationId === org)) continue;
+      if (isLeftOut(plugin.pluginId, org, plugin.source)) continue;
 
       plugin.approvals.push({
         organizationId: org,
@@ -1433,7 +1476,9 @@ export function resolvePluginTrust(
 export function resolveAgentTrust(
   output: ConsolidatedOutput,
   agentTrusts: TrustEntry[],
+  leftOut: readonly LeftOutApproval[] = [],
 ): void {
+  const isLeftOut = leftOutLookup(leftOut);
   for (const { org, trustedOrg } of agentTrusts) {
     const ownTools = output.tools.filter((t) => t.organizationId === org);
     for (const agent of output.agents) {
@@ -1442,6 +1487,7 @@ export function resolveAgentTrust(
       );
       if (!sourceApproval) continue;
       if (agent.approvals.some((a) => a.organizationId === org)) continue;
+      if (isLeftOut(agent.agentId, org, agent.source)) continue;
 
       agent.approvals.push({
         organizationId: org,
@@ -1522,7 +1568,7 @@ function collectVendorData(
   sandboxExtensionTrusts: TrustEntry[],
   pendingMarketplaces: PendingMarketplace[],
   pendingSandboxExtensions: PendingSandboxApproval[],
-  pluginSourceMismatches: Set<string>,
+  rivals: Rivals,
 ): void {
   const result = validateVendorFiles(vendorPath, vendorId);
 
@@ -1552,7 +1598,7 @@ function collectVendorData(
   }
 
   for (const { data } of result.skillApprovals) {
-    addSkillApproval(data as SkillApprovalData, vendorId, output);
+    addSkillApproval(data as SkillApprovalData, vendorId, output, rivals);
     console.log(`  Collected skill: ${data.skillId}`);
   }
 
@@ -1562,13 +1608,13 @@ function collectVendorData(
       vendorId,
       output,
       undefined,
-      pluginSourceMismatches,
+      rivals,
     );
     console.log(`  Collected plugin: ${data.pluginId}`);
   }
 
   for (const { data } of result.agentApprovals) {
-    addAgentApproval(data as AgentApprovalData, vendorId, output);
+    addAgentApproval(data as AgentApprovalData, vendorId, output, rivals);
     console.log(`  Collected agent: ${data.agentId}`);
   }
 
@@ -1585,9 +1631,19 @@ function collectVendorData(
       data as SandboxExtensionApprovalData,
       vendorId,
       pendingSandboxExtensions,
+      rivals,
     );
     console.log(`  Collected sandbox extensions: ${data.sandboxExtensionId}`);
   }
+}
+
+// Annotates each left-out approval and hands the list on, for trust.
+function annotateLeftOut(
+  kind: SourceKind,
+  leftOut: LeftOutApproval[],
+): LeftOutApproval[] {
+  for (const approval of leftOut) annotate(leftOutMessage(kind, approval));
+  return leftOut;
 }
 
 // --- Step 2: Enrich with Anthropic registry metadata (network, can fail systemically) ---
@@ -1606,9 +1662,15 @@ async function enrichRegistryMetadata(
     const result = results[i];
     if (result) {
       enrichWithRegistryData(entry, result);
-      console.log(`  Verified: ${entry.serverId}`);
+      console.log(
+        `  ${result.verified ? "Verified" : "Deleted"}: ${entry.serverId}`,
+      );
       console.log(`    Name: ${result.name}`);
       console.log(`    Description: ${result.description}`);
+      const statusWarning = registryStatusWarning(result.registry);
+      if (statusWarning) {
+        annotate(`MCP server "${entry.serverId}" ${statusWarning}`);
+      }
     } else {
       console.log(
         `  Not found: ${entry.serverId} (mcpRegistryVerified: false)`,
@@ -1633,12 +1695,10 @@ function writeJson(filePath: string, data: unknown): void {
  */
 export function publishOrgMarketplaces(
   output: ConsolidatedOutput,
-  pluginSourceMismatches: ReadonlySet<string>,
 ): Map<string, MarketplaceFile> {
   const { files, listings } = buildOrgMarketplaces(
     output.plugins,
     output.organizations,
-    pluginSourceMismatches,
   );
   for (const plugin of output.plugins) {
     plugin.publishedMarketplaces = listings.get(plugin.pluginId) ?? [];
@@ -1651,11 +1711,7 @@ export function publishOrgMarketplaces(
 // latestCommit/latestHash values in it. A client reading only
 // tools/<id>.json needs the date as much as one reading all.json, so no file
 // is left without it.
-function writeOutput(
-  output: ConsolidatedOutput,
-  generatedAt: string,
-  pluginSourceMismatches: Set<string>,
-): void {
+function writeOutput(output: ConsolidatedOutput, generatedAt: string): void {
   const outputDir = resolve(ROOT, "dist/api/v1");
   mkdirSync(outputDir, { recursive: true });
 
@@ -1675,10 +1731,7 @@ function writeOutput(
 
   // Built before any file is written, since every file that carries plugin
   // entries carries their publishedMarketplaces.
-  const orgMarketplaces = publishOrgMarketplaces(
-    output,
-    pluginSourceMismatches,
-  );
+  const orgMarketplaces = publishOrgMarketplaces(output);
 
   write(resolve(outputDir, "all.json"), output);
 
@@ -1745,7 +1798,6 @@ function writeOutput(
     buildMarketplace(
       output.plugins,
       undefined,
-      pluginSourceMismatches,
       output.organizations.filter((o) => o.inferred).map((o) => o.id),
     ),
   );
@@ -1786,9 +1838,7 @@ export async function main(): Promise<void> {
   const agentTrusts: TrustEntry[] = [];
   const sandboxExtensionTrusts: TrustEntry[] = [];
   const pendingMarketplaces: PendingMarketplace[] = [];
-  // See addPluginApproval: approvals whose source lost to an earlier one, kept
-  // for the marketplace files and not published.
-  const pluginSourceMismatches = new Set<string>();
+  const rivals = emptyRivals();
   const pendingSandboxExtensions: PendingSandboxApproval[] = [];
 
   // Step 1: Collect all vendor data (fails build on any error)
@@ -1813,7 +1863,7 @@ export async function main(): Promise<void> {
         sandboxExtensionTrusts,
         pendingMarketplaces,
         pendingSandboxExtensions,
-        pluginSourceMismatches,
+        rivals,
       );
       console.log();
     }
@@ -1882,9 +1932,13 @@ export async function main(): Promise<void> {
   await enrichRegistryMetadata(output);
 
   // Step 2a2: Resolve vendor-supplied fallback metadata + publisher claim
-  // (fails build on conflicting publisher claims for the same server)
+  // (the earliest claim stands when several organizations claim one server)
   for (const entry of output.mcp) {
-    resolveVendorMetadata(entry);
+    for (const org of resolveVendorMetadata(entry)) {
+      annotate(
+        `MCP server "${entry.serverId}": dropped "${org}"'s publisher claim, since "${entry.publisherClaimedBy}" claimed it first`,
+      );
+    }
   }
 
   // Resolve MCP trust delegations, then handle any remaining explicit
@@ -1901,47 +1955,62 @@ export async function main(): Promise<void> {
   // source's default branch ships now.
   const remote = remoteBranchesLookup();
 
+  // Every approval of a type is in by now, except plugins fanned out of
+  // marketplaces: settle the ids approved with different sources, before
+  // enrichment reads the source and trust copies approvals. What is left out
+  // goes to trust too, which would otherwise put it back.
+  const skillsLeftOut = annotateLeftOut(
+    "skill",
+    settleRivals(output.skills, (e) => e.skillId, rivals.skills),
+  );
+  const agentsLeftOut = annotateLeftOut(
+    "agent",
+    settleRivals(output.agents, (e) => e.agentId, rivals.agents),
+  );
+  const sandboxLeftOut = annotateLeftOut(
+    "sandbox extension",
+    settleSandboxRivals(pendingSandboxExtensions, rivals.sandboxExtensions),
+  );
+
   // Step 2b: Enrich skills with source metadata (expands multi-path, skips unreachable sources)
-  output.skills = enrichSkillMetadata(output.skills, remote);
+  const skills = settleDuplicateIds(
+    enrichSkillMetadata(output.skills, remote),
+    (e) => e.skillId,
+  );
+  output.skills = skills.entries;
+  skillsLeftOut.push(...annotateLeftOut("skill", skills.leftOut));
 
   // Resolve trust delegations into derived skill approvals
-  resolveSkillTrust(output, validSkillTrusts);
+  resolveSkillTrust(output, validSkillTrusts, skillsLeftOut);
 
   // Resolve auto-generated install URLs against the final (expanded) skillIds
   resolveSkillInstallUrls(output);
 
-  // Check for duplicate skillIds after expansion
-  const seenSkillIds = new Set<string>();
-  for (const skill of output.skills) {
-    if (seenSkillIds.has(skill.skillId)) {
-      throw new Error(`Duplicate skillId after expansion: "${skill.skillId}"`);
-    }
-    seenSkillIds.add(skill.skillId);
-  }
-
   // Step 2c-pre: Expand marketplace approvals into plugin approvals (network:
-  // fetches and parses each approved marketplace file)
-  expandMarketplaceApprovals(
-    pendingMarketplaces,
-    output,
-    pluginSourceMismatches,
+  // fetches and parses each approved marketplace file), then settle plugins
+  expandMarketplaceApprovals(pendingMarketplaces, output, rivals);
+  const pluginsLeftOut = annotateLeftOut(
+    "plugin",
+    settleRivals(output.plugins, (e) => e.pluginId, rivals.plugins),
   );
 
   // Step 2c: Enrich plugins with source metadata (skips unreachable sources)
   output.plugins = enrichPluginMetadata(output.plugins, remote);
 
   // Resolve trust delegations into derived plugin approvals
-  resolvePluginTrust(output, validPluginTrusts);
+  resolvePluginTrust(output, validPluginTrusts, pluginsLeftOut);
 
   // Step 2d: Enrich agents with source metadata (skips unreachable sources)
   output.agents = await enrichAgentMetadata(output.agents);
 
   // Resolve trust delegations into derived agent approvals
-  resolveAgentTrust(output, validAgentTrusts);
+  resolveAgentTrust(output, validAgentTrusts, agentsLeftOut);
 
   // Step 2e: Expand each approved repository into its individual sandbox
   // extensions, split by kind (network, skips a repository or a single
-  // extension on error)
+  // extension on error). An expanded id is <approval id>/<tools|features>/
+  // <name>, and approval ids are unique once rivals are settled, so no two
+  // entries share one.
   const { sandboxTools, sandboxFeatures } = enrichSandboxExtensions(
     pendingSandboxExtensions.filter((p) => p.format === undefined),
     remote,
@@ -1957,21 +2026,13 @@ export async function main(): Promise<void> {
 
   // Resolve trust delegations into derived sandbox extension approvals. Must
   // run after expansion so trust matches against the final, per-extension ids
-  // rather than the repository prefix the approval named.
-  resolveSandboxExtensionTrust(output, validSandboxExtensionTrusts);
-
-  // Check for duplicate ids after expansion — two approvals whose prefixes
-  // collide (e.g. two repositories both filed under "io.github.acme") would
-  // otherwise publish two entries under one id
-  const seenSandboxIds = new Set<string>();
-  for (const entry of [...output.sandboxTools, ...output.sandboxFeatures]) {
-    if (seenSandboxIds.has(entry.sandboxExtensionId)) {
-      throw new Error(
-        `Duplicate sandboxExtensionId after expansion: "${entry.sandboxExtensionId}"`,
-      );
-    }
-    seenSandboxIds.add(entry.sandboxExtensionId);
-  }
+  // rather than the repository prefix the approval named, which the left-out
+  // lookup matches as a prefix.
+  resolveSandboxExtensionTrust(
+    output,
+    validSandboxExtensionTrusts,
+    sandboxLeftOut,
+  );
 
   // Step 3: Write output
   output.mcp.sort((a, b) => a.serverId.localeCompare(b.serverId));
@@ -1984,5 +2045,5 @@ export async function main(): Promise<void> {
   output.sandboxFeatures.sort((a, b) =>
     a.sandboxExtensionId.localeCompare(b.sandboxExtensionId),
   );
-  writeOutput(output, generatedAt, pluginSourceMismatches);
+  writeOutput(output, generatedAt);
 }

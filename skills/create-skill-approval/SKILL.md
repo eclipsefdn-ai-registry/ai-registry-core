@@ -43,7 +43,7 @@ Example: Skill ID `io.github.anthropics/code-review` becomes filename `io.github
 - **date** (required): Today's date in ISO format (YYYY-MM-DD).
 - **source** (required): Object with `url` (git repo URL) and optionally `path`.
   - **Single skill**: `path` is a string pointing to the skill folder. Omit if the skill is at the repository root.
-  - **Multiple skills**: `path` can be a glob pattern ending with `/*` (e.g., `"skills/*"`) to discover all skill folders containing SKILL.md under a prefix, or an array. Array entries can be literal paths, glob patterns, or a mix — each glob is expanded, results are merged with any literal paths, and duplicates are removed.
+  - **Multiple skills**: `path` can be a glob pattern ending with `/*` (e.g., `"skills/*"`) to discover all skill folders containing SKILL.md under a prefix, or an array. Array entries can be literal paths, glob patterns, or a mix — each glob is expanded, results are merged with any literal paths, and duplicates are removed. Each path's last segment becomes the skill's ID suffix, so two literal paths ending in the same folder name fail validation.
   - **ref** (optional): Git ref (tag, branch name, or full commit SHA) to check out instead of the repository's default branch. Omit to always track the default branch. Applies to every path a glob or array expands into. Use a full commit SHA for a pin that must never move: a tag can be moved, and a branch of the same name takes precedence over it.
 - **installConfigs** (optional): Tool-specific installation configurations. Include one entry per tool declared in organization.json. Omit entirely if the organization has no tools.
   - **tool**: Tool ID this config targets (must match a tool in organization.json).

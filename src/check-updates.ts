@@ -92,10 +92,9 @@ function behindApprovals<E extends Checkable>(
  * behind. MCP servers have no pin to fall behind (an approval's version is
  * informational) and agents record nothing about what was approved.
  *
- * Behind is a property of the entry, whose source is the first collected
- * organization's when approvals name different sources, so another
- * organization's approval on a behind entry is listed even if it tracks a
- * branch. That goes away once a source is published per approval.
+ * Behind is a property of the entry, and every approval on an entry named
+ * its source: one that named a different source is left out at
+ * consolidation (see source-conflicts.ts).
  */
 export function findBehindApprovals(feed: Feed): BehindApproval[] {
   return [

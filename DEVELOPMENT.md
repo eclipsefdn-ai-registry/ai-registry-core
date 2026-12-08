@@ -45,7 +45,7 @@ npm run check-updates -- https://ai.open-vsx.org/api/v1/all.json
 npm run dev
 
 # Build the website
-npm run build:website
+npm run website:build
 
 # Auto-format all files
 npm run format
@@ -63,8 +63,6 @@ npm test
 
 Trust-derived and marketplace-derived approvals are left out, because neither has an approval file of its own to change. MCP servers and agents are left out too: an MCP approval's `version` is informational, and an agent records nothing about what was approved.
 
-There is one known false positive. When organizations approve the same ID at different sources, the entry publishes the first one collected. If that one is a behind pin, another organization's approval on the entry is listed too, even if it tracks a branch.
-
 ### Local development
 
 `npm run dev` consolidates from local sibling vendor repos (defaults to `LOCAL_VENDORS_DIR=..`) and starts the Vite dev server. To use a different path:
@@ -79,7 +77,7 @@ LOCAL_VENDORS_DIR=/path/to/parent/dir npm run dev
 | ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |
 | `LOCAL_VENDORS_DIR` | `consolidate`, `dev` | Path to parent directory containing vendor repos                                                        |
 | `GH_TOKEN`          | `consolidate`        | GitHub PAT for cloning private vendor repos. Injected into clone URL. Not needed once repos are public. |
-| `BASE_PATH`         | `build:website`      | Base path for GitHub Pages deployment. Defaults to `/`. Set by CI from `configure-pages` output.        |
+| `BASE_PATH`         | `website:build`      | Base path for GitHub Pages deployment. Defaults to `/`. Set by CI from `configure-pages` output.        |
 
 ## GitHub Actions
 
