@@ -29,7 +29,7 @@ with artifacts the vendor published through official public channels, with a dis
 vendor hasn't endorsed the listing. `ai-registry-google`, `ai-registry-anthropic`, and
 `ai-registry-jetbrains` are existing examples.
 
-A direct organization that asked to join through an issue (TypeFox, OPCoach, Wever Labs) maintains
+A direct organization that asked to join through an issue maintains
 its own repo: scaffold it **without approvals** and let the organization add them. Only prefill
 approvals when the organization asks you to, or for our own projects.
 
@@ -45,8 +45,8 @@ reference.
 ## Workflow
 
 0. **Direct, requested by an external organization: check the request first.** See "Vetting a
-   request". Onboarding needs an internal +1 from the Eclipse Foundation (Thabang Mashologu and
-   Joseph Totera), tracked in a GitLab issue; don't create anything public before that.
+   request". Onboarding needs an internal +1 from the Eclipse Foundation, tracked in a GitLab
+   issue; don't create anything public before that.
 1. **Gather organization metadata**: `id` (lowercase, alphanumeric, hyphens), `name`,
    `description`, `website`, `color`, and optionally `tools`. See "`organization.json`" below.
 2. **Gather artifact sources** — which Agent Skill/MCP server/Agent Plugin/A2A agent repos (and
@@ -67,17 +67,30 @@ reference.
 
 ## Vetting a request
 
-Before asking for the internal +1, establish that the requester speaks for the organization and
-summarize it in the GitLab issue:
+Onboarding verifies the organization, not its artifacts: whether an artifact is any good stays the
+responsibility of the organizations that approve it. Before asking for the internal +1, establish
+that the requester controls the identity they claim and may act for it, and record what you
+checked, the evidence, and the outcome in the GitLab issue. Check in this order, and stop at the
+first one that holds:
 
-- The organization's website links to the requester's GitHub account or organization.
-- MCP servers in the official MCP Registry under the organization's domain namespace (e.g.
-  `com.example/*`) prove control of the domain: publishing there needs a DNS TXT record
-  `v=MCPv1; …` (`dig +short TXT example.com`). If such an entry's `repository` points at the
-  requester's GitHub account, domain and account belong together.
-- The GitHub account's age and activity, and whether the organization is known to us personally.
-- Anything sensitive in what they want to approve (e.g. payments or crypto), so the Eclipse
-  Foundation decides consciously.
+1. The requester is a public member of a verified GitHub organization for the organization's
+   domain. GitHub verifies the domain before showing the badge (`gh api orgs/<org>` shows
+   `is_verified`).
+2. The organization's website links to the requester's GitHub account or organization, and the
+   account links back to the website.
+3. MCP servers in the official MCP Registry under the organization's domain namespace (e.g.
+   `com.example/*`), whose `repository` points at the requester's GitHub account. Publishing there
+   needs a DNS TXT record `v=MCPv1; …` on the domain (`dig +short TXT example.com`). Not every
+   organization publishes MCP servers, so this is never a prerequisite.
+4. Other credible evidence, or the organization is known to us or to the Eclipse Foundation.
+
+If none holds, ask the requester on the request issue for one of the first three, and don't forward
+the request until it's in place. Escalate to the Eclipse Foundation in the GitLab issue when
+something about identity, misrepresentation or compliance is unclear, and note anything sensitive in
+what they want to approve (e.g. payments) so the decision is made consciously.
+
+Account age, stars, forks or project maturity are not criteria: new projects are welcome. They can
+justify a closer look, nothing more.
 
 ## Repo setup
 
@@ -276,7 +289,7 @@ Only do this when the user asks for it. For each vendor repo that should trust t
 
 ## Turning an inferred organization into a participating one
 
-When an inferred vendor joins (Docker was the first), keep its repo instead of creating a new one:
+When an inferred vendor joins, keep its repo instead of creating a new one:
 
 - Give the vendor's maintainers write access after the internal +1, like for any new organization.
 - Open a pull request in the vendor repo that removes `"inferred": true`, replaces the disclaimer
@@ -301,12 +314,11 @@ Stop after the local commit. Do not:
 
 Tell the user explicitly what's left, in this order:
 
-1. Create `eclipsefdn-ai-registry/ai-registry-<id>` on GitHub. Changes to GitHub settings are the
-   user's to make (`gh api` writes to settings are blocked for the agent).
+1. Create `eclipsefdn-ai-registry/ai-registry-<id>` on GitHub.
 2. `git push -u origin main` from the new repo. **Before** the ruleset in step 3: the ruleset
    enforces the `validate` check on branch creation too, so it would block the initial push.
 3. Add the branch ruleset, copied from an existing vendor repo so all of them stay alike:
-   `gh api repos/eclipsefdn-ai-registry/ai-registry-opcoach/rulesets/<id>` gives the definition
+   `gh api repos/eclipsefdn-ai-registry/ai-registry-<existing-id>/rulesets/<ruleset-id>` gives the definition
    (pull request required with 0 approvals and resolved review threads, squash-only, required
    `validate` check from GitHub Actions with the branch up to date, no force pushes or deletion, no
    bypass). Strip the read-only fields and `POST` it to the new repo's `rulesets`.
