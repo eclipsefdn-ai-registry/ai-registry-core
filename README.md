@@ -36,7 +36,7 @@ Org Repos                       Central Repo                    Consumers
 - A consolidation pipeline that pulls, validates, and merges each organization's data
 - Metadata enrichment from each artifact's source: the Anthropic MCP registry for MCP servers, and the source repository or Agent Card for everything else, with a content hash of what was approved (see [Reliability](#reliability))
 - A static website deployed to GitHub Pages for browsing the registry
-- Claude Code skills for generating [MCP](skills/create-mcp-approval/SKILL.md), [skill](skills/create-skill-approval/SKILL.md), [plugin](skills/create-plugin-approval/SKILL.md), and [agent](skills/create-agent-approval/SKILL.md) approval files
+- Claude Code skills for generating [MCP](skills/create-mcp-approval/SKILL.md), [skill](skills/create-skill-approval/SKILL.md), [plugin](skills/create-plugin-approval/SKILL.md), [agent](skills/create-agent-approval/SKILL.md), [marketplace](skills/create-marketplace-approval/SKILL.md), and [sandbox extension](skills/create-sandbox-extension-approval/SKILL.md) approval files
 - Guidance for implementing clients — as a [website page](https://ai.open-vsx.org/docs/clients) and as a [Claude Code skill](skills/implement-registry-client/SKILL.md)
 
 ## Repositories
@@ -48,7 +48,7 @@ Org Repos                       Central Repo                    Consumers
 
 ## Data Flow
 
-1. An organization creates approval files (manually or using the Claude Code skills for [MCP](skills/create-mcp-approval/SKILL.md), [skills](skills/create-skill-approval/SKILL.md), [plugins](skills/create-plugin-approval/SKILL.md), or [agents](skills/create-agent-approval/SKILL.md))
+1. An organization creates approval files (manually or using the Claude Code skills for [MCP](skills/create-mcp-approval/SKILL.md), [skills](skills/create-skill-approval/SKILL.md), [plugins](skills/create-plugin-approval/SKILL.md), [agents](skills/create-agent-approval/SKILL.md), [marketplaces](skills/create-marketplace-approval/SKILL.md), or [sandbox extensions](skills/create-sandbox-extension-approval/SKILL.md))
 2. The organization commits and pushes — CI validates against the central schemas
 3. On successful push to main, the organization's CI triggers the central consolidation workflow
 4. Consolidation pulls all registered organization repos, validates them, and enriches every approval from its source (see [Reliability](#reliability) for what happens when a step hits a problem)
@@ -66,7 +66,7 @@ organization.json          # organization identity and tools
 mcp/
   <server-id>.json         # one file per approved MCP server
 skills/
-  <skill-id>.json          # one file per approved Agent Skill
+  <skill-id>.json          # one file per approved Agent Skill, or per folder of skills (see below)
 plugins/
   <plugin-id>.json         # one file per approved Agent Plugin
 agents/
@@ -411,7 +411,7 @@ Only the first needs a `tools` array; it is optional, and leaving it out is supp
 **Listing or approving an artifact does not make an organization its author or owner.** The registry does not verify who wrote an artifact or who owns its source. An approval says only that the organization stands behind the artifact, and an organization approving its own work leaves exactly the same record as one approving somebody else's.
 
 1. Request an organization repository by [opening an issue](https://github.com/eclipsefdn-ai-registry/ai-registry-core/issues) on this repo describing your organization and the artifacts you plan to approve
-2. We create a new repository for you from a template, with the structure above and CI (the [validate workflow](https://github.com/eclipsefdn-ai-registry/ai-registry-theia/blob/main/.github/workflows/validate.yml)) already set up — you only need to fill in your `organization.json` and add approval files in `mcp/`, `skills/`, `plugins/`, `agents/`, and/or `sandbox-extensions/`
+2. We create a new repository for you from a template, with the structure above and CI (the [validate workflow](https://github.com/eclipsefdn-ai-registry/ai-registry-theia/blob/main/.github/workflows/validate.yml)) already set up — you only need to fill in your `organization.json` and add approval files in `mcp/`, `skills/`, `plugins/`, `agents/`, `marketplaces/`, and/or `sandbox-extensions/`
 3. Request registration by opening a PR on this repo that adds your entry to `vendors.json` (named for the registry's earlier vocabulary; it lists every participating organization, tools or not)
 
 ## API
