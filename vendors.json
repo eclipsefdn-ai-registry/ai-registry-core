@@ -66,5 +66,9 @@
   {
     "id": "wever-labs",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-wever-labs.git"
+  },
+  {
+    "id": "dnsdoctor",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-dnsdoctor.git"
   }
 ]
