@@ -62,5 +62,9 @@
   {
     "id": "opcoach",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-opcoach.git"
+  },
+  {
+    "id": "wever-labs",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-wever-labs.git"
   }
 ]
