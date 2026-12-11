@@ -1,0 +1,19 @@
+{
+  "name": "@eclipsefdn/ai-registry-search",
+  "version": "0.1.0",
+  "description": "Search API over the AI Registry feed, run as an AWS Lambda",
+  "license": "EPL-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.mjs"
+  },
+  "dependencies": {
+    "minisearch": "7.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.0",
+    "esbuild": "0.28.1",
+    "typescript": "~6.0.2"
+  }
+}
