@@ -67,7 +67,15 @@ body:
     id: verification
     attributes:
       label: How can we verify that these people belong to the organization?
-      description: For example membership in the organization's GitHub org, or a page on the company website.
+      description: |
+        Give one of these, with the link:
+
+        - The maintainers are public members of a [verified GitHub organization](https://docs.github.com/en/organizations/managing-organization-settings/verifying-or-approving-a-domain-for-your-organization) for the organization's domain.
+        - The organization's website links to the maintainers' GitHub account or organization. A link the other way round doesn't count.
+        - The organization's MCP servers are in the [official MCP Registry](https://registry.modelcontextprotocol.io/) under its domain namespace (e.g. `com.example/…`), with their repository on the maintainers' GitHub account or organization.
+        - Other evidence, explained here.
+
+        We can only forward your request for approval once the link is verifiable.
     validations:
       required: true
   - type: checkboxes
