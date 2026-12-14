@@ -14,7 +14,9 @@ import { SandboxExtensionList } from "../components/SandboxExtensionList";
 import { SandboxExtensionDetail } from "../components/SandboxExtensionDetail";
 import { TabButtons } from "../components/TabButtons";
 import { InstallFromCli } from "../components/InstallFromCli";
+import { UseWithApm } from "../components/UseWithApm";
 import { marketplaceCommand } from "../marketplaceCommand";
+import { apmSetup } from "../apmSetup";
 import { NotFoundPage } from "./NotFoundPage";
 import { sanitizeUrl, safeCssColor } from "../sanitize";
 import { filterByNameDescId } from "../filterArtifacts";
@@ -201,6 +203,12 @@ export function OrgPage() {
     );
   }
 
+  const siteBaseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
+    .href;
+  // From every plugin, not the search's matches: the example shouldn't change
+  // or vanish while the reader types.
+  const apm = apmSetup(siteBaseUrl, orgId!, data, data.plugins ?? []);
+
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: "servers", label: "MCP Servers", count: filteredServers.length },
     { key: "skills", label: "Skills", count: filteredSkills.length },
@@ -309,12 +317,17 @@ export function OrgPage() {
             <div className="mb-8">
               <InstallFromCli
                 label="Add in Claude Code"
-                command={marketplaceCommand(
-                  new URL(import.meta.env.BASE_URL, window.location.origin)
-                    .href,
-                  orgId,
-                )}
+                command={marketplaceCommand(siteBaseUrl, orgId)}
                 note={`Installs any plugin ${org?.name ?? orgId} approved, at the commit the registry verified. Claude Code only: other tools read a marketplace from a git repository.`}
+              />
+            </div>
+          )}
+          {apm && (
+            <div className="mb-8">
+              <UseWithApm
+                setup={apm}
+                orgName={org?.name ?? orgId!}
+                inferred={org?.inferred}
               />
             </div>
           )}

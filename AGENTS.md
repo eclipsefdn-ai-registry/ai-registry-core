@@ -39,7 +39,7 @@ The registry publishes its approved plugins back out as Claude Code plugin marke
 - Entries pin `sha` to `source.commit` (full 40-character SHAs only), alongside `ref` where the approval names one, so an install is what `contentHash` covers.
 - Approval provenance goes in each entry's free-form `metadata`, which Claude Code ignores at load. An inferred organization's approval carries `inferred: true` there, and its own file's description says listed for, not approved by, since the file reaches a client without the organization list.
 - Each Plugin entry publishes `publishedMarketplaces`, read off the built files before anything is written, so entries and files can't disagree. Empty means listed nowhere; absent (an older feed) means unknown.
-- Claude Code only: it is the only client that adds a marketplace from a URL. Codex and Copilot read one out of a git repository, which a static API isn't.
+- Claude Code's format, since it is the only agent tool that adds a marketplace from a URL. Codex and Copilot read one out of a git repository, which a static API isn't. APM reads the same files from a URL (see below).
 
 ## Published APM policies
 
@@ -50,7 +50,13 @@ The registry also publishes `orgs/<id>/apm-policy.yml`: one organization's appro
 - `dependencies.allow` holds `host/owner/repo[/path]` per approved skill and plugin, case as written, taken from `source.url`. A pattern is exact, so a source carrying a wildcard character, or not http(s), gets none and a warning.
 - It also holds `_marketplace/<marketplaceName>/<entryName>` per entry of the organization's marketplace file, read off the built file. That is the name `apm audit` gives a marketplace dependency, and without it the audit fails. It is hostless because APM puts `GITHUB_HOST` in front.
 - `mcp.allow` holds the approved `serverId`s, plus the `containedMcpServers` names of plugins that aren't known Agent Plugins: APM refuses such a plugin unless each server name is allowed, and never matches an Agent Plugin's servers at all.
-- What the policy doesn't enforce is stated in the file's header comment (`header` in `src/apm-policy-output.ts`), and a rule that changes needs the header changed with it. APM warns about unknown top-level keys, so nothing but policy goes into the YAML itself.
+- What the policy doesn't enforce is stated in the file's header comment (`header` in `src/apm-policy-output.ts`), on `/docs/apm` (`website/src/pages/docs/ApmPage.tsx`) and, shortened, in the organization page's "Use with APM" block (`website/src/components/UseWithApm.tsx`). A rule that changes needs all three changed. APM warns about unknown top-level keys, so nothing but policy goes into the YAML itself.
+
+The organization page shows a "Use with APM" block for an organization with both `hasMarketplace` and `hasApmPolicy`: the marketplace declared in `apm.yml` with one of its plugins as the example, then the two policy commands. `apmSetup` in `website/src/apmSetup.ts` builds it (pure).
+
+- No block when the organization's marketplace lists none of its plugins. Names come from the plugins' `publishedMarketplaces` records, never rebuilt.
+- The example is the first Agent Plugin listed, else the first plugin. An Agent Plugin example adds `targets: [copilot]`, the only target APM installs one for.
+- The snippet is lines for an existing `apm.yml`, not a whole file: APM also requires `name` and `version`.
 
 ## Data flow
 
@@ -143,8 +149,8 @@ Tests use Node.js built-in `node:test` with `assert/strict`. Pure functions are 
 - The second fetch that computes `latestHash` must go through the same function that produced `contentHash`, or the two stop being comparable.
 - Website types in `website/src/types.ts` mirror but don't import from `src/consolidate.ts` — keep them in sync manually.
 - `cli/` is a client of the published feed only: it imports nothing from `src/` or `website/`. Its types, `approvedTarget`, `cliSource`, skills command rules (`cli/src/skillsAdd.ts`) and plugin tools (`cli/src/pluginTools.ts` and the per-Tool planners it lists) mirror the website's by hand, so a change to `website/src/types.ts`, `installCommand.ts` (its plugin install rules included), `approvedTarget.ts` or `cliSource.ts` needs the CLI edited too. Each website file names its mirror.
-- Guidance for implementing clients exists twice on purpose: `skills/implement-registry-client/` for agents, `/docs/clients` (`website/src/pages/docs/ClientsPage.tsx`) for people. Each is complete and neither links to the other, so a rule that changes needs both edited. Drift here is accepted, not a bug to fix by merging them.
-- `src/marketplace-output.ts` and `src/apm-policy-output.ts` are the two tool-specific renderings outside the website, deliberately: `installCommand.ts` and `enclaveCommand.ts` produce a string for a human to copy, while a marketplace file or an APM policy has to exist at a URL in the API surface. The command that adds one is still website-only, in `website/src/marketplaceCommand.ts`.
+- Guidance for implementing clients exists twice on purpose: `skills/implement-registry-client/` for agents, `/docs/clients` (`website/src/pages/docs/ClientsPage.tsx`) for people. Each is complete and neither links to the other, so a rule that changes needs both edited. Drift here is accepted, not a bug to fix by merging them. `/docs/apm` is about one tool, not about implementing a client, so it has no twin.
+- `src/marketplace-output.ts` and `src/apm-policy-output.ts` are the two tool-specific renderings outside the website, deliberately: `installCommand.ts` and `enclaveCommand.ts` produce a string for a human to copy, while a marketplace file or an APM policy has to exist at a URL in the API surface. The commands that use one are still website-only, in `website/src/marketplaceCommand.ts` and `website/src/apmSetup.ts`.
 - Install commands live only in the website, never in the consolidated JSON: skills and plugins in `website/src/installCommand.ts`, Enclave sandbox extensions (`enclave tools|features add ...`) in `website/src/enclaveCommand.ts`, Docker kits in `website/src/sbxCommand.ts`.
   - The skill page shows the registry CLI's `npx @eclipsefdn/ai-registry install skill <skillId>` (`registryCliSkillCommand`), never `npx skills add`, and only where `skillsCommand` builds a command, since the CLI hands the skill to the skills CLI by the same rules.
   - `skillsCommand` and the Enclave command carry `source.ref` (`#<ref>`, `--ref <ref>`), or `source.commit` in its place when `approvedTarget` says pinned, since a tag can be moved and the commit is what was hashed. The Enclave command is undefined for non-GitHub sources, since Enclave's `owner/repo` shorthand assumes github.com, and for a Docker kit.
