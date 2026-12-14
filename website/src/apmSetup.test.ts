@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { apmSetup } from "./apmSetup";
+import { apmSetup, apmBlockLink } from "./apmSetup";
 
 const BOTH = { hasMarketplace: true, hasApmPolicy: true };
 
@@ -156,5 +156,11 @@ describe("apmSetup", () => {
       setup!.apmYml,
       /source: https:\/\/example\.github\.io\/ai-registry-core\/api\/v1\/orgs\/theia\/marketplace\.json\n/,
     );
+  });
+});
+
+describe("apmBlockLink", () => {
+  it("opens the organization page on its Plugins tab, at the block", () => {
+    assert.equal(apmBlockLink("theia"), "/orgs/theia?tab=plugins#use-with-apm");
   });
 });

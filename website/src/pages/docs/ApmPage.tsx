@@ -190,11 +190,24 @@ apm audit --ci --policy ${ORG_URL}/apm-policy.yml`}</CodeBlock>
         <CodeBlock>{`apm install --policy ${ORG_URL}/apm-policy.yml \\
   https://github.com/<owner>/<repo>/tree/<commit>/<path>`}</CodeBlock>
         <p className="mb-3 leading-relaxed">
-          Use the skill entry's <InlineCode>source.commit</InlineCode> in the
-          URL: the policy allows the path at any revision, so the commit in the
-          URL is what makes it the approved one. A skill inside an approved
-          plugin isn't allowed by the plugin's approval, and has to be approved
-          as a skill to be installed on its own.
+          A skill's page shows this command without the policy, under{" "}
+          <strong>Install with APM</strong>, for a skill in a folder of a
+          github.com or gitlab.com repository (<InlineCode>/-/tree/</InlineCode>{" "}
+          on gitlab.com). Its URL carries the skill entry's{" "}
+          <InlineCode>source.commit</InlineCode>: the policy allows the path at
+          any revision, so the commit in the URL is what makes it the approved
+          one. A skill inside an approved plugin isn't allowed by the plugin's
+          approval, and has to be approved as a skill to be installed on its
+          own.
+        </p>
+        <p className="mb-3 leading-relaxed">
+          APM installs for the tools it finds set up in the project, such as a{" "}
+          <InlineCode>.claude/</InlineCode> folder, and stops in a project with
+          none until the command names one with{" "}
+          <InlineCode>--target</InlineCode>. A skill at the root of its
+          repository gets no command: APM decides from the repository's contents
+          what it installs, and installs one that also holds a plugin manifest
+          as a plugin.
         </p>
       </DocsSection>
 

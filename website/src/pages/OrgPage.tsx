@@ -1,5 +1,10 @@
 import { useState, useMemo } from "react";
-import { useParams, useSearchParams, Link } from "react-router-dom";
+import {
+  useParams,
+  useSearchParams,
+  useLocation,
+  Link,
+} from "react-router-dom";
 import { Search, ArrowLeft } from "lucide-react";
 import { useOrgRegistryData } from "../hooks/useRegistryData";
 import { ServerList } from "../components/ServerList";
@@ -30,6 +35,15 @@ type Tab =
   | "sandbox-tools"
   | "sandbox-features";
 
+const TABS: readonly Tab[] = [
+  "servers",
+  "skills",
+  "plugins",
+  "agents",
+  "sandbox-tools",
+  "sandbox-features",
+];
+
 const SEARCH_LABELS: Record<Tab, string> = {
   servers: "MCP servers",
   skills: "skills",
@@ -43,8 +57,18 @@ export function OrgPage() {
   const { orgId } = useParams<{ orgId: string }>();
   const { data, error, loading, notFound } = useOrgRegistryData(orgId!);
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<Tab>("servers");
   const [searchParams, setSearchParams] = useSearchParams();
+  // A link can name the tab to open (`?tab=plugins`, as the plugin page's link
+  // to the "Use with APM" block does). It is applied once per navigation, so
+  // the tabs still switch afterwards and the choice outlives the parameter.
+  const linkedTab = TABS.find((key) => key === searchParams.get("tab"));
+  const { key: locationKey } = useLocation();
+  const [tab, setTab] = useState<Tab>(linkedTab ?? "servers");
+  const [appliedLink, setAppliedLink] = useState(locationKey);
+  if (linkedTab && appliedLink !== locationKey) {
+    setAppliedLink(locationKey);
+    setTab(linkedTab);
+  }
   const selectedServerId = searchParams.get("server") ?? undefined;
   const selectedSkillId = searchParams.get("skill") ?? undefined;
   const selectedPluginId = searchParams.get("plugin") ?? undefined;

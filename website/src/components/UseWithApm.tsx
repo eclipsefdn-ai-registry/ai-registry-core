@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
-import type { ApmSetup } from "../apmSetup";
+import { useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { APM_BLOCK_ID, type ApmSetup } from "../apmSetup";
 import { InstallFromCli } from "./InstallFromCli";
 
 /**
@@ -11,6 +12,10 @@ import { InstallFromCli } from "./InstallFromCli";
  * What it says APM enforces is the short form of the policy file's own header
  * (`header` in src/apm-policy-output.ts) and of /docs/apm: a rule that changes
  * there changes here.
+ *
+ * A plugin page links here with `apmBlockLink`. The block renders only once
+ * the organization's data has loaded, after the browser gave up on the
+ * fragment, so it scrolls itself into view.
  */
 export function UseWithApm({
   setup,
@@ -23,9 +28,15 @@ export function UseWithApm({
   // registry inferred for it.
   inferred?: boolean;
 }) {
+  const block = useRef<HTMLDivElement>(null);
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash === `#${APM_BLOCK_ID}`) block.current?.scrollIntoView();
+  }, [hash, key]);
+
   const basis = inferred ? `listed for ${orgName}` : `${orgName} approved`;
   return (
-    <div>
+    <div id={APM_BLOCK_ID} ref={block} className="scroll-mt-24">
       <span className="text-sm font-medium text-muted-foreground">
         Use with APM
       </span>

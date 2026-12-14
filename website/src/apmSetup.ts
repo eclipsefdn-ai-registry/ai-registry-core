@@ -85,3 +85,15 @@ export function apmSetup(
     copilotTarget,
   };
 }
+
+// The id of the "Use with APM" block on an organization page.
+export const APM_BLOCK_ID = "use-with-apm";
+
+/**
+ * A link to an organization's "Use with APM" block, which a plugin page gives
+ * per organization in the plugin's `publishedMarketplaces`. The block sits on
+ * the Plugins tab, which the organization page opens for `tab=plugins`.
+ */
+export function apmBlockLink(orgId: string): string {
+  return `/orgs/${encodeURIComponent(orgId)}?tab=plugins#${APM_BLOCK_ID}`;
+}
