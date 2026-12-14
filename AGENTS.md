@@ -28,7 +28,7 @@ Five artifact types, same approval model:
 - `source.pinned` comes from that same `ls-remote`: `true` for a tag or full commit SHA, `false` for a branch or no ref. MCP approvals carry none.
 - Behind is `latestHash !== contentHash`. Every consumer derives it; it is never stored, and never a commit comparison.
 - A Docker kit approved by image follows its tag the way a branch approval follows its branch: every run resolves the tag again, so `latestHash` equals `contentHash`, `pinned` is `false`, and there is no `source.commit` or `latestCommit`.
-- Every published file carries `generatedAt`, except the marketplace files, whose schema is not ours.
+- Every published file carries `generatedAt`, except the marketplace files, whose schema is not ours, and the APM policies, which are YAML and carry the time in their header comment.
 
 ## Published marketplaces
 
@@ -40,6 +40,17 @@ The registry publishes its approved plugins back out as Claude Code plugin marke
 - Approval provenance goes in each entry's free-form `metadata`, which Claude Code ignores at load. An inferred organization's approval carries `inferred: true` there, and its own file's description says listed for, not approved by, since the file reaches a client without the organization list.
 - Each Plugin entry publishes `publishedMarketplaces`, read off the built files before anything is written, so entries and files can't disagree. Empty means listed nowhere; absent (an older feed) means unknown.
 - Claude Code only: it is the only client that adds a marketplace from a URL. Codex and Copilot read one out of a git repository, which a static API isn't.
+
+## Published APM policies
+
+The registry also publishes `orgs/<id>/apm-policy.yml`: one organization's approvals as an [APM](https://github.com/microsoft/apm) policy, for `apm install --policy <url>` and `apm audit --ci --policy <url>`. `src/apm-policy-output.ts` builds it (`buildApmPolicy`, pure) and consolidation writes it next to the organization's marketplace file; `orgs/<id>.json` records `hasApmPolicy`. Every rule below was checked against APM 0.40.3.
+
+- Which approvals count follows the marketplace: every approval on an entry, trust-derived included, and an inferred organization gets a policy whose header says listed for, not approved by.
+- An organization gets one when any of the three lists has an entry. All three lists are always written, since to APM a missing list is no opinion and an empty one allows nothing.
+- `dependencies.allow` holds `host/owner/repo[/path]` per approved skill and plugin, case as written, taken from `source.url`. A pattern is exact, so a source carrying a wildcard character, or not http(s), gets none and a warning.
+- It also holds `_marketplace/<marketplaceName>/<entryName>` per entry of the organization's marketplace file, read off the built file. That is the name `apm audit` gives a marketplace dependency, and without it the audit fails. It is hostless because APM puts `GITHUB_HOST` in front.
+- `mcp.allow` holds the approved `serverId`s, plus the `containedMcpServers` names of plugins that aren't known Agent Plugins: APM refuses such a plugin unless each server name is allowed, and never matches an Agent Plugin's servers at all.
+- What the policy doesn't enforce is stated in the file's header comment (`header` in `src/apm-policy-output.ts`), and a rule that changes needs the header changed with it. APM warns about unknown top-level keys, so nothing but policy goes into the YAML itself.
 
 ## Data flow
 
@@ -87,6 +98,7 @@ src/
   agent-source.ts           Agent enrichment (HTTP fetch, parse, hash)
   marketplace-source.ts     Marketplace expansion (parse marketplace file, resolve + derive plugin IDs)
   marketplace-output.ts     Marketplace files the registry publishes (Claude Code format, aggregate + per org)
+  apm-policy-output.ts      APM policies the registry publishes (one apm-policy.yml per org, from its approvals)
   sandbox-source.ts         Sandbox extension enrichment (clone, discover tools/* and features/*, parse spec, hash)
   docker-kit-source.ts      Docker kit enrichment by image (Docker Hub token, resolve tag to index digest, parse descriptor annotation)
   git-source.ts             Shared git helpers (clone at a ref, list remote branches, decide whether latest needs a second fetch and record it)
@@ -132,7 +144,7 @@ Tests use Node.js built-in `node:test` with `assert/strict`. Pure functions are 
 - Website types in `website/src/types.ts` mirror but don't import from `src/consolidate.ts` — keep them in sync manually.
 - `cli/` is a client of the published feed only: it imports nothing from `src/` or `website/`. Its types, `approvedTarget`, `cliSource`, skills command rules (`cli/src/skillsAdd.ts`) and plugin tools (`cli/src/pluginTools.ts` and the per-Tool planners it lists) mirror the website's by hand, so a change to `website/src/types.ts`, `installCommand.ts` (its plugin install rules included), `approvedTarget.ts` or `cliSource.ts` needs the CLI edited too. Each website file names its mirror.
 - Guidance for implementing clients exists twice on purpose: `skills/implement-registry-client/` for agents, `/docs/clients` (`website/src/pages/docs/ClientsPage.tsx`) for people. Each is complete and neither links to the other, so a rule that changes needs both edited. Drift here is accepted, not a bug to fix by merging them.
-- `src/marketplace-output.ts` is the one tool-specific rendering outside the website, deliberately: `installCommand.ts` and `enclaveCommand.ts` produce a string for a human to copy, while a marketplace file has to exist at a URL in the API surface. The command that adds one is still website-only, in `website/src/marketplaceCommand.ts`.
+- `src/marketplace-output.ts` and `src/apm-policy-output.ts` are the two tool-specific renderings outside the website, deliberately: `installCommand.ts` and `enclaveCommand.ts` produce a string for a human to copy, while a marketplace file or an APM policy has to exist at a URL in the API surface. The command that adds one is still website-only, in `website/src/marketplaceCommand.ts`.
 - Install commands live only in the website, never in the consolidated JSON: skills and plugins in `website/src/installCommand.ts`, Enclave sandbox extensions (`enclave tools|features add ...`) in `website/src/enclaveCommand.ts`, Docker kits in `website/src/sbxCommand.ts`.
   - The skill page shows the registry CLI's `npx @eclipsefdn/ai-registry install skill <skillId>` (`registryCliSkillCommand`), never `npx skills add`, and only where `skillsCommand` builds a command, since the CLI hands the skill to the skills CLI by the same rules.
   - `skillsCommand` and the Enclave command carry `source.ref` (`#<ref>`, `--ref <ref>`), or `source.commit` in its place when `approvedTarget` says pinned, since a tag can be moved and the commit is what was hashed. The Enclave command is undefined for non-GitHub sources, since Enclave's `owner/repo` shorthand assumes github.com, and for a Docker kit.

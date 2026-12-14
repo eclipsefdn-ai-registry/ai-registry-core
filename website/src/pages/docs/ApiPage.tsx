@@ -182,6 +182,30 @@ export function ApiPage() {
             </tr>
             <tr className="border-b border-border align-top">
               <td className="py-2 pr-3">
+                <InlineCode>orgs/&lt;org-id&gt;/apm-policy.yml</InlineCode>
+              </td>
+              <td className="py-2">
+                One organization's approved skills, plugins and MCP servers as
+                an{" "}
+                <a
+                  href="https://microsoft.github.io/apm/reference/policy-schema/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  APM policy
+                </a>
+                , for <InlineCode>apm install --policy &lt;url&gt;</InlineCode>{" "}
+                and <InlineCode>apm audit --ci --policy &lt;url&gt;</InlineCode>
+                . YAML, not JSON: the generation time and what the policy does
+                and doesn't enforce are in its header comment. Written only for
+                an organization with something to allow, which{" "}
+                <InlineCode>orgs/&lt;org-id&gt;.json</InlineCode> says in{" "}
+                <InlineCode>hasApmPolicy</InlineCode>.
+              </td>
+            </tr>
+            <tr className="border-b border-border align-top">
+              <td className="py-2 pr-3">
                 <a
                   href={`${BASE_URL}api/v1/mcp.json`}
                   className="text-primary hover:underline"
@@ -288,13 +312,12 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           file says its plugins are listed for it rather than approved by it.
         </p>
         <p className="mb-3 leading-relaxed">
-          These files follow Claude Code's marketplace format, and they are the
-          only ones here that carry no <InlineCode>generatedAt</InlineCode>: the
-          schema is Anthropic's, and an unrecognised top-level key is a
-          validation warning in it. Codex and Copilot read a marketplace out of
-          a git repository rather than from a URL, so neither can add these.
-          Nothing else in this API changes shape for a tool, and these are the
-          exception.
+          These files follow Claude Code's marketplace format, and they carry no{" "}
+          <InlineCode>generatedAt</InlineCode>: the schema is Anthropic's, and
+          an unrecognised top-level key is a validation warning in it. Codex and
+          Copilot read a marketplace out of a git repository rather than from a
+          URL, so neither can add these. Nothing else in this API changes shape
+          for a tool, and these are the exception.
         </p>
       </DocsSection>
 
@@ -303,7 +326,8 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           <InlineCode>all.json</InlineCode> returns an object with all eight
           top-level keys. <InlineCode>orgs/&lt;org-id&gt;.json</InlineCode>{" "}
           returns the six artifact-type keys, filtered, plus{" "}
-          <InlineCode>hasMarketplace</InlineCode>;{" "}
+          <InlineCode>hasMarketplace</InlineCode> and{" "}
+          <InlineCode>hasApmPolicy</InlineCode>;{" "}
           <InlineCode>tools/&lt;tool-id&gt;.json</InlineCode> returns the six
           artifact-type keys, filtered to the entries with an approval for that
           tool — fetch <InlineCode>organizations.json</InlineCode> alongside
@@ -317,9 +341,10 @@ claude plugin marketplace add ${BASE_URL}api/v1/marketplace.json`}</CodeBlock>
           those keys.
         </p>
         <p className="mb-3 leading-relaxed">
-          Every file also carries <InlineCode>generatedAt</InlineCode>, an ISO
-          8601 timestamp of when the consolidation run that produced it started.
-          Everything in the file was read from its source after that, including{" "}
+          Every JSON file but the marketplaces also carries{" "}
+          <InlineCode>generatedAt</InlineCode>, an ISO 8601 timestamp of when
+          the consolidation run that produced it started. Everything in the file
+          was read from its source after that, including{" "}
           <InlineCode>latestCommit</InlineCode> and{" "}
           <InlineCode>latestHash</InlineCode>, so it dates the whole file.
         </p>
