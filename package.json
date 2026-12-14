@@ -6,7 +6,8 @@
   "type": "module",
   "workspaces": [
     "website",
-    "cli"
+    "cli",
+    "lambda"
   ],
   "scripts": {
     "validate-vendor": "tsx src/cli-validate.ts",
@@ -17,11 +18,12 @@
     "website:prepare": "rm -rf website/public/api website/public/schemas && mkdir -p website/public/api/v1 website/public/schemas && cp -r dist/api/v1/* website/public/api/v1/ && cp schemas/*.json website/public/schemas/",
     "website:build": "npm run build --prefix website",
     "ci:build": "npm ci && npm run consolidate && npm run website:prepare && npm run website:build",
-    "lint": "eslint src/ cli/src/",
-    "test": "tsx --test 'src/**/*.test.ts' 'website/src/**/*.test.ts' 'cli/src/**/*.test.ts'",
-    "check": "tsc --noEmit && tsc --noEmit -p cli && npm run lint && npm run format:check && npm test",
+    "lint": "eslint src/ cli/src/ lambda/src/",
+    "test": "tsx --test 'src/**/*.test.ts' 'website/src/**/*.test.ts' 'cli/src/**/*.test.ts' 'lambda/src/**/*.test.ts'",
+    "check": "tsc --noEmit && tsc --noEmit -p cli && tsc --noEmit -p lambda && npm run lint && npm run format:check && npm test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lambda:build": "npm run build --prefix lambda"
   },
   "dependencies": {
     "ajv": "^8.17.1",

@@ -97,6 +97,7 @@ src/
   check-updates.ts          Approvals behind their source, read from a consolidated feed
   cli-check-updates.ts      CLI entry: report approvals behind their source
 website/                    React + Vite static website
+lambda/                     Search API (`/api/v1/search`) over the published feed, run as an AWS Lambda
 cli/                        `ai-registry` CLI: installs approved skills and plugins (plugins at the approved commit, per tool) through their own installers
 skills/                     Claude Code skills for generating approvals
 vendors.json                Registered vendor repos
@@ -111,6 +112,7 @@ npm run validate-vendor -- <path>   # validate a vendor repo
 npm run consolidate         # consolidate all vendors to dist/api/v1/
 npm run check-updates -- [path|url]   # report approvals behind their source, from dist/api/v1/all.json by default
 npm run dev                 # consolidate + start website dev server
+npm run lambda:build        # bundle the search Lambda to lambda/dist/index.mjs
 npm run format              # auto-format with Prettier
 ```
 
@@ -146,4 +148,5 @@ Tests use Node.js built-in `node:test` with `assert/strict`. Pure functions are 
   - A returned tool that the rules above give no entry comes back `unavailable` with the first reason that stops it, and its tab is marked instead of hidden. Tools that can install come first, then the unavailable ones, each group in the order Kiro, Claude Code, Codex, VS Code, `npx plugins`.
   - The reasons, and the "Not an Agent Plugin" line between the Install heading and the CLI command, say that a tool can't install the plugin, never that the plugin is risky: it is approved either way.
 - `ai-registry install plugin` follows the plugin install rules above except where a terminal does better, and only there: a plugin that isn't an Agent Plugin gets Claude Code only, Kiro installs through `kiro-cli powers install` on a snapshot of the approved commit from any host (the IDE import step only as the github.com fallback), VS Code installs through `chat.pluginLocations` on a kept snapshot for any host, path or ref, in the default profile only, and Claude Code uses one organization's marketplace, the first the guardrail accepts, rather than one entry per `publishedMarketplaces` record.
+- `lambda/` is, like `cli/`, a client of the published feed only: it reads `/api/v1/all.json` on every request (a conditional GET, so a consolidation needs no deploy) and imports nothing from `src/`, `website/` or `cli/`. Its feed types in `lambda/src/types.ts` mirror `website/src/types.ts` by hand, for the fields it searches and filters on. Code changes deploy from `.github/workflows/deploy-search.yml`; the API and its deploy setup are in `lambda/README.md`.
 - Docs pages live under `/docs` with a sidebar driven by `website/src/components/docs/docsNav.ts`. Section titles come from that file via `DocsSection`, so a section is added by adding it there and rendering `<DocsSection id="...">` on the page.
