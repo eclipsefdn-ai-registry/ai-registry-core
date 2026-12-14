@@ -33,6 +33,12 @@ export function Footer() {
             >
               Terms of Use
             </Link>
+            <Link
+              to="/publisher-agreement-v1.0"
+              className="hover:text-foreground transition-colors"
+            >
+              Publisher Agreement
+            </Link>
             <a
               href="https://github.com/eclipsefdn-ai-registry/ai-registry-core/blob/main/SECURITY.md"
               target="_blank"

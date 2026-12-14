@@ -18,6 +18,7 @@ import { DocsLayout } from "./components/docs/DocsLayout.tsx";
 import { ApiPage } from "./pages/docs/ApiPage.tsx";
 import { ClientsPage } from "./pages/docs/ClientsPage.tsx";
 import { TermsPage } from "./pages/TermsPage.tsx";
+import { PublisherAgreementPage } from "./pages/PublisherAgreementPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
@@ -45,6 +46,10 @@ const router = createBrowserRouter(
         // to its replacement rather than 404ing.
         { path: "api-docs", element: <Navigate to="/docs/api" replace /> },
         { path: "terms", element: <TermsPage /> },
+        {
+          path: "publisher-agreement-v1.0",
+          element: <PublisherAgreementPage />,
+        },
         { path: "*", element: <NotFoundPage /> },
       ],
     },
