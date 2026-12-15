@@ -141,7 +141,7 @@ describe("apmSetup", () => {
     }
   });
 
-  it("keeps a subpath and doesn't double the separator", () => {
+  it("keeps the deployment subpath for policy and the canonical marketplace source", () => {
     const setup = apmSetup(
       "https://example.github.io/ai-registry-core/",
       "theia",
@@ -154,7 +154,7 @@ describe("apmSetup", () => {
     );
     assert.match(
       setup!.apmYml,
-      /source: https:\/\/example\.github\.io\/ai-registry-core\/api\/v1\/orgs\/theia\/marketplace\.json\n/,
+      /source: https:\/\/ai\.open-vsx\.org\/api\/v1\/orgs\/theia\/marketplace\.json\n/,
     );
   });
 });
