@@ -1,0 +1,35 @@
+name: ARD conformance
+
+# Checks the ARD manifest as a consumer finds it on the live site
+# (/.well-known/ard.json on ai.open-vsx.org), with the same tool and spec
+# commit the build checks the built file with.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * *" # Daily at 08:00 UTC, after the 06:00 build has deployed
+
+permissions:
+  contents: read
+
+jobs:
+  publisher:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ARD conformance tool
+        uses: actions/checkout@v5
+        with:
+          repository: ards-project/ard-spec
+          ref: 03063a3c15a16ddf26e9772211b73fec1883590a
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Check ai.open-vsx.org
+        run: |
+          pip install jsonschema==4.26.0
+          python conformance/bin/conformance-test publisher ai.open-vsx.org > ard-conformance.log 2>&1 || { cat ard-conformance.log; exit 1; }
+          tail -n 3 ard-conformance.log

@@ -49,6 +49,16 @@ export const DOCS_NAV: DocsPageEntry[] = [
       { id: "checklist", label: "Checklist" },
     ],
   },
+  {
+    path: "/docs/ard",
+    label: "ARD",
+    sections: [
+      { id: "what-we-publish", label: "What we publish" },
+      { id: "identifiers", label: "Identifiers" },
+      { id: "types", label: "Types" },
+      { id: "our-terms", label: "Fields" },
+    ],
+  },
 ];
 
 export function findSectionLabel(

@@ -38,6 +38,9 @@ export function isGitHubUrl(url: string): boolean {
  *
  * `/tree/<revision>/<path>` is GitHub's form. GitLab accepts it too, which
  * covers every host the registry holds sources on.
+ *
+ * src/ard-output.ts builds the ARD manifest's source links by the same rule,
+ * by hand: change both.
  */
 export function sourceTreeUrl(source: {
   url: string;

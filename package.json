@@ -14,7 +14,7 @@
     "check-updates": "tsx src/cli-check-updates.ts",
     "cli": "tsx cli/src/cli.ts",
     "dev": "LOCAL_VENDORS_DIR=.. npm run consolidate && npm run website:prepare && cd website && npm run dev",
-    "website:prepare": "rm -rf website/public/api website/public/schemas && mkdir -p website/public/api/v1 website/public/schemas && cp -r dist/api/v1/* website/public/api/v1/ && cp schemas/*.json website/public/schemas/",
+    "website:prepare": "rm -rf website/public/api website/public/schemas && mkdir -p website/public/api/v1 website/public/schemas && cp -r dist/api/v1/* website/public/api/v1/ && cp schemas/*.json website/public/schemas/ && cp dist/.well-known/ard.json website/public/.well-known/ard.json",
     "website:build": "npm run build --prefix website",
     "ci:build": "npm ci && npm run consolidate && npm run website:prepare && npm run website:build",
     "lint": "eslint src/ cli/src/",

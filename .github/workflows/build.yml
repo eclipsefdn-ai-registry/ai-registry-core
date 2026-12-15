@@ -45,6 +45,28 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.VENDOR_REPOS_READ_TOKEN }}
 
+      # The ARD conformance tool, pinned to the spec commit the manifest is
+      # built against (ARD v0.91). Errors fail the build; warnings don't, and
+      # every entry warns until approvals can carry representativeQueries.
+      - name: Checkout ARD conformance tool
+        uses: actions/checkout@v5
+        with:
+          repository: ards-project/ard-spec
+          ref: 03063a3c15a16ddf26e9772211b73fec1883590a
+          path: .ard-spec
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Check ARD manifest
+        run: |
+          pip install jsonschema==4.26.0
+          python .ard-spec/conformance/bin/conformance-test manifest dist/.well-known/ard.json > ard-conformance.log 2>&1 || { cat ard-conformance.log; exit 1; }
+          tail -n 3 ard-conformance.log
+
       - name: Setup Pages
         if: github.event_name != 'pull_request'
         id: pages
