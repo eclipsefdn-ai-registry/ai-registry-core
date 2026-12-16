@@ -51,6 +51,8 @@ export function sourceTreeUrl(source: {
   const base = normalizeRepoUrl(source.url);
   const revision = source.commit ?? source.ref;
   if (revision === undefined && !source.path) return base;
-  const path = source.path ? `/${source.path}` : "";
+  const path = source.path
+    ? `/${source.path.split("/").map(encodeURIComponent).join("/")}`
+    : "";
   return `${base}/tree/${revision ?? "HEAD"}${path}`;
 }

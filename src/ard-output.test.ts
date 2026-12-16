@@ -184,6 +184,13 @@ describe("mcpPublisher", () => {
     });
   });
 
+  it("lowercases the GitHub user, as repoPublisher does the owner", () => {
+    assert.deepEqual(mcpPublisher("io.github.AgentCoffeeBreak/server"), {
+      publisher: "github.com",
+      name: "agentcoffeebreak/server",
+    });
+  });
+
   it("reverses any other namespace into a domain", () => {
     assert.deepEqual(mcpPublisher("com.example.api/weather"), {
       publisher: "api.example.com",
@@ -343,6 +350,27 @@ describe("buildArdManifest", () => {
     });
   });
 
+  it("falls back to the ID for a root skill with no name", () => {
+    const entry = only({
+      skills: [
+        skill({ name: "", source: { ...skill().source, path: undefined } }),
+      ],
+    });
+    assert.equal(entry.displayName, "io.github.anthropics/code-review");
+  });
+
+  it("percent-encodes each segment of a skill's path in its url", () => {
+    const entry = only({
+      skills: [
+        skill({ source: { ...skill().source, path: "skills/C# tutorial?" } }),
+      ],
+    });
+    assert.equal(
+      entry.url,
+      `https://github.com/anthropics/skills/tree/${COMMIT}/skills/C%23%20tutorial%3F`,
+    );
+  });
+
   it("publishes a skill whose ID doesn't match its repository under the repository path", () => {
     const entry = only({
       skills: [skill({ skillId: "com.example/code-review" })],
@@ -500,6 +528,11 @@ describe("buildArdManifest", () => {
     );
     assert.equal(manifest.entries.length, 1);
     assert.equal(manifest.entries[0].displayName, "code-review");
-    assert.deepEqual(duplicates, ["io.github.anthropics/code-review"]);
+    assert.deepEqual(duplicates, [
+      {
+        registryId: "io.github.anthropics/code-review",
+        identifier: "urn:air:github.com:anthropics/code-review:skill",
+      },
+    ]);
   });
 });

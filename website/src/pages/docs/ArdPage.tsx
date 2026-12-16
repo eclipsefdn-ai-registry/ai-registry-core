@@ -55,7 +55,7 @@ const ENTRY_FIELDS = [
     name: "ai-registry:registryId",
     type: "string",
     description:
-      "The artifact's ID in this registry and its API (serverId, skillId, pluginId, agentId or sandboxExtensionId).",
+      "The artifact's ID in this registry and its API (serverId, skillId, pluginId, agentId or sandboxExtensionId), for looking it up here. Artifacts of different types can share one, so it is not a key on its own.",
   },
   {
     name: "ai-registry:page",
@@ -183,11 +183,20 @@ export function ArdPage() {
           </li>
         </ol>
         <p className="mb-3 leading-relaxed">
-          Since the publisher follows facts that can change, such as an MCP
-          server's verification or an entry's source repository, an identifier
-          can change between builds. Use{" "}
-          <InlineCode>ai-registry:registryId</InlineCode> to follow an artifact
-          across them.
+          Use the identifier to tell entries apart. It is meant to stay the
+          same, but while this is a preview the rules above can still change,
+          and with them identifiers. The publisher also follows facts that can
+          change, such as an MCP server's verification or an entry's source
+          repository.
+        </p>
+        <p className="mb-3 leading-relaxed">
+          <InlineCode>ai-registry:registryId</InlineCode> is the artifact's ID
+          in this registry, for looking it up here. It is not unique on its own:
+          an MCP server and a plugin, for example, can share one.
+        </p>
+        <p className="mb-3 leading-relaxed">
+          Identifiers are unique within the manifest. When a second entry
+          derives an identifier that is already taken, it is left out.
         </p>
       </DocsSection>
 

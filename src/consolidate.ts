@@ -1806,9 +1806,9 @@ function writeOutput(output: ConsolidatedOutput, generatedAt: string): void {
   // Served at /.well-known/ard.json, outside the API, so it lives outside
   // dist/api/v1 too; website:prepare copies it into place.
   const { manifest: ard, duplicates } = buildArdManifest(output);
-  for (const id of duplicates) {
-    console.warn(
-      `  Warning: ARD identifier of "${id}" is already taken by another entry; left out of ard.json`,
+  for (const { registryId, identifier } of duplicates) {
+    annotate(
+      `"${registryId}" left out of ard.json: its ARD identifier ${identifier} is already taken by another entry`,
     );
   }
   const wellKnownDir = resolve(ROOT, "dist/.well-known");

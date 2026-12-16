@@ -138,7 +138,7 @@ export function mcpPublisher(serverId: string): PublisherName | undefined {
   if (!parts) return undefined;
   const { namespace, rest } = parts;
   if (namespace.startsWith("io.github.")) {
-    const user = namespace.slice("io.github.".length);
+    const user = namespace.slice("io.github.".length).toLowerCase();
     if (!user || user.includes(".")) return undefined;
     return { publisher: "github.com", name: `${user}/${rest}` };
   }
@@ -232,7 +232,9 @@ function sourceTreeUrl(source: {
   const base = normalizeRepoUrl(source.url);
   const revision = source.commit ?? source.ref;
   if (revision === undefined && !source.path) return base;
-  const path = source.path ? `/${source.path}` : "";
+  const path = source.path
+    ? `/${source.path.split("/").map(encodeURIComponent).join("/")}`
+    : "";
   return `${base}/tree/${revision ?? "HEAD"}${path}`;
 }
 
@@ -337,7 +339,9 @@ function skillEntry(entry: SkillEntry, inferred: Set<string>): ArdEntry {
       "skill",
       repoPublisher(entry.skillId, entry.source.url),
     ),
-    displayName: entry.name,
+    // A skill at the repository root with no name in its frontmatter has an
+    // empty name, which ARD rejects.
+    displayName: entry.name || entry.skillId,
     type: ARD_TYPES.skill,
     url: sourceTreeUrl({
       ...entry.source,
@@ -440,12 +444,12 @@ function sandboxEntry(
 
 /**
  * One ARD entry per published artifact. An identifier two entries would share
- * keeps the first and reports the second's registry ID in `duplicates`, since
+ * keeps the first and reports the second in `duplicates`, since
  * ARD identifiers have to be unique within a manifest.
  */
 export function buildArdManifest(output: ConsolidatedOutput): {
   manifest: ArdManifest;
-  duplicates: string[];
+  duplicates: { registryId: string; identifier: string }[];
 } {
   const inferred = new Set(
     output.organizations.filter((o) => o.inferred).map((o) => o.id),
@@ -462,10 +466,13 @@ export function buildArdManifest(output: ConsolidatedOutput): {
   ];
   const seen = new Set<string>();
   const entries: ArdEntry[] = [];
-  const duplicates: string[] = [];
+  const duplicates: { registryId: string; identifier: string }[] = [];
   for (const entry of all) {
     if (seen.has(entry.identifier)) {
-      duplicates.push(entry["ai-registry:registryId"]);
+      duplicates.push({
+        registryId: entry["ai-registry:registryId"],
+        identifier: entry.identifier,
+      });
       continue;
     }
     seen.add(entry.identifier);
