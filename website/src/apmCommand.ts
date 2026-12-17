@@ -1,7 +1,7 @@
 import type { Skill } from "./types";
 import { normalizeRepoUrl } from "./cliSource";
 
-// The two hosts whose folder URLs APM 0.40.3 was seen to read. github.com
+// The two hosts whose folder URLs APM 0.42.0 was seen to read. github.com
 // takes exactly `owner/repo`; gitlab.com also takes nested groups.
 const GITHUB_REPO = /^https:\/\/github\.com\/[^/]+\/[^/]+$/;
 const GITLAB_REPO = /^https:\/\/gitlab\.com\/[^/]+(\/[^/]+)+$/;
@@ -14,7 +14,7 @@ const PLAIN_URL = /^[A-Za-z0-9._~:/-]+$/;
 /**
  * Builds the `apm install` command (github.com/microsoft/apm) that installs
  * one skill at the commit its approval covers, by the URL of its folder.
- * Checked against APM 0.40.3, which writes it to `apm.yml` as a pinned
+ * Checked against APM 0.42.0, which writes it to `apm.yml` as a pinned
  * `git:` + `path:` + `ref:` entry.
  *
  * Website-only, like every install command: the consolidated JSON carries

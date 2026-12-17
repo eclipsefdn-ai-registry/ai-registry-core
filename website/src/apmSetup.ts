@@ -4,7 +4,7 @@ import type { Plugin } from "./types";
  * What an APM (github.com/microsoft/apm) user copies to install only what one
  * organization approved: the organization's published marketplace declared in
  * the project's `apm.yml`, and its published policy at install and in CI.
- * Every rule here was checked against APM 0.40.3; see src/apm-policy-output.ts
+ * Every rule here was checked against APM 0.42.0; see src/apm-policy-output.ts
  * for the policy itself.
  */
 export interface ApmSetup {

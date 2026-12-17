@@ -36,7 +36,7 @@ export function ApmPage() {
         organization, APM installs only what that organization approved.
       </p>
       <p className="mb-3 leading-relaxed text-sm text-muted-foreground">
-        Everything on this page was checked with APM 0.40.3, with the policy
+        Everything on this page was checked with APM 0.42.0, with the policy
         read from a local copy of the file.
       </p>
 

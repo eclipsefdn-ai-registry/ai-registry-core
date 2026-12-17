@@ -16,7 +16,7 @@ import type { MarketplaceFile } from "./marketplace-output.js";
 //
 // Like the marketplace file, this is a tool-specific rendering that lives
 // outside the website because it has to exist at a URL. Everything it writes
-// was checked against APM 0.40.3; what each list does and doesn't achieve
+// was checked against APM 0.42.0; what each list does and doesn't achieve
 // there is in the header of the file itself (see HEADER below).
 
 // --- Types ---
@@ -227,7 +227,7 @@ export function buildApmPolicy(
 
 // --- File ---
 
-// What the policy does and doesn't achieve, as checked against APM 0.40.3.
+// What the policy does and doesn't achieve, as checked against APM 0.42.0.
 // APM warns about an unknown top-level key, so none of this can be data.
 function header(org: ApmPolicyOrg, generatedAt: string): string[] {
   const basis = org.inferred
@@ -252,7 +252,7 @@ function header(org: ApmPolicyOrg, generatedAt: string): string[] {
     `  apm install --policy ${url}`,
     `  apm audit --ci --policy ${url}`,
     "",
-    "With this policy, APM (checked with 0.40.3):",
+    "With this policy, APM (checked with 0.42.0):",
     "- blocks a skill or plugin at a path that isn't listed, even one from a",
     "  listed repository or inside a listed folder.",
     "- installs a plugin taken from this organization's marketplace at the",
