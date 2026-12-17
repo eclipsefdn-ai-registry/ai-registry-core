@@ -41,6 +41,15 @@ The registry publishes its approved plugins back out as Claude Code plugin marke
 - Each Plugin entry publishes `publishedMarketplaces`, read off the built files before anything is written, so entries and files can't disagree. Empty means listed nowhere; absent (an older feed) means unknown.
 - Claude Code only: it is the only client that adds a marketplace from a URL. Codex and Copilot read one out of a git repository, which a static API isn't.
 
+## Published ARD manifest
+
+`/.well-known/ard.json` lists every published entry as an [ARD](https://github.com/ards-project/ard-spec) (v0.91) entry, built by `src/ard-output.ts`. It is a preview for the ARD maintainers' feedback: identifiers and types may still change, and `/docs/ard` says so.
+
+- Identifier `urn:air:<publisher>:<name>:<kind>`, kind being the approval type (`mcp`, `skill`, `plugin`, `agent`, `sandbox`). The first rule that applies picks the publisher: (1) an MCP server the MCP registry verified: `io.github.<user>` → `github.com` with `<user>/` (lowercased) leading the name, any other namespace → its domain (reversed), rest of the ID as name; (2) a URL we hold (MCP remote URL, agent card, Docker kit image) on the domain the namespace names or a subdomain of it → that domain, rest of the ID as name (`io.github.*` never matches); (3) a git source → the repository host, with the owner leading the name when the ID namespace is the one `deriveRepoNamespace` gives (case-insensitive), the whole repository path otherwise (an ID without `/` falls through); (4) `ai.open-vsx.org` with the registry ID as the name. Every rule only reads fields already in the consolidated output. A second entry deriving an identifier already taken is left out with an annotation. Clients key on the identifier; `ai-registry:registryId` is for looking an entry up here and can be shared across types.
+- Only A2A agents get a standard type. Everything else gets `application/ai-registry.<type>+json`, `<type>` being `mcp-server`, `skill`, `plugin`, `sandbox-tool` or `sandbox-feature` (a Docker kit by the list it is published in), with `url` at the source tree at the approved commit (`sourceTreeUrl`'s rule), the MCP registry API, our page for an unverified MCP server, or Docker Hub for a kit.
+- Our own terms are under the `ai-registry:` prefix, IRI `https://ai.open-vsx.org/vocab#<term>`, which nginx redirects to the term's row in `/docs/ard` (`approvals`, `registryId`, `page`, `source`, `mcpRegistryVerified`, `isAgentPlugin`). `tags` are a plugin's keywords. No `representativeQueries` and no `trustManifest` yet.
+- CI checks the built file with the ARD conformance tool pinned to the spec commit, and `.github/workflows/ard-conformance.yml` checks the live site daily. Errors fail; warnings (one per entry for the missing example questions) don't.
+
 ## Data flow
 
 Consolidation runs in this order:
@@ -53,7 +62,7 @@ Consolidation runs in this order:
 6. **Enrich plugins** (network, skip on error) — manifest, contents, `isAgentPlugin`, marketplace and MCP config files; then plugin trust.
 7. **Enrich agents** (network, skip on error); then agent trust.
 8. **Expand sandbox extension repositories** into per-extension entries (network, skip on error), and **read Docker kit images** (network, skip an image on error); then sandbox extension trust. Expansion can't produce one ID twice, since each ID is `<approval id>/<tools|features>/<name>`.
-9. **Write** the static JSON, which the website build deploys.
+9. **Write** the static JSON, which the website build deploys, and the ARD manifest (`dist/.well-known/ard.json`, served at `/.well-known/ard.json`).
 
 Failure and conflict rules:
 
@@ -62,7 +71,7 @@ Failure and conflict rules:
 - An MCP server not in the registry, or whose latest version it deleted, gets `mcpRegistryVerified: false`.
 - **Conflicting sources never fail the build.** Which approval stands and what is left out is the rule in [README.md § Conflicting approvals](README.md#conflicting-approvals); the ranking is `byEstablished` in `src/source-conflicts.ts`, never `vendors.json` order.
 - Settling runs before enrichment reads a source and before trust copies approvals. The left-out approvals go to the `resolve*Trust` functions, which skip each left-out organization for that ID, and for every ID under it that comes from the source that won there, so nobody trusts their way back onto a source they didn't approve while unrelated entries under the same prefix keep their trust.
-- Only what changes what is published becomes a GitHub annotation (`src/annotate.ts`): left-out approvals, dropped publisher claims, and `deprecated`/`deleted` MCP servers. Every other warning stays a `console.warn`, since GitHub shows only ten annotations per step.
+- Only what changes what is published becomes a GitHub annotation (`src/annotate.ts`): left-out approvals, dropped publisher claims, `deprecated`/`deleted` MCP servers, and entries left out of the ARD manifest. Every other warning stays a `console.warn`, since GitHub shows only ten annotations per step.
 
 ## Key conventions
 
@@ -87,6 +96,7 @@ src/
   agent-source.ts           Agent enrichment (HTTP fetch, parse, hash)
   marketplace-source.ts     Marketplace expansion (parse marketplace file, resolve + derive plugin IDs)
   marketplace-output.ts     Marketplace files the registry publishes (Claude Code format, aggregate + per org)
+  ard-output.ts             ARD manifest the registry publishes (pure, from the consolidated output)
   sandbox-source.ts         Sandbox extension enrichment (clone, discover tools/* and features/*, parse spec, hash)
   docker-kit-source.ts      Docker kit enrichment by image (Docker Hub token, resolve tag to index digest, parse descriptor annotation)
   git-source.ts             Shared git helpers (clone at a ref, list remote branches, decide whether latest needs a second fetch and record it)

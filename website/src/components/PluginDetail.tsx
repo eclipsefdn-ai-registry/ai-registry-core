@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Tags } from "./Tags";
 import { ArrowLeft, CircleAlert } from "lucide-react";
 import type {
   Plugin,
@@ -94,21 +95,7 @@ export function PluginDetail({
           By {plugin.author}
         </div>
       )}
-      {plugin.keywords && plugin.keywords.length > 0 && (
-        <div className="flex gap-2 flex-wrap mb-6">
-          {/* Keywords come straight from the manifest, unlike contained
-              skills/servers below which are keyed on unique fields — dedupe
-              here since a repeated keyword would otherwise collide on key. */}
-          {[...new Set(plugin.keywords)].map((keyword) => (
-            <span
-              key={keyword}
-              className="text-xs px-2 py-0.5 rounded-full border border-border bg-muted/30 text-muted-foreground"
-            >
-              {keyword}
-            </span>
-          ))}
-        </div>
-      )}
+      <Tags tags={plugin.keywords} className="mb-6" />
 
       <ContainedComponents
         skills={plugin.containedSkills}

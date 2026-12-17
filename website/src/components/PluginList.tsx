@@ -1,6 +1,7 @@
 import type { Plugin, Organization } from "../types";
 import { ArtifactList } from "./ArtifactList";
 import { AgentPluginBadge } from "./AgentPluginBadge";
+import { Tags } from "./Tags";
 
 export function PluginList({
   plugins,
@@ -22,9 +23,16 @@ export function PluginList({
       renderBadge={(plugin) => <AgentPluginBadge plugin={plugin} interactive />}
       renderExtra={(plugin) => {
         const summary = contentsSummary(plugin);
-        return summary ? (
-          <div className="text-xs text-muted-foreground mb-4">{summary}</div>
-        ) : null;
+        return (
+          <>
+            {summary && (
+              <div className="text-xs text-muted-foreground mb-4">
+                {summary}
+              </div>
+            )}
+            <Tags tags={plugin.keywords} limit={5} className="mb-4" />
+          </>
+        );
       }}
     />
   );

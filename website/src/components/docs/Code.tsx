@@ -28,9 +28,11 @@ export interface Field {
 export function FieldTable({
   caption,
   fields,
+  rowId,
 }: {
   caption: string;
   fields: Field[];
+  rowId?: (field: Field) => string | undefined;
 }) {
   return (
     <div className="mb-6">
@@ -53,7 +55,11 @@ export function FieldTable({
         </thead>
         <tbody>
           {fields.map((field) => (
-            <tr key={field.name} className="border-b border-border align-top">
+            <tr
+              key={field.name}
+              id={rowId?.(field)}
+              className="border-b border-border align-top scroll-mt-24"
+            >
               <td className="py-2 pr-3 whitespace-nowrap">
                 <InlineCode>{field.name}</InlineCode>
               </td>

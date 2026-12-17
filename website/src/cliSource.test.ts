@@ -102,6 +102,17 @@ describe("sourceTreeUrl", () => {
     );
   });
 
+  it("percent-encodes each path segment, keeping the separators", () => {
+    assert.equal(
+      sourceTreeUrl({
+        url: "https://github.com/acme/kits.git",
+        path: "skills/C# tutorial?",
+        commit,
+      }),
+      `https://github.com/acme/kits/tree/${commit}/skills/C%23%20tutorial%3F`,
+    );
+  });
+
   // GitLab groups nest, so the repository path can run past two segments.
   it("keeps every segment of a nested GitLab group", () => {
     assert.equal(

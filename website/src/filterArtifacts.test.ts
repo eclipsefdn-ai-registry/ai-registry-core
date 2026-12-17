@@ -88,6 +88,19 @@ describe("filterByOrgs", () => {
   });
 });
 
+describe("filterByNameDescId", () => {
+  it("matches a plugin's keywords", () => {
+    const items = [
+      { id: "a", name: "looker", description: "", keywords: ["BI", "sql"] },
+      { id: "b", name: "other", description: "" },
+    ];
+    assert.deepEqual(
+      filterByNameDescId(items, "bi", (e) => e.id).map((e) => e.id),
+      ["a"],
+    );
+  });
+});
+
 describe("passesOrgFilter", () => {
   it("passes every organization when none is selected", () => {
     assert.equal(passesOrgFilter([], "acme"), true);

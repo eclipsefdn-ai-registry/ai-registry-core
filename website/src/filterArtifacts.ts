@@ -1,5 +1,7 @@
+// Matches the name, description and id, and a plugin's keywords, which the
+// website shows as tags.
 export function filterByNameDescId<
-  T extends { name: string; description: string },
+  T extends { name: string; description: string; keywords?: string[] },
 >(items: T[], search: string, getId: (item: T) => string): T[] {
   const q = search.toLowerCase();
   return items
@@ -7,7 +9,8 @@ export function filterByNameDescId<
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
-        getId(item).toLowerCase().includes(q),
+        getId(item).toLowerCase().includes(q) ||
+        (item.keywords ?? []).some((k) => k.toLowerCase().includes(q)),
     )
     .sort((a, b) => a.name.localeCompare(b.name));
 }

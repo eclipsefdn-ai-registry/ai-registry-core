@@ -47,6 +47,7 @@ import {
   type MarketplaceFile,
   type PublishedMarketplace,
 } from "./marketplace-output.js";
+import { buildArdManifest } from "./ard-output.js";
 import { enrichSandboxExtensions, type SandboxKind } from "./sandbox-source.js";
 import { enrichDockerKits, type DockerKitKind } from "./docker-kit-source.js";
 import { authenticatedRepoUrl, remoteBranchesLookup } from "./git-source.js";
@@ -1803,6 +1804,18 @@ function writeOutput(
       output.organizations.filter((o) => o.inferred).map((o) => o.id),
     ),
   );
+
+  // Served at /.well-known/ard.json, outside the API, so it lives outside
+  // dist/api/v1 too; website:prepare copies it into place.
+  const { manifest: ard, duplicates } = buildArdManifest(output);
+  for (const { registryId, identifier } of duplicates) {
+    annotate(
+      `"${registryId}" left out of ard.json: its ARD identifier ${identifier} is already taken by another entry`,
+    );
+  }
+  const wellKnownDir = resolve(ROOT, "dist/.well-known");
+  mkdirSync(wellKnownDir, { recursive: true });
+  write(resolve(wellKnownDir, "ard.json"), ard);
 
   console.log(`\n  Organizations: ${output.organizations.length}`);
   console.log(`  Tools: ${output.tools.length}`);

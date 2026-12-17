@@ -17,6 +17,7 @@ import { AboutPage } from "./pages/AboutPage.tsx";
 import { DocsLayout } from "./components/docs/DocsLayout.tsx";
 import { ApiPage } from "./pages/docs/ApiPage.tsx";
 import { ClientsPage } from "./pages/docs/ClientsPage.tsx";
+import { ArdPage } from "./pages/docs/ArdPage.tsx";
 import { TermsPage } from "./pages/TermsPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 
@@ -39,11 +40,19 @@ const router = createBrowserRouter(
             { index: true, element: <Navigate to="/docs/api" replace /> },
             { path: "api", element: <ApiPage /> },
             { path: "clients", element: <ClientsPage /> },
+            { path: "ard", element: <ArdPage /> },
           ],
         },
         // /api-docs is a published URL for a public registry, so it redirects
         // to its replacement rather than 404ing.
         { path: "api-docs", element: <Navigate to="/docs/api" replace /> },
+        // The IRI of our ARD terms (https://ai.open-vsx.org/vocab#<term>).
+        // nginx redirects it before the app loads, so the term's fragment
+        // carries over; this only covers hosts without that redirect.
+        {
+          path: "vocab",
+          element: <Navigate to="/docs/ard#our-terms" replace />,
+        },
         { path: "terms", element: <TermsPage /> },
         { path: "*", element: <NotFoundPage /> },
       ],

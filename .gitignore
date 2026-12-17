@@ -2,3 +2,4 @@ node_modules/
 dist/
 website/public/api/
 website/public/schemas/
+website/public/.well-known/ard.json
