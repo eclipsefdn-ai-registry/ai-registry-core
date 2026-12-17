@@ -169,8 +169,53 @@ describe("buildApmPolicy", () => {
           "github.com/aws/agent-toolkit-for-aws/skills/core-skills/amazon-bedrock",
         ],
       },
-      mcp: { allow: ["com.atlassian/atlassian-mcp-server"] },
+      mcp: {
+        self_defined: "deny",
+        allow: ["com.atlassian/atlassian-mcp-server"],
+      },
     });
+  });
+
+  it("refuses self-defined MCP servers unless an approved plugin outside the Agent Plugins format brings one", () => {
+    const servers = [
+      { name: "context7" },
+    ] as PluginEntry["containedMcpServers"];
+    const selfDefined = (plugins: PluginEntry[]) =>
+      buildApmPolicy(ORG, entries({ plugins }))?.mcp.self_defined;
+
+    // An Agent Plugin's servers are never seen by APM, so they don't count.
+    assert.equal(
+      selfDefined([plugin({ containedMcpServers: servers })]),
+      "deny",
+    );
+    assert.equal(selfDefined([plugin({ isAgentPlugin: false })]), "deny");
+    // APM would refuse these two plugins under "deny". A missing verdict
+    // means unknown.
+    assert.equal(
+      selfDefined([
+        plugin({ isAgentPlugin: false, containedMcpServers: servers }),
+      ]),
+      undefined,
+    );
+    assert.equal(
+      selfDefined([
+        plugin({ isAgentPlugin: undefined, containedMcpServers: servers }),
+      ]),
+      undefined,
+    );
+    // Another organization's plugin changes nothing here.
+    assert.equal(
+      selfDefined([
+        plugin(),
+        plugin({
+          pluginId: "x/y",
+          isAgentPlugin: false,
+          containedMcpServers: servers,
+          approvals: [approval("aws")],
+        }),
+      ]),
+      "deny",
+    );
   });
 
   it("leaves out what only another organization approved", () => {
@@ -417,6 +462,19 @@ describe("renderApmPolicy", () => {
       header,
       /apm install --policy https:\/\/ai\.open-vsx\.org\/api\/v1\/orgs\/theia\/apm-policy\.yml/,
     );
+  });
+
+  it("states the MCP rules the policy carries", () => {
+    const deny = renderApmPolicy(policy, ORG, GENERATED_AT);
+    assert.match(deny, /mcp:\n {2}self_defined: deny\n {2}allow:/);
+    assert.match(deny, /# {3}defines itself, under a listed name or not/);
+    assert.match(deny, /# - check which registry an MCP server comes from/);
+
+    const { self_defined: _, ...mcp } = policy.mcp;
+    const warn = renderApmPolicy({ ...policy, mcp }, ORG, GENERATED_AT);
+    assert.doesNotMatch(warn, /self_defined: deny/);
+    assert.match(warn, /# - check what an MCP server runs/);
+    assert.match(warn, /mcp\.self_defined is left at APM's default/);
   });
 
   it("says approved for an organization and listed for an inferred one", () => {

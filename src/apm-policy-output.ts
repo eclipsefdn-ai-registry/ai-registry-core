@@ -30,7 +30,9 @@ export interface ApmPolicy {
   // that approved no MCP server has not approved every MCP server.
   marketplace: { allow: string[] };
   dependencies: { allow: string[] };
-  mcp: { allow: string[] };
+  // self_defined comes first so it is read before a long allow list. It is
+  // "deny" or absent, never APM's other values: see selfDefinedDeny.
+  mcp: { self_defined?: "deny"; allow: string[] };
 }
 
 export type ApmPolicyOrg = Pick<Organization, "id" | "name" | "inferred">;
@@ -153,6 +155,13 @@ export function buildApmPolicy(
   const name = `ai-registry-${org.id}`;
   const dependencies: string[] = [];
   const mcp: string[] = [];
+  // Whether mcp.self_defined can be "deny". With it APM refuses a server a
+  // project defines itself, so an approved name can't be pointed at another
+  // URL or command. It also counts the server a plugin outside the Agent
+  // Plugins format brings as self-defined, and refuses that plugin whatever
+  // mcp.allow says. So an organization that approved such a plugin keeps
+  // APM's default, which lets it through with a warning.
+  let selfDefinedDeny = true;
 
   const addSource = (id: string, url: string, path?: string): void => {
     const pattern = apmDependencyPattern(url, path);
@@ -188,6 +197,7 @@ export function buildApmPolicy(
     if (plugin.isAgentPlugin !== true) {
       for (const server of plugin.containedMcpServers) {
         mcp.push(server.name);
+        selfDefinedDeny = false;
       }
     }
   }
@@ -215,7 +225,10 @@ export function buildApmPolicy(
         : [],
     },
     dependencies: { allow: sortedUnique(dependencies) },
-    mcp: { allow: sortedUnique(mcp) },
+    mcp: {
+      ...(selfDefinedDeny ? { self_defined: "deny" as const } : {}),
+      allow: sortedUnique(mcp),
+    },
   };
 
   const empty =
@@ -229,7 +242,37 @@ export function buildApmPolicy(
 
 // What the policy does and doesn't achieve, as checked against APM 0.42.0.
 // APM warns about an unknown top-level key, so none of this can be data.
-function header(org: ApmPolicyOrg, generatedAt: string): string[] {
+function header(
+  policy: ApmPolicy,
+  org: ApmPolicyOrg,
+  generatedAt: string,
+): string[] {
+  // The two forms of the MCP rules, by whether the policy refuses a server a
+  // project defines itself (see selfDefinedDeny in buildApmPolicy).
+  const mcpDoes =
+    policy.mcp.self_defined === "deny"
+      ? [
+          "- blocks an MCP server whose name isn't listed, and one a project",
+          "  defines itself, under a listed name or not (mcp.self_defined: deny).",
+          "  A plugin that brings its own server is refused, unless it is an",
+          "  Agent Plugin (below).",
+        ]
+      : [
+          "- blocks an MCP server whose name isn't listed, and refuses a plugin",
+          "  that brings one, unless the plugin is an Agent Plugin (below).",
+        ];
+  const mcpDoesNot =
+    policy.mcp.self_defined === "deny"
+      ? [
+          "- check which registry an MCP server comes from. A listed name passes",
+          "  whichever registry answered the lookup.",
+        ]
+      : [
+          "- check what an MCP server runs. Servers are matched by name, never by",
+          "  URL or command. mcp.self_defined is left at APM's default, since",
+          "  'deny' would refuse an approved plugin that brings its own server.",
+        ];
+
   const basis = org.inferred
     ? [
         `Lists the skills, plugins and MCP servers listed for ${org.name} in the`,
@@ -257,14 +300,12 @@ function header(org: ApmPolicyOrg, generatedAt: string): string[] {
     "  listed repository or inside a listed folder.",
     "- installs a plugin taken from this organization's marketplace at the",
     "  approved commit, and refuses packages from any other marketplace.",
-    "- blocks an MCP server whose name isn't listed, and refuses a plugin",
-    "  that brings one, unless the plugin is an Agent Plugin (below).",
+    ...mcpDoes,
     "",
     "It does not:",
     "- pin a direct git install. A listed path passes at any revision, since",
     "  APM drops the ref before matching.",
-    "- check what an MCP server runs. Servers are matched by name, never by",
-    "  URL or command.",
+    ...mcpDoesNot,
     "- see the MCP servers inside an Agent Plugin (agent-plugins.org). APM",
     "  copies such a plugin whole, with its servers, and matches none of",
     "  them against mcp.allow.",
@@ -285,7 +326,7 @@ export function renderApmPolicy(
   org: ApmPolicyOrg,
   generatedAt: string,
 ): string {
-  const comment = header(org, generatedAt)
+  const comment = header(policy, org, generatedAt)
     // An organization name is free text; a line break in one is flattened,
     // so nothing in it can end the comment and become YAML.
     .map((line) => line.replace(/[\r\n]+/g, " "))

@@ -131,6 +131,17 @@ apm audit --ci --policy ${ORG_URL}/apm-policy.yml`}</CodeBlock>
             unless the plugin is an Agent Plugin (below).
           </li>
           <li>
+            An MCP server a project defines itself in{" "}
+            <InlineCode>apm.yml</InlineCode> is refused, under an approved name
+            or not: the policy sets{" "}
+            <InlineCode>mcp.self_defined: deny</InlineCode>. The exception is
+            the policy of an organization that approved a plugin which brings
+            its own MCP server and isn't an Agent Plugin. APM counts that
+            plugin's server as self-defined and would refuse the plugin, so the
+            policy leaves the setting out, and a self-defined server under an
+            approved name passes with a warning.
+          </li>
+          <li>
             An empty list allows nothing. An organization that approved no MCP
             server publishes <InlineCode>mcp.allow: []</InlineCode>, and its
             policy blocks every MCP server; one without a marketplace publishes{" "}
@@ -148,10 +159,8 @@ apm audit --ci --policy ${ORG_URL}/apm-policy.yml`}</CodeBlock>
             marketplace pins the approved commit.
           </li>
           <li>
-            What an MCP server runs isn't checked. Servers are matched by name,
-            never by URL or command, so a server defined in{" "}
-            <InlineCode>apm.yml</InlineCode> under an approved name passes, with
-            a warning.
+            Which registry an MCP server comes from isn't checked. An approved
+            name passes whichever registry answered the lookup.
           </li>
           <li>
             The MCP servers inside an Agent Plugin aren't seen. APM copies such

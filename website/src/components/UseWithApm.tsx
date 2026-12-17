@@ -68,9 +68,9 @@ export function UseWithApm({
       <p className="mt-2 text-xs text-muted-foreground">
         APM then installs a plugin from this marketplace at the commit the
         registry verified, and blocks a skill, plugin or MCP server that isn't
-        among what {basis}. It doesn't pin a direct git install, matches MCP
-        servers by name only, and doesn't check the MCP servers inside an Agent
-        Plugin.{" "}
+        among what {basis}. It doesn't pin a direct git install, doesn't check
+        which registry an MCP server comes from, and doesn't check the MCP
+        servers inside an Agent Plugin.{" "}
         <Link to="/docs/apm" className="text-primary hover:underline">
           How this works with APM
         </Link>
