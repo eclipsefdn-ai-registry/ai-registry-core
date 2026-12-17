@@ -122,6 +122,12 @@ apm audit --ci --policy ${ORG_URL}/apm-policy.yml`}</CodeBlock>
           to reach a project after the registry is rebuilt.
         </p>
         <p className="mb-3 leading-relaxed">
+          Don't pin this policy with <InlineCode>policy.hash</InlineCode> in{" "}
+          <InlineCode>apm.yml</InlineCode>. The file is rebuilt on every
+          registry build and changes with every approval, and APM stops with a
+          hash mismatch once it does.
+        </p>
+        <p className="mb-3 leading-relaxed">
           <InlineCode>apm marketplace add &lt;url&gt;</InlineCode> followed by{" "}
           <InlineCode>
             apm install &lt;entryName&gt;@&lt;marketplaceName&gt;
