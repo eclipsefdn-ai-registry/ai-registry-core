@@ -82,5 +82,9 @@
   {
     "id": "agentcoffeebreak",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-agentcoffeebreak.git"
+  },
+  {
+    "id": "grace1sec",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-grace1sec.git"
   }
 ]
