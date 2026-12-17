@@ -105,6 +105,23 @@ dependencies:
         <CodeBlock>{`apm install --policy ${ORG_URL}/apm-policy.yml
 apm audit --ci --policy ${ORG_URL}/apm-policy.yml`}</CodeBlock>
         <p className="mb-3 leading-relaxed">
+          From APM 0.42.0 on, the policy can be set once instead, for both
+          commands:
+        </p>
+        <CodeBlock>{`export APM_POLICY_SOURCE=${ORG_URL}/apm-policy.yml`}</CodeBlock>
+        <p className="mb-3 leading-relaxed">
+          The two differ where a project also has a policy APM discovers from
+          its git remote. <InlineCode>APM_POLICY_SOURCE</InlineCode> and{" "}
+          <InlineCode>apm audit --ci --policy</InlineCode> use the named policy
+          in its place. <InlineCode>apm install --policy</InlineCode> adds the
+          named policy to it, and an install has to pass both.
+        </p>
+        <p className="mb-3 leading-relaxed">
+          APM keeps a policy it fetched from a URL for an hour by default. A
+          newly approved artifact, or a withdrawn approval, can take that long
+          to reach a project after the registry is rebuilt.
+        </p>
+        <p className="mb-3 leading-relaxed">
           <InlineCode>apm marketplace add &lt;url&gt;</InlineCode> followed by{" "}
           <InlineCode>
             apm install &lt;entryName&gt;@&lt;marketplaceName&gt;

@@ -14,6 +14,9 @@ export interface ApmSetup {
   apmYml: string;
   installCommand: string;
   auditCommand: string;
+  // Sets the policy once for the shell, in place of `--policy` on every
+  // command. APM 0.42.0 and later.
+  policySourceCommand: string;
   // The plugin the snippet uses as its example.
   examplePluginId: string;
   // Whether the snippet sets `targets: [copilot]`, which it does when the
@@ -81,6 +84,7 @@ export function apmSetup(
     apmYml: lines.join("\n"),
     installCommand: `apm install --policy ${policyUrl}`,
     auditCommand: `apm audit --ci --policy ${policyUrl}`,
+    policySourceCommand: `export APM_POLICY_SOURCE=${policyUrl}`,
     examplePluginId: example.plugin.pluginId,
     copilotTarget,
   };

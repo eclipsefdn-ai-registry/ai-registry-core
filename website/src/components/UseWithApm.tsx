@@ -65,6 +65,12 @@ export function UseWithApm({
         command={setup.auditCommand}
         lead="Check it in CI:"
       />
+      <InstallFromCli
+        label=""
+        className="mt-4"
+        command={setup.policySourceCommand}
+        lead="Or set the policy once, in place of --policy on each command (APM 0.42.0 and later):"
+      />
       <p className="mt-2 text-xs text-muted-foreground">
         APM then installs a plugin from this marketplace at the commit the
         registry verified, and blocks a skill, plugin or MCP server that isn't

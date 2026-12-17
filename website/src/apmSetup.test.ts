@@ -58,6 +58,10 @@ describe("apmSetup", () => {
       setup?.auditCommand,
       "apm audit --ci --policy https://ai.open-vsx.org/api/v1/orgs/theia/apm-policy.yml",
     );
+    assert.equal(
+      setup?.policySourceCommand,
+      "export APM_POLICY_SOURCE=https://ai.open-vsx.org/api/v1/orgs/theia/apm-policy.yml",
+    );
   });
 
   it("takes the names from this organization's record, not another's", () => {
