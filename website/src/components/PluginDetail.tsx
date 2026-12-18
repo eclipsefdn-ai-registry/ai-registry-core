@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, CircleAlert } from "lucide-react";
+import { Link } from "react-router-dom";
 import type {
   Plugin,
   Organization,
@@ -21,6 +22,7 @@ import { InstallFromCli } from "./InstallFromCli";
 import { TabButtons } from "./TabButtons";
 import { ApprovedTarget } from "./ApprovedTarget";
 import { AgentPluginBadge } from "./AgentPluginBadge";
+import { apmBlockLink } from "../apmSetup";
 
 export function PluginDetail({
   plugin,
@@ -138,7 +140,42 @@ export function PluginDetail({
           (orgId) => getOrg(orgId)?.name ?? orgId,
         )}
       />
+      <ApmPointer plugin={plugin} getOrg={getOrg} />
     </div>
+  );
+}
+
+// APM gets no tab of its own: it installs a plugin from an organization's
+// marketplace, which that organization's page sets up once for all of its
+// plugins. An organization in `publishedMarketplaces` has a marketplace file
+// listing this plugin, and so a policy and the "Use with APM" block.
+function ApmPointer({
+  plugin,
+  getOrg,
+}: {
+  plugin: Plugin;
+  getOrg: (id: string) => Organization | undefined;
+}) {
+  const orgIds = [
+    ...new Set((plugin.publishedMarketplaces ?? []).map((m) => m.orgId)),
+  ];
+  if (orgIds.length === 0) return null;
+  return (
+    <p className="mt-6 text-xs text-muted-foreground">
+      With APM, install this plugin from an organization&apos;s marketplace. Use
+      with APM:{" "}
+      {orgIds.map((orgId, i) => (
+        <span key={orgId}>
+          {i > 0 && ", "}
+          <Link
+            to={apmBlockLink(orgId)}
+            className="text-primary hover:underline"
+          >
+            {getOrg(orgId)?.name ?? orgId}
+          </Link>
+        </span>
+      ))}
+    </p>
   );
 }
 

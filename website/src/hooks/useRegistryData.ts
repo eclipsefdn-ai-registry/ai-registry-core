@@ -55,6 +55,7 @@ interface ScopedData {
   sandboxTools?: RegistryData["sandboxTools"];
   sandboxFeatures?: RegistryData["sandboxFeatures"];
   hasMarketplace?: RegistryData["hasMarketplace"];
+  hasApmPolicy?: RegistryData["hasApmPolicy"];
 }
 
 // Shared by useToolRegistryData and useOrgRegistryData: both fetch one
@@ -100,6 +101,7 @@ function useScopedRegistryData(
           sandboxTools: scopedData.sandboxTools ?? [],
           sandboxFeatures: scopedData.sandboxFeatures ?? [],
           hasMarketplace: scopedData.hasMarketplace,
+          hasApmPolicy: scopedData.hasApmPolicy,
         });
         setLoading(false);
       })

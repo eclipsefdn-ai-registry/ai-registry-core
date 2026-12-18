@@ -17,9 +17,10 @@ import type {
 // their dialects means publishing a generated repository, which this does not
 // do.
 //
-// This is the one place where a tool-specific rendering lives outside the
-// website. installCommand.ts and enclaveCommand.ts produce a string for a human
-// to copy; this produces a file that has to exist at a URL.
+// This is one of two places where a tool-specific rendering lives outside the
+// website, with apm-policy-output.ts. installCommand.ts and enclaveCommand.ts
+// produce a string for a human to copy; these produce a file that has to exist
+// at a URL.
 
 // --- Types ---
 

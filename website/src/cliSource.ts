@@ -8,7 +8,7 @@
  *
  * Order matters: the slash goes first so `…/kits.git/` still loses its suffix.
  */
-function normalizeRepoUrl(url: string): string {
+export function normalizeRepoUrl(url: string): string {
   return url.replace(/\/+$/, "").replace(/\.git$/, "");
 }
 

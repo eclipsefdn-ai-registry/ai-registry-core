@@ -1,9 +1,11 @@
 import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { Skill, Organization, Tool, SkillApproval } from "../types";
 import { sanitizeUrl } from "../sanitize";
 import { orgBadge } from "../orgBadge";
 import { sourceTreeUrl } from "../cliSource";
 import { registryCliSkillCommand } from "../installCommand";
+import { apmSkillCommand } from "../apmCommand";
 import { sourceLinkTitle } from "../approvedTarget";
 import { InstallFromCli } from "./InstallFromCli";
 import { ApprovedTarget } from "./ApprovedTarget";
@@ -23,6 +25,7 @@ export function SkillDetail({
 }) {
   const sourceUrl = sourceTreeUrl(skill.source);
   const installCommand = registryCliSkillCommand(skill);
+  const apmCommand = apmSkillCommand(skill);
 
   return (
     <div className="bg-card border border-primary/50 rounded-xl p-6 shadow-md">
@@ -71,6 +74,29 @@ export function SkillDetail({
       </div>
 
       {installCommand && <InstallFromCli command={installCommand} />}
+      {/* What the note says about the policy follows /docs/apm and the policy
+          file's own header: a rule that changes there changes here. */}
+      {apmCommand && (
+        <InstallFromCli
+          label="Install with APM"
+          command={apmCommand}
+          note={
+            <>
+              Installs the commit the registry verified, for the tools APM finds
+              set up in the project. In a project with none, add{" "}
+              <code>--target</code> with the tool to install for. To have APM
+              refuse what an organization didn&apos;t approve, pass that
+              organization&apos;s policy with <code>--policy</code>.{" "}
+              <Link
+                to="/docs/apm#skills"
+                className="text-primary hover:underline"
+              >
+                How this works with APM
+              </Link>
+            </>
+          }
+        />
+      )}
     </div>
   );
 }

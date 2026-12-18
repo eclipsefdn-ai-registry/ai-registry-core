@@ -47,6 +47,7 @@ import {
   type MarketplaceFile,
   type PublishedMarketplace,
 } from "./marketplace-output.js";
+import { buildApmPolicy, renderApmPolicy } from "./apm-policy-output.js";
 import { enrichSandboxExtensions, type SandboxKind } from "./sandbox-source.js";
 import { enrichDockerKits, type DockerKitKind } from "./docker-kit-source.js";
 import { authenticatedRepoUrl, remoteBranchesLookup } from "./git-source.js";
@@ -1774,6 +1775,10 @@ function writeOutput(
     // An organization can list plugins and still get no file (see
     // publishOrgMarketplaces), so orgs/<id>.json says whether it exists.
     const marketplace = orgMarketplaces.get(org.id);
+    // Built from the marketplace just looked up, so the policy allows exactly
+    // the entries that file lists. Undefined when it would allow nothing,
+    // which orgs/<id>.json says too.
+    const apmPolicy = buildApmPolicy(org, output, marketplace);
 
     write(resolve(orgsDir, `${org.id}.json`), {
       mcp: buildOrgEntryView(org.id, output.mcp),
@@ -1783,16 +1788,24 @@ function writeOutput(
       sandboxTools: buildOrgEntryView(org.id, output.sandboxTools),
       sandboxFeatures: buildOrgEntryView(org.id, output.sandboxFeatures),
       hasMarketplace: marketplace !== undefined,
+      hasApmPolicy: apmPolicy !== undefined,
     });
 
-    // orgs/<id>/marketplace.json and orgs/<id>.json sit side by side.
-    if (!marketplace) continue;
-    const orgMarketplaceDir = resolve(orgsDir, org.id);
-    mkdirSync(orgMarketplaceDir, { recursive: true });
-    writeMarketplace(
-      resolve(orgMarketplaceDir, "marketplace.json"),
-      marketplace,
-    );
+    // orgs/<id>/marketplace.json, orgs/<id>/apm-policy.yml and orgs/<id>.json
+    // sit side by side.
+    if (!marketplace && !apmPolicy) continue;
+    const orgDir = resolve(orgsDir, org.id);
+    mkdirSync(orgDir, { recursive: true });
+    if (marketplace) {
+      writeMarketplace(resolve(orgDir, "marketplace.json"), marketplace);
+    }
+    if (apmPolicy) {
+      // YAML, so it can't go through `write`: the generation time is in its
+      // header comment instead. See apm-policy-output.ts.
+      const policyPath = resolve(orgDir, "apm-policy.yml");
+      writeFileSync(policyPath, renderApmPolicy(apmPolicy, org, generatedAt));
+      console.log(`Written: ${policyPath}`);
+    }
   }
 
   writeMarketplace(
