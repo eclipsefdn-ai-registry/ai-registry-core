@@ -1,0 +1,205 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "mcp": [
+    {
+      "serverId": "io.github.fixture-acme/old-weather",
+      "name": "old-weather",
+      "description": "Old weather forecasts",
+      "mcpRegistryVerified": true,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "5bbe564e7eef",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "5bbe564e7eef",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestVersion": "0.9.0",
+      "mcpRegistry": {
+        "status": "deprecated",
+        "message": "Use io.github.fixture-acme/weather"
+      }
+    },
+    {
+      "serverId": "io.github.fixture-acme/private",
+      "name": "Private",
+      "description": "An unlisted server",
+      "mcpRegistryVerified": false,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "479e4fd0e46f",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "config": {
+                "servers": {
+                  "private": {
+                    "command": "npx",
+                    "args": [
+                      "-y",
+                      "@acme/private",
+                      "<workspace>"
+                    ],
+                    "env": {
+                      "PRIVATE_KEY": "<PRIVATE_KEY>"
+                    }
+                  }
+                }
+              },
+              "installUrl": "theia://install-mcp?id=io.github.fixture-acme/private"
+            }
+          ],
+          "metadata": {
+            "name": "Private",
+            "description": "An unlisted server"
+          },
+          "genericConfig": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@acme/private",
+              "<workspace>"
+            ],
+            "env": {
+              "PRIVATE_KEY": "${PRIVATE_KEY}"
+            }
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "479e4fd0e46f",
+          "installConfigs": [
+            {
+              "tool": "kiro",
+              "config": {
+                "mcpServers": {
+                  "private": {
+                    "command": "npx",
+                    "args": [
+                      "-y",
+                      "@acme/private",
+                      "<workspace>"
+                    ],
+                    "env": {
+                      "PRIVATE_KEY": "${PRIVATE_KEY}"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    },
+    {
+      "serverId": "io.github.fixture-acme/removed",
+      "name": "removed",
+      "description": "Removed server",
+      "mcpRegistryVerified": false,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "60d758ea63cd",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "60d758ea63cd",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestVersion": "0.1.0",
+      "mcpRegistry": {
+        "status": "deleted",
+        "message": "Removed for a policy violation"
+      }
+    },
+    {
+      "serverId": "io.github.fixture-acme/weather",
+      "name": "weather",
+      "description": "Weather forecasts",
+      "mcpRegistryVerified": true,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "fe7b81d1f3df",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "config": {
+                "servers": {
+                  "weather": {
+                    "serverUrl": "https://mcp.fixture.example/weather",
+                    "serverAuthToken": "<WEATHER_TOKEN>"
+                  }
+                }
+              },
+              "installUrl": "theia://install-mcp?id=io.github.fixture-acme/weather",
+              "instructions": "WEATHER_TOKEN is an API token from the weather dashboard."
+            }
+          ],
+          "version": "1.0.0",
+          "selfPublished": true,
+          "genericConfig": {
+            "type": "streamable-http",
+            "url": "https://mcp.fixture.example/weather",
+            "headers": {
+              "Authorization": "Bearer ${WEATHER_TOKEN}"
+            },
+            "notes": "WEATHER_TOKEN is an API token from the weather dashboard."
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-02-01",
+          "configHash": "868ea17f998f",
+          "installConfigs": [
+            {
+              "tool": "kiro",
+              "config": {
+                "mcpServers": {
+                  "weather": {
+                    "url": "https://mcp.fixture.example/weather",
+                    "headers": {
+                      "Authorization": "Bearer ${WEATHER_TOKEN}"
+                    }
+                  }
+                }
+              },
+              "instructions": "WEATHER_TOKEN is an API token from the weather dashboard."
+            }
+          ]
+        }
+      ],
+      "latestVersion": "1.2.0",
+      "mcpRegistry": {
+        "status": "active"
+      },
+      "publisherClaimedBy": "alpha"
+    }
+  ]
+}

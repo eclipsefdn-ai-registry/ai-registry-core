@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "mcp": [
+    {
+      "serverId": "io.github.fixture-acme/private",
+      "name": "Private",
+      "description": "An unlisted server",
+      "mcpRegistryVerified": false,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "479e4fd0e46f",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "config": {
+                "servers": {
+                  "private": {
+                    "command": "npx",
+                    "args": [
+                      "-y",
+                      "@acme/private",
+                      "<workspace>"
+                    ],
+                    "env": {
+                      "PRIVATE_KEY": "<PRIVATE_KEY>"
+                    }
+                  }
+                }
+              },
+              "installUrl": "theia://install-mcp?id=io.github.fixture-acme/private"
+            }
+          ],
+          "metadata": {
+            "name": "Private",
+            "description": "An unlisted server"
+          },
+          "genericConfig": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@acme/private",
+              "<workspace>"
+            ],
+            "env": {
+              "PRIVATE_KEY": "${PRIVATE_KEY}"
+            }
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "479e4fd0e46f",
+          "installConfigs": [],
+          "viaTrust": "alpha"
+        }
+      ]
+    },
+    {
+      "serverId": "io.github.fixture-acme/weather",
+      "name": "weather",
+      "description": "Weather forecasts",
+      "mcpRegistryVerified": true,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "fe7b81d1f3df",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "config": {
+                "servers": {
+                  "weather": {
+                    "serverUrl": "https://mcp.fixture.example/weather",
+                    "serverAuthToken": "<WEATHER_TOKEN>"
+                  }
+                }
+              },
+              "installUrl": "theia://install-mcp?id=io.github.fixture-acme/weather",
+              "instructions": "WEATHER_TOKEN is an API token from the weather dashboard."
+            }
+          ],
+          "version": "1.0.0",
+          "selfPublished": true,
+          "genericConfig": {
+            "type": "streamable-http",
+            "url": "https://mcp.fixture.example/weather",
+            "headers": {
+              "Authorization": "Bearer ${WEATHER_TOKEN}"
+            },
+            "notes": "WEATHER_TOKEN is an API token from the weather dashboard."
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-02-01",
+          "configHash": "868ea17f998f",
+          "installConfigs": []
+        }
+      ],
+      "latestVersion": "1.2.0",
+      "mcpRegistry": {
+        "status": "active"
+      },
+      "publisherClaimedBy": "alpha"
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "io.github.fixture-acme/pdf",
+      "name": "pdf",
+      "description": "Fill in and flatten PDF forms",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/pdf",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false
+      },
+      "contentHash": "201ffe5e6024",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "7797c054bf2e",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-skill?id=io.github.fixture-acme/pdf"
+            }
+          ]
+        },
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "f24faa1d8374",
+          "installConfigs": []
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "201ffe5e6024"
+    }
+  ],
+  "plugins": [
+    {
+      "pluginId": "io.github.fixture-acme/agent-plugin",
+      "name": "agent-plugin",
+      "description": "Reviews code",
+      "source": {
+        "url": "https://github.com/fixture-acme/agent-plugin.git",
+        "ref": "v2.0",
+        "commit": "32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+        "pinned": true
+      },
+      "contentHash": "3eed9a5110b2",
+      "containedSkills": [
+        {
+          "name": "review",
+          "description": "Review a change",
+          "path": "skills/review"
+        }
+      ],
+      "containedMcpServers": [
+        {
+          "name": "cache",
+          "transport": "stdio",
+          "usesPluginData": true
+        },
+        {
+          "name": "search",
+          "transport": "streamable-http"
+        }
+      ],
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "ced19381f3fb",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-plugin?id=io.github.fixture-acme/agent-plugin"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "ced19381f3fb",
+          "installConfigs": [],
+          "viaTrust": "alpha"
+        }
+      ],
+      "version": "2.0.0",
+      "author": "Acme",
+      "homepage": "https://acme.fixture.example/agent-plugin",
+      "keywords": [
+        "review",
+        "lint"
+      ],
+      "isAgentPlugin": true,
+      "marketplaceFiles": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "marketplaceName": "acme-codex",
+          "entryName": "agent-plugin"
+        },
+        {
+          "path": ".claude-plugin/marketplace.json",
+          "marketplaceName": "acme-claude",
+          "entryName": "agent-plugin"
+        },
+        {
+          "path": ".github/plugin/marketplace.json",
+          "marketplaceName": "acme-vscode",
+          "pluginRoot": "./plugins",
+          "entryName": "agent-plugin"
+        }
+      ],
+      "mcpConfigFiles": [
+        ".mcp.json"
+      ],
+      "latestCommit": "32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+      "latestHash": "3eed9a5110b2",
+      "publishedMarketplaces": [
+        {
+          "orgId": "alpha",
+          "marketplaceName": "ai-registry-alpha",
+          "entryName": "io.github.fixture-acme.agent-plugin"
+        },
+        {
+          "orgId": "beta",
+          "marketplaceName": "ai-registry-beta",
+          "entryName": "io.github.fixture-acme.agent-plugin"
+        }
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "agentId": "io.github.fixture-acme/weather-agent",
+      "name": "Weather Agent",
+      "description": "Answers weather questions",
+      "source": {
+        "url": "https://agents.fixture.example/weather/card.json"
+      },
+      "contentHash": "a92fd6440d65",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "15bc05200361",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-agent?id=io.github.fixture-acme/weather-agent"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "15bc05200361",
+          "installConfigs": [],
+          "viaTrust": "alpha"
+        }
+      ]
+    }
+  ],
+  "sandboxTools": [],
+  "sandboxFeatures": []
+}

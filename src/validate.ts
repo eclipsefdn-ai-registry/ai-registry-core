@@ -641,7 +641,12 @@ export function validateVendorData(
  * Read and validate all files in a vendor repo directory.
  * Thin wrapper around validateVendorData that handles I/O.
  */
-// Reads and JSON-parses every *.json file in `${repoDir}/${dirName}`.
+// Reads and JSON-parses every *.json file in `${repoDir}/${dirName}`, in
+// file name order (code point order, so `io.example--pdf.json` comes before
+// `io.example.json`). The order is part of the conflict rule in README.md
+// § Conflicting approvals: when two of one organization's approvals produce
+// the same ID, it decides which one is published, so it must not depend on
+// the order the filesystem lists them in.
 // Returns { entries: [] } if the directory doesn't exist. On a JSON-parse
 // failure, returns { error } immediately (matching the existing
 // early-return-on-first-bad-file behavior each caller had inline).
@@ -653,7 +658,9 @@ export function readApprovalDir<T>(
   if (!existsSync(dir)) return { entries: [] };
 
   const entries: { file: string; data: T }[] = [];
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
     let data: unknown;
     try {
       data = JSON.parse(readFileSync(join(dir, file), "utf-8"));

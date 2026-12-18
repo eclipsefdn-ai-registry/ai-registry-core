@@ -115,6 +115,9 @@ src/
   cli-consolidate.ts        CLI entry: consolidate all vendors
   check-updates.ts          Approvals behind their source, read from a consolidated feed
   cli-check-updates.ts      CLI entry: report approvals behind their source
+  consolidation-fixtures.ts Fixture world for the consolidation snapshot (repos, approvals, canned HTTP)
+  cli-consolidate-fixtures.ts  CLI entry: check or update the consolidation snapshot
+fixtures/consolidation/expected/  Consolidation snapshot: what the fixture world publishes, committed
 website/                    React + Vite static website
 cli/                        `ai-registry` CLI: installs approved skills and plugins (plugins at the approved commit, per tool) through their own installers
 skills/                     Claude Code skills for generating approvals
@@ -128,6 +131,7 @@ npm run check               # typecheck + lint + format check + tests
 npm test                    # tests only (Node.js built-in test runner via tsx)
 npm run validate-vendor -- <path>   # validate a vendor repo
 npm run consolidate         # consolidate all vendors to dist/api/v1/
+npm run consolidate:fixtures [-- --update]   # check (or update) the consolidation snapshot
 npm run check-updates -- [path|url]   # report approvals behind their source, from dist/api/v1/all.json by default
 npm run dev                 # consolidate + start website dev server
 npm run format              # auto-format with Prettier
@@ -137,9 +141,16 @@ npm run format              # auto-format with Prettier
 
 Tests use Node.js built-in `node:test` with `assert/strict`. Pure functions are tested directly; the few network calls are mocked at `fetch`, and git work runs against local fixture repositories. Run with `npm test`.
 
+**Consolidation snapshot.** `src/consolidation-fixtures.ts` defines a fixed world (organizations, source repositories built with stable SHAs, canned MCP registry, agent card and Docker Hub responses), and `fixtures/consolidation/expected/` holds everything consolidation publishes for it. A test fails whenever the code publishes something else, so every change to the published output shows up as a diff of that directory, and CI labels the PR `changes-consolidation`. The snapshot only covers what the fixture world exercises.
+
 ## Before committing
 
 **MANDATORY: run `npm run format` before every commit.** Do not skip this, even for small or "obviously fine" changes — unformatted code must never be committed. After formatting, run `npm run check` (typecheck, lint, format verification, and tests) and confirm it passes before committing.
+
+**Consolidation changes:**
+
+- A change to what consolidation publishes adds or adjusts a case in `src/consolidation-fixtures.ts`, so the snapshot exercises it, then regenerates the snapshot with `npm run consolidate:fixtures -- --update` and commits it. Never edit `fixtures/consolidation/expected/` by hand.
+- When the snapshot changes, the PR description's **Consolidation output changes** section, under **Breaking changes** (`.github/pull_request_template.md`), says what changes in the published output and why, and its box is ticked if clients have to follow. Leave the section empty when it doesn't change.
 
 ## When editing
 

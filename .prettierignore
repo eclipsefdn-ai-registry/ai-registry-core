@@ -2,3 +2,4 @@ dist/
 website/dist/
 node_modules/
 website/node_modules/
+fixtures/consolidation/expected/

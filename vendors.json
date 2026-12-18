@@ -78,5 +78,9 @@
   {
     "id": "chenfeng-ai",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-chenfeng-ai.git"
+  },
+  {
+    "id": "agentcoffeebreak",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-agentcoffeebreak.git"
   }
 ]

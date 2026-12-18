@@ -3,6 +3,7 @@ import {
   writeFileSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   rmSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
@@ -1021,9 +1022,7 @@ export function expandMarketplaceApprovals(
 ): void {
   if (pending.length === 0) return;
 
-  const tmpDir = resolve(ROOT, ".tmp-marketplaces");
-  if (existsSync(tmpDir)) rmSync(tmpDir, { recursive: true });
-  mkdirSync(tmpDir, { recursive: true });
+  const tmpDir = mkdtempSync(resolve(ROOT, ".tmp-marketplaces-"));
 
   try {
     for (const { organizationId, data } of pending) {
@@ -1516,9 +1515,9 @@ export function buildToolSkillView(
 
 // --- Step 1: Collect vendor data (I/O + validation, no network) ---
 
-function loadAndValidateVendors(): VendorEntry[] {
+function loadAndValidateVendors(vendorsFile: string): VendorEntry[] {
   const vendors = JSON.parse(
-    readFileSync(resolve(ROOT, "vendors.json"), "utf-8"),
+    readFileSync(vendorsFile, "utf-8"),
   ) as VendorEntry[];
 
   const seenIds = new Set<string>();
@@ -1712,8 +1711,11 @@ export function publishOrgMarketplaces(
 // latestCommit/latestHash values in it. A client reading only
 // tools/<id>.json needs the date as much as one reading all.json, so no file
 // is left without it.
-function writeOutput(output: ConsolidatedOutput, generatedAt: string): void {
-  const outputDir = resolve(ROOT, "dist/api/v1");
+function writeOutput(
+  output: ConsolidatedOutput,
+  generatedAt: string,
+  outputDir: string,
+): void {
   mkdirSync(outputDir, { recursive: true });
 
   const write = (filePath: string, data: object): void => {
@@ -1827,14 +1829,20 @@ function writeOutput(output: ConsolidatedOutput, generatedAt: string): void {
 
 // --- Main ---
 
-export async function main(): Promise<void> {
+export interface ConsolidateOptions {
+  vendorsFile?: string;
+  outputDir?: string;
+  generatedAt?: string;
+}
+
+export async function main({
+  vendorsFile = resolve(ROOT, "vendors.json"),
+  outputDir = resolve(ROOT, "dist/api/v1"),
+  generatedAt = new Date().toISOString(),
+}: ConsolidateOptions = {}): Promise<void> {
   console.log("=== AI Registry Consolidation ===\n");
 
-  // Taken before anything is read, so every value in the output is at least
-  // this recent. See writeOutput.
-  const generatedAt = new Date().toISOString();
-
-  const vendors = loadAndValidateVendors();
+  const vendors = loadAndValidateVendors(vendorsFile);
   const output: ConsolidatedOutput = {
     organizations: [],
     tools: [],
@@ -1855,11 +1863,7 @@ export async function main(): Promise<void> {
   const pendingSandboxExtensions: PendingSandboxApproval[] = [];
 
   // Step 1: Collect all vendor data (fails build on any error)
-  const tmpDir = resolve(ROOT, ".tmp-vendors");
-  if (existsSync(tmpDir)) {
-    rmSync(tmpDir, { recursive: true });
-  }
-  mkdirSync(tmpDir, { recursive: true });
+  const tmpDir = mkdtempSync(resolve(ROOT, ".tmp-vendors-"));
 
   try {
     for (const vendor of vendors) {
@@ -2058,5 +2062,5 @@ export async function main(): Promise<void> {
   output.sandboxFeatures.sort((a, b) =>
     a.sandboxExtensionId.localeCompare(b.sandboxExtensionId),
   );
-  writeOutput(output, generatedAt);
+  writeOutput(output, generatedAt, outputDir);
 }

@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "agents": [
+    {
+      "agentId": "io.github.fixture-acme/weather-agent",
+      "name": "Weather Agent",
+      "description": "Answers weather questions",
+      "source": {
+        "url": "https://agents.fixture.example/weather/card.json"
+      },
+      "contentHash": "a92fd6440d65",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "15bc05200361",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-agent?id=io.github.fixture-acme/weather-agent"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "15bc05200361",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    }
+  ]
+}

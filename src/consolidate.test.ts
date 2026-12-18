@@ -1,5 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { execSync } from "node:child_process";
+import fs, { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { makeMarketplaceRepo } from "./marketplace-test-fixtures.js";
 import {
   addOrganization,
@@ -49,7 +54,9 @@ import {
   emptyRivals,
   settleSandboxRivals,
 } from "./consolidate.js";
-import { settleRivals } from "./source-conflicts.js";
+import { settleDuplicateIds, settleRivals } from "./source-conflicts.js";
+import { enrichSkillMetadata } from "./skill-source.js";
+import { validateVendorFiles } from "./validate.js";
 import type { GenericMcpConfig } from "./mcp-config-templates/types.js";
 
 function emptyOutput(): ConsolidatedOutput {
@@ -4663,5 +4670,151 @@ describe("publishOrgMarketplaces", () => {
 
     assert.equal(files.size, 0);
     assert.deepEqual(output.plugins[0].publishedMarketplaces, []);
+  });
+});
+
+// Collects one organization's skills as consolidation does (files read by
+// validateVendorFiles, glob expanded, duplicate ids settled) and returns the
+// entry published for `id`, once with the files listed in the filesystem's
+// order and once reversed, so a winner can't depend on that order.
+describe("one organization's glob and single path producing the same skill id", () => {
+  function skillRepo(root: string, name: string, skills: string[]): string {
+    const dir = join(root, name);
+    for (const skill of skills) {
+      mkdirSync(join(dir, "skills", skill), { recursive: true });
+      writeFileSync(
+        join(dir, "skills", skill, "SKILL.md"),
+        `---\nname: ${skill}\ndescription: ${skill}.\n---\n`,
+      );
+    }
+    execSync(
+      "git init -q -b main && git add -A && git -c user.email=t@t -c user.name=t commit -q -m skills",
+      { cwd: dir, stdio: "pipe" },
+    );
+    return `file://${dir}`;
+  }
+
+  function publishedEntry(
+    root: string,
+    approvals: Record<string, SkillApprovalData>,
+    id: string,
+  ): SkillEntry[] {
+    const vendor = join(root, "vendor");
+    mkdirSync(join(vendor, "skills"), { recursive: true });
+    writeFileSync(
+      join(vendor, "organization.json"),
+      JSON.stringify({
+        id: "acme",
+        name: "Acme",
+        description: "Test vendor",
+        website: "https://acme.com",
+        tools: [{ id: "tool-a", name: "Tool A" }],
+      }),
+    );
+    for (const [file, data] of Object.entries(approvals)) {
+      writeFileSync(join(vendor, "skills", file), JSON.stringify(data));
+    }
+
+    const listed = fs.readdirSync;
+    const published: SkillEntry[] = [];
+    const { log, warn } = console;
+    console.log = () => {};
+    console.warn = () => {};
+    try {
+      for (const reversed of [false, true]) {
+        fs.readdirSync = ((...args: Parameters<typeof listed>) => {
+          const names = listed(...args);
+          return reversed ? [...names].reverse() : names;
+        }) as typeof listed;
+        syncBuiltinESMExports();
+        const result = validateVendorFiles(vendor, "acme");
+        assert.deepEqual(result.errors, []);
+        const output = emptyOutput();
+        for (const { data } of result.skillApprovals) {
+          addSkillApproval(
+            data as SkillApprovalData,
+            "acme",
+            output,
+            emptyRivals(),
+          );
+        }
+        const { entries } = settleDuplicateIds(
+          enrichSkillMetadata(output.skills),
+          (e) => e.skillId,
+        );
+        published.push(...entries.filter((e) => e.skillId === id));
+      }
+    } finally {
+      fs.readdirSync = listed;
+      syncBuiltinESMExports();
+      console.log = log;
+      console.warn = warn;
+    }
+    return published;
+  }
+
+  it("publishes the approval read first, the single path's, from the same source", () => {
+    const root = mkdtempSync(join(tmpdir(), "same-org-same-source-"));
+    try {
+      const url = skillRepo(root, "skills", ["pdf", "docs"]);
+      const published = publishedEntry(
+        root,
+        {
+          "io.example.json": {
+            skillId: "io.example",
+            date: "2026-01-01",
+            source: { url, path: "skills/*" },
+          },
+          "io.example--pdf.json": {
+            skillId: "io.example/pdf",
+            date: "2026-02-01",
+            source: { url, path: "skills/pdf" },
+            installConfigs: [{ tool: "tool-a" }],
+          },
+        },
+        "io.example/pdf",
+      );
+      assert.equal(published.length, 2);
+      for (const entry of published) {
+        assert.equal(entry.approvals.length, 1);
+        assert.equal(entry.approvals[0].date, "2026-02-01");
+        assert.deepEqual(entry.approvals[0].installConfigs, [
+          { tool: "tool-a" },
+        ]);
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps the source read first, the single path's, from different sources on the same date", () => {
+    const root = mkdtempSync(join(tmpdir(), "same-org-other-source-"));
+    try {
+      const globUrl = skillRepo(root, "collection", ["pdf", "docs"]);
+      const singleUrl = skillRepo(root, "pdf", ["pdf"]);
+      const published = publishedEntry(
+        root,
+        {
+          "io.example.json": {
+            skillId: "io.example",
+            date: "2026-01-01",
+            source: { url: globUrl, path: "skills/*" },
+          },
+          "io.example--pdf.json": {
+            skillId: "io.example/pdf",
+            date: "2026-01-01",
+            source: { url: singleUrl, path: "skills/pdf" },
+          },
+        },
+        "io.example/pdf",
+      );
+      assert.equal(published.length, 2);
+      for (const entry of published) {
+        assert.equal(entry.source.url, singleUrl);
+        assert.equal(entry.source.path, "skills/pdf");
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "sandboxTools": [
+    {
+      "sandboxExtensionId": "io.docker/sbx/fixture-agent",
+      "format": "docker-kit-v3",
+      "kind": "workload",
+      "name": "Fixture Agent",
+      "extensionName": "fixture-agent",
+      "description": "An agent to run in a sandbox",
+      "version": "1.0.0",
+      "source": {
+        "image": "docker.io/sbx/fixture-agent",
+        "tag": "latest",
+        "digest": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1",
+        "pinned": false
+      },
+      "contentHash": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1",
+      "latestHash": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "91b78b921f6d",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "91b78b921f6d",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    },
+    {
+      "sandboxExtensionId": "io.github.fixture-acme/enclave-extensions/tools/node",
+      "kind": "sandbox",
+      "name": "Node.js",
+      "extensionName": "node",
+      "description": "Node.js runtime",
+      "source": {
+        "url": "https://github.com/fixture-acme/enclave-extensions.git",
+        "path": "tools/node",
+        "ref": "v1",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true
+      },
+      "contentHash": "8992863f794c",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "enclave"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "18a1349f7747f8b94513db8bddec0e5f1e08a448",
+      "latestHash": "912967a2b3da"
+    }
+  ]
+}

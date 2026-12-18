@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "sandboxFeatures": [
+    {
+      "sandboxExtensionId": "io.docker/sbx/fixture-mixin",
+      "format": "docker-kit-v3",
+      "kind": "mixin",
+      "name": "fixture-mixin",
+      "extensionName": "fixture-mixin",
+      "description": "Adds a tool to an agent's sandbox",
+      "requires": [
+        "claude",
+        "other"
+      ],
+      "source": {
+        "image": "docker.io/sbx/fixture-mixin",
+        "tag": "latest",
+        "digest": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441",
+        "pinned": false
+      },
+      "contentHash": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441",
+      "latestHash": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "5dce704483cf",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "5dce704483cf",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    },
+    {
+      "sandboxExtensionId": "io.github.fixture-acme/enclave-extensions/features/gh",
+      "kind": "mixin",
+      "name": "gh",
+      "extensionName": "gh",
+      "description": "GitHub CLI",
+      "source": {
+        "url": "https://github.com/fixture-acme/enclave-extensions.git",
+        "path": "features/gh",
+        "ref": "v1",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true
+      },
+      "contentHash": "7bdcd05e90ee",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "enclave"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "18a1349f7747f8b94513db8bddec0e5f1e08a448",
+      "latestHash": "7bdcd05e90ee"
+    }
+  ]
+}

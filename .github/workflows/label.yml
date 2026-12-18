@@ -1,0 +1,29 @@
+name: Label
+
+# pull_request rather than pull_request_target, which GitHub's default policy
+# blocks in public repositories since December 2026. The cost: a PR from a
+# fork, or from Dependabot, gets a read-only token and no label, so those are
+# skipped.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # issues: write lets the action create the label the first time
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Label consolidation changes
+        uses: actions/labeler@v7
+        with:
+          sync-labels: true

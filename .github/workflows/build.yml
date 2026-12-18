@@ -40,6 +40,31 @@ jobs:
       - name: Check
         run: npm run check
 
+      - name: Report consolidation output changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SNAPSHOT: fixtures/consolidation/expected/
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          if git diff --quiet "$BASE_SHA" HEAD -- "$SNAPSHOT"; then
+            echo "No changes in the consolidation snapshot." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::notice title=Consolidation output changes::This PR changes what consolidation publishes. Review the changes to $SNAPSHOT and the PR description's Consolidation output changes section."
+          {
+            echo "## Consolidation output changes"
+            echo
+            echo "This PR changes what consolidation publishes, so it needs a careful review. Changed snapshot files:"
+            echo
+            echo "| File | Lines added | Lines removed |"
+            echo "| --- | --- | --- |"
+            git diff --numstat "$BASE_SHA" HEAD -- "$SNAPSHOT" |
+              while read -r added removed file; do
+                echo "| \`${file#"$SNAPSHOT"}\` | $added | $removed |"
+              done
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Consolidate
         run: npm run consolidate
         env:

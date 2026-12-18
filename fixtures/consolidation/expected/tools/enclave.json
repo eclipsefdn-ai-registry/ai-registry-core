@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "mcp": [],
+  "skills": [],
+  "plugins": [],
+  "agents": [],
+  "sandboxTools": [
+    {
+      "sandboxExtensionId": "io.github.fixture-acme/enclave-extensions/tools/node",
+      "kind": "sandbox",
+      "name": "Node.js",
+      "extensionName": "node",
+      "description": "Node.js runtime",
+      "source": {
+        "url": "https://github.com/fixture-acme/enclave-extensions.git",
+        "path": "tools/node",
+        "ref": "v1",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true
+      },
+      "contentHash": "8992863f794c",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "enclave"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "18a1349f7747f8b94513db8bddec0e5f1e08a448",
+      "latestHash": "912967a2b3da"
+    }
+  ],
+  "sandboxFeatures": [
+    {
+      "sandboxExtensionId": "io.github.fixture-acme/enclave-extensions/features/gh",
+      "kind": "mixin",
+      "name": "gh",
+      "extensionName": "gh",
+      "description": "GitHub CLI",
+      "source": {
+        "url": "https://github.com/fixture-acme/enclave-extensions.git",
+        "path": "features/gh",
+        "ref": "v1",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true
+      },
+      "contentHash": "7bdcd05e90ee",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "enclave"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "18a1349f7747f8b94513db8bddec0e5f1e08a448",
+      "latestHash": "7bdcd05e90ee"
+    }
+  ]
+}

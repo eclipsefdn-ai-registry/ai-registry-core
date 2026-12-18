@@ -1,0 +1,972 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "organizations": [
+    {
+      "id": "alpha",
+      "name": "Alpha",
+      "description": "An organization with tools",
+      "website": "https://alpha.fixture.example",
+      "color": "#123456"
+    },
+    {
+      "id": "beta",
+      "name": "Beta",
+      "description": "An organization that trusts alpha",
+      "website": "https://beta.fixture.example"
+    },
+    {
+      "id": "gamma",
+      "name": "Gamma",
+      "description": "An inferred organization",
+      "website": "https://gamma.fixture.example",
+      "inferred": true
+    }
+  ],
+  "tools": [
+    {
+      "id": "theia-ide",
+      "name": "Theia IDE",
+      "organizationId": "alpha",
+      "skillInstallUrlPrefix": "theia://install-skill?id=",
+      "mcpInstallUrlPrefix": "theia://install-mcp?id=",
+      "pluginInstallUrlPrefix": "theia://install-plugin?id=",
+      "agentInstallUrlPrefix": "theia://install-agent?id="
+    },
+    {
+      "id": "enclave",
+      "name": "Enclave",
+      "organizationId": "alpha"
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "organizationId": "beta"
+    }
+  ],
+  "mcp": [
+    {
+      "serverId": "io.github.fixture-acme/old-weather",
+      "name": "old-weather",
+      "description": "Old weather forecasts",
+      "mcpRegistryVerified": true,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "5bbe564e7eef",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "5bbe564e7eef",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestVersion": "0.9.0",
+      "mcpRegistry": {
+        "status": "deprecated",
+        "message": "Use io.github.fixture-acme/weather"
+      }
+    },
+    {
+      "serverId": "io.github.fixture-acme/private",
+      "name": "Private",
+      "description": "An unlisted server",
+      "mcpRegistryVerified": false,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "479e4fd0e46f",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "config": {
+                "servers": {
+                  "private": {
+                    "command": "npx",
+                    "args": [
+                      "-y",
+                      "@acme/private",
+                      "<workspace>"
+                    ],
+                    "env": {
+                      "PRIVATE_KEY": "<PRIVATE_KEY>"
+                    }
+                  }
+                }
+              },
+              "installUrl": "theia://install-mcp?id=io.github.fixture-acme/private"
+            }
+          ],
+          "metadata": {
+            "name": "Private",
+            "description": "An unlisted server"
+          },
+          "genericConfig": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@acme/private",
+              "<workspace>"
+            ],
+            "env": {
+              "PRIVATE_KEY": "${PRIVATE_KEY}"
+            }
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "479e4fd0e46f",
+          "installConfigs": [
+            {
+              "tool": "kiro",
+              "config": {
+                "mcpServers": {
+                  "private": {
+                    "command": "npx",
+                    "args": [
+                      "-y",
+                      "@acme/private",
+                      "<workspace>"
+                    ],
+                    "env": {
+                      "PRIVATE_KEY": "${PRIVATE_KEY}"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    },
+    {
+      "serverId": "io.github.fixture-acme/removed",
+      "name": "removed",
+      "description": "Removed server",
+      "mcpRegistryVerified": false,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "60d758ea63cd",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "60d758ea63cd",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestVersion": "0.1.0",
+      "mcpRegistry": {
+        "status": "deleted",
+        "message": "Removed for a policy violation"
+      }
+    },
+    {
+      "serverId": "io.github.fixture-acme/weather",
+      "name": "weather",
+      "description": "Weather forecasts",
+      "mcpRegistryVerified": true,
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "fe7b81d1f3df",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "config": {
+                "servers": {
+                  "weather": {
+                    "serverUrl": "https://mcp.fixture.example/weather",
+                    "serverAuthToken": "<WEATHER_TOKEN>"
+                  }
+                }
+              },
+              "installUrl": "theia://install-mcp?id=io.github.fixture-acme/weather",
+              "instructions": "WEATHER_TOKEN is an API token from the weather dashboard."
+            }
+          ],
+          "version": "1.0.0",
+          "selfPublished": true,
+          "genericConfig": {
+            "type": "streamable-http",
+            "url": "https://mcp.fixture.example/weather",
+            "headers": {
+              "Authorization": "Bearer ${WEATHER_TOKEN}"
+            },
+            "notes": "WEATHER_TOKEN is an API token from the weather dashboard."
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-02-01",
+          "configHash": "868ea17f998f",
+          "installConfigs": [
+            {
+              "tool": "kiro",
+              "config": {
+                "mcpServers": {
+                  "weather": {
+                    "url": "https://mcp.fixture.example/weather",
+                    "headers": {
+                      "Authorization": "Bearer ${WEATHER_TOKEN}"
+                    }
+                  }
+                }
+              },
+              "instructions": "WEATHER_TOKEN is an API token from the weather dashboard."
+            }
+          ]
+        }
+      ],
+      "latestVersion": "1.2.0",
+      "mcpRegistry": {
+        "status": "active"
+      },
+      "publisherClaimedBy": "alpha"
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "io.github.fixture-acme/docs",
+      "name": "docs",
+      "description": "Write documentation",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/docs",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false
+      },
+      "contentHash": "30d3ab93771d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "30d3ab93771d"
+    },
+    {
+      "skillId": "io.github.fixture-acme/docs-next",
+      "name": "docs",
+      "description": "Write and review documentation",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/docs",
+        "ref": "next",
+        "commit": "d5d5983dd64dcfecfe7a87e48407fc2a33aa6b35",
+        "pinned": false
+      },
+      "contentHash": "a2b678aa3a37",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "f73615bdfb91",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "f73615bdfb91",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "d5d5983dd64dcfecfe7a87e48407fc2a33aa6b35",
+      "latestHash": "a2b678aa3a37"
+    },
+    {
+      "skillId": "io.github.fixture-acme/pdf",
+      "name": "pdf",
+      "description": "Fill in and flatten PDF forms",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/pdf",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false
+      },
+      "contentHash": "201ffe5e6024",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "7797c054bf2e",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-skill?id=io.github.fixture-acme/pdf"
+            }
+          ]
+        },
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "f24faa1d8374",
+          "installConfigs": []
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "201ffe5e6024"
+    },
+    {
+      "skillId": "io.github.fixture-acme/pdf-commit",
+      "name": "pdf",
+      "description": "Fill in PDF forms",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/pdf",
+        "ref": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "64def91aebcd",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "eafba6be66d2",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "eafba6be66d2",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "201ffe5e6024"
+    },
+    {
+      "skillId": "io.github.fixture-acme/pdf-tag",
+      "name": "pdf",
+      "description": "Fill in PDF forms",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/pdf",
+        "ref": "v1.0",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "64def91aebcd",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "1526246ffca9",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "1526246ffca9",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "201ffe5e6024"
+    },
+    {
+      "skillId": "io.github.fixture-acme/xlsx",
+      "name": "xlsx",
+      "description": "Edit spreadsheets",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/xlsx",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false
+      },
+      "contentHash": "527b9fe13b4d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "527b9fe13b4d"
+    },
+    {
+      "skillId": "io.github.fixture-office/docs",
+      "name": "docs",
+      "description": "Write documentation",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/docs",
+        "ref": "v1.0",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "30d3ab93771d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "30d3ab93771d"
+    },
+    {
+      "skillId": "io.github.fixture-office/xlsx",
+      "name": "xlsx",
+      "description": "Edit spreadsheets",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/xlsx",
+        "ref": "v1.0",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "527b9fe13b4d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "527b9fe13b4d"
+    }
+  ],
+  "plugins": [
+    {
+      "pluginId": "io.github.fixture-acme/agent-plugin",
+      "name": "agent-plugin",
+      "description": "Reviews code",
+      "source": {
+        "url": "https://github.com/fixture-acme/agent-plugin.git",
+        "ref": "v2.0",
+        "commit": "32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+        "pinned": true
+      },
+      "contentHash": "3eed9a5110b2",
+      "containedSkills": [
+        {
+          "name": "review",
+          "description": "Review a change",
+          "path": "skills/review"
+        }
+      ],
+      "containedMcpServers": [
+        {
+          "name": "cache",
+          "transport": "stdio",
+          "usesPluginData": true
+        },
+        {
+          "name": "search",
+          "transport": "streamable-http"
+        }
+      ],
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "ced19381f3fb",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-plugin?id=io.github.fixture-acme/agent-plugin"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "ced19381f3fb",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "version": "2.0.0",
+      "author": "Acme",
+      "homepage": "https://acme.fixture.example/agent-plugin",
+      "keywords": [
+        "review",
+        "lint"
+      ],
+      "isAgentPlugin": true,
+      "marketplaceFiles": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "marketplaceName": "acme-codex",
+          "entryName": "agent-plugin"
+        },
+        {
+          "path": ".claude-plugin/marketplace.json",
+          "marketplaceName": "acme-claude",
+          "entryName": "agent-plugin"
+        },
+        {
+          "path": ".github/plugin/marketplace.json",
+          "marketplaceName": "acme-vscode",
+          "pluginRoot": "./plugins",
+          "entryName": "agent-plugin"
+        }
+      ],
+      "mcpConfigFiles": [
+        ".mcp.json"
+      ],
+      "latestCommit": "32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+      "latestHash": "3eed9a5110b2",
+      "publishedMarketplaces": [
+        {
+          "orgId": "alpha",
+          "marketplaceName": "ai-registry-alpha",
+          "entryName": "io.github.fixture-acme.agent-plugin"
+        },
+        {
+          "orgId": "beta",
+          "marketplaceName": "ai-registry-beta",
+          "entryName": "io.github.fixture-acme.agent-plugin"
+        }
+      ]
+    },
+    {
+      "pluginId": "io.github.fixture-acme/formatter",
+      "name": "formatter",
+      "description": "Formats code",
+      "source": {
+        "url": "https://github.com/fixture-acme/marketplace.git",
+        "path": "plugins/formatter",
+        "commit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+        "pinned": false
+      },
+      "contentHash": "373f505cf149",
+      "containedSkills": [],
+      "containedMcpServers": [],
+      "approvals": [
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "d489c5b44bcf",
+          "installConfigs": [],
+          "sourcedFrom": {
+            "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+            "format": "codex"
+          }
+        }
+      ],
+      "isAgentPlugin": true,
+      "marketplaceFiles": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "marketplaceName": "acme-marketplace",
+          "entryName": "formatter"
+        }
+      ],
+      "mcpConfigFiles": [],
+      "latestCommit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+      "latestHash": "373f505cf149",
+      "publishedMarketplaces": [
+        {
+          "orgId": "gamma",
+          "marketplaceName": "ai-registry-gamma",
+          "entryName": "io.github.fixture-acme.formatter"
+        }
+      ]
+    },
+    {
+      "pluginId": "io.github.fixture-acme/legacy-plugin",
+      "name": "legacy-plugin",
+      "description": "An older plugin",
+      "source": {
+        "url": "https://github.com/fixture-acme/legacy-plugin.git",
+        "commit": "db924e129f0aa0f5d49004b9dbe0839c0b8c9908",
+        "pinned": false
+      },
+      "contentHash": "48199333aff9",
+      "containedSkills": [],
+      "containedMcpServers": [],
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "986a869b31f9",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "5522f5521236",
+          "installConfigs": [],
+          "sourcedFrom": {
+            "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+            "format": "codex"
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "986a869b31f9",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "isAgentPlugin": false,
+      "agentPluginIssues": [
+        "plugin.json has no \"$schema\", so it names no Agent Plugins version"
+      ],
+      "marketplaceFiles": [],
+      "mcpConfigFiles": [
+        ".claude-plugin/plugin.json"
+      ],
+      "latestCommit": "db924e129f0aa0f5d49004b9dbe0839c0b8c9908",
+      "latestHash": "48199333aff9",
+      "publishedMarketplaces": [
+        {
+          "orgId": "alpha",
+          "marketplaceName": "ai-registry-alpha",
+          "entryName": "io.github.fixture-acme.legacy-plugin"
+        },
+        {
+          "orgId": "beta",
+          "marketplaceName": "ai-registry-beta",
+          "entryName": "io.github.fixture-acme.legacy-plugin"
+        },
+        {
+          "orgId": "gamma",
+          "marketplaceName": "ai-registry-gamma",
+          "entryName": "io.github.fixture-acme.legacy-plugin"
+        }
+      ]
+    },
+    {
+      "pluginId": "io.github.fixture-acme/linter",
+      "name": "linter",
+      "description": "Lints code",
+      "source": {
+        "url": "https://github.com/fixture-acme/marketplace.git",
+        "path": "plugins/linter",
+        "commit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+        "pinned": false
+      },
+      "contentHash": "20730308eb29",
+      "containedSkills": [],
+      "containedMcpServers": [],
+      "approvals": [
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "ad5b0af5a7a0",
+          "installConfigs": [],
+          "sourcedFrom": {
+            "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+            "format": "codex"
+          }
+        }
+      ],
+      "isAgentPlugin": false,
+      "agentPluginIssues": [
+        "plugin.json has no \"$schema\", so it names no Agent Plugins version"
+      ],
+      "marketplaceFiles": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "marketplaceName": "acme-marketplace",
+          "entryName": "linter"
+        }
+      ],
+      "mcpConfigFiles": [],
+      "latestCommit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+      "latestHash": "20730308eb29",
+      "publishedMarketplaces": [
+        {
+          "orgId": "gamma",
+          "marketplaceName": "ai-registry-gamma",
+          "entryName": "io.github.fixture-acme.linter"
+        }
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "agentId": "io.github.fixture-acme/weather-agent",
+      "name": "Weather Agent",
+      "description": "Answers weather questions",
+      "source": {
+        "url": "https://agents.fixture.example/weather/card.json"
+      },
+      "contentHash": "a92fd6440d65",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "15bc05200361",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-agent?id=io.github.fixture-acme/weather-agent"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "15bc05200361",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    }
+  ],
+  "sandboxTools": [
+    {
+      "sandboxExtensionId": "io.docker/sbx/fixture-agent",
+      "format": "docker-kit-v3",
+      "kind": "workload",
+      "name": "Fixture Agent",
+      "extensionName": "fixture-agent",
+      "description": "An agent to run in a sandbox",
+      "version": "1.0.0",
+      "source": {
+        "image": "docker.io/sbx/fixture-agent",
+        "tag": "latest",
+        "digest": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1",
+        "pinned": false
+      },
+      "contentHash": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1",
+      "latestHash": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "91b78b921f6d",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "91b78b921f6d",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    },
+    {
+      "sandboxExtensionId": "io.github.fixture-acme/enclave-extensions/tools/node",
+      "kind": "sandbox",
+      "name": "Node.js",
+      "extensionName": "node",
+      "description": "Node.js runtime",
+      "source": {
+        "url": "https://github.com/fixture-acme/enclave-extensions.git",
+        "path": "tools/node",
+        "ref": "v1",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true
+      },
+      "contentHash": "8992863f794c",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "enclave"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "18a1349f7747f8b94513db8bddec0e5f1e08a448",
+      "latestHash": "912967a2b3da"
+    }
+  ],
+  "sandboxFeatures": [
+    {
+      "sandboxExtensionId": "io.docker/sbx/fixture-mixin",
+      "format": "docker-kit-v3",
+      "kind": "mixin",
+      "name": "fixture-mixin",
+      "extensionName": "fixture-mixin",
+      "description": "Adds a tool to an agent's sandbox",
+      "requires": [
+        "claude",
+        "other"
+      ],
+      "source": {
+        "image": "docker.io/sbx/fixture-mixin",
+        "tag": "latest",
+        "digest": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441",
+        "pinned": false
+      },
+      "contentHash": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441",
+      "latestHash": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "5dce704483cf",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "5dce704483cf",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ]
+    },
+    {
+      "sandboxExtensionId": "io.github.fixture-acme/enclave-extensions/features/gh",
+      "kind": "mixin",
+      "name": "gh",
+      "extensionName": "gh",
+      "description": "GitHub CLI",
+      "source": {
+        "url": "https://github.com/fixture-acme/enclave-extensions.git",
+        "path": "features/gh",
+        "ref": "v1",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true
+      },
+      "contentHash": "7bdcd05e90ee",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "enclave"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6dafd539d583",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "18a1349f7747f8b94513db8bddec0e5f1e08a448",
+      "latestHash": "7bdcd05e90ee"
+    }
+  ]
+}

@@ -1,4 +1,19 @@
 import { Link } from "react-router-dom";
+import { GitHubIcon, LinkedInIcon, XIcon } from "./BrandIcons";
+
+const SOCIAL_LINKS = [
+  {
+    label: "AI Registry on LinkedIn",
+    href: "https://www.linkedin.com/company/eclipse-ai-registry",
+    Icon: LinkedInIcon,
+  },
+  { label: "AI Registry on X", href: "https://x.com/AI_Registry", Icon: XIcon },
+  {
+    label: "AI Registry on GitHub",
+    href: "https://github.com/eclipsefdn-ai-registry/ai-registry-core",
+    Icon: GitHubIcon,
+  },
+];
 
 export function Footer() {
   return (
@@ -10,7 +25,7 @@ export function Footer() {
             alt="AI Registry"
             className="h-6"
           />
-          <div className="flex items-center gap-6 text-sm text-muted-foreground">
+          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-sm text-muted-foreground [&>*]:whitespace-nowrap">
             <a
               href="https://status.ai.open-vsx.org/"
               target="_blank"
@@ -67,7 +82,7 @@ export function Footer() {
             </a>
           </div>
         </div>
-        <div className="mt-8 pt-8 border-t border-border text-center text-sm text-muted-foreground">
+        <div className="mt-8 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4 text-center text-sm text-muted-foreground">
           <p>
             Copyright &copy; {new Date().getFullYear()}{" "}
             <a
@@ -80,6 +95,21 @@ export function Footer() {
             </a>
             . All Rights Reserved.
           </p>
+          <div className="flex items-center gap-4">
+            {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
+                className="hover:text-foreground transition-colors"
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

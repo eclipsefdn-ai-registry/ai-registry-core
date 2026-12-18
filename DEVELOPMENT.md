@@ -37,6 +37,9 @@ npm run validate-vendor -- /path/to/vendor-repo
 # Consolidate all vendor repos (outputs to dist/api/v1/)
 npm run consolidate
 
+# Check the consolidation snapshot, or regenerate it with --update
+npm run consolidate:fixtures -- --update
+
 # Report approvals whose pinned source has changed, grouped by vendor repo
 # (reads dist/api/v1/all.json, or another path, or a published feed's URL)
 npm run check-updates -- https://ai.open-vsx.org/api/v1/all.json
@@ -63,6 +66,15 @@ npm test
 
 Trust-derived and marketplace-derived approvals are left out, because neither has an approval file of its own to change. MCP servers and agents are left out too: an MCP approval's `version` is informational, and an agent records nothing about what was approved.
 
+### Consolidation snapshot
+
+A PR that changes what consolidation publishes needs a careful review, and the consolidation snapshot makes such a PR visible. `src/consolidation-fixtures.ts` defines a made-up world: three organizations, the git repositories their approvals name (built locally with fixed commit dates, so every SHA is stable), and canned responses for the MCP registry, agent cards and Docker Hub. Consolidating it never touches the network, so its output changes only when the code does. That output, every file consolidation writes, is committed under `fixtures/consolidation/expected/`.
+
+- `npm run check` includes a test that consolidates the fixture world and fails when the result differs from the snapshot. To fix it, run `npm run consolidate:fixtures -- --update` and commit the result. Never edit the snapshot by hand.
+- A change to the published output therefore shows up in the PR as a diff of `fixtures/consolidation/expected/`. The `Label` workflow adds the `changes-consolidation` label, and the `build` job adds a notice and a summary listing the changed files. Neither fails the PR.
+- Fill in the **Consolidation output changes** section, under **Breaking changes** in the PR template: what changes in the published feed, why, and whether its clients need to follow. Leave it empty when the snapshot doesn't change. If clients have to follow, also tick the section's box.
+- The snapshot only covers what the fixture world exercises. A change to a case it doesn't cover adds that case to `src/consolidation-fixtures.ts`.
+
 ### Local development
 
 `npm run dev` consolidates from local sibling vendor repos (defaults to `LOCAL_VENDORS_DIR=..`) and starts the Vite dev server. To use a different path:
@@ -81,9 +93,10 @@ LOCAL_VENDORS_DIR=/path/to/parent/dir npm run dev
 
 ## GitHub Actions
 
-| Workflow    | Trigger                                        | Purpose                                                               |
-| ----------- | ---------------------------------------------- | --------------------------------------------------------------------- |
-| `build.yml` | Push / PR to main, vendor dispatch, daily cron | Check + consolidate + build website. Deploys to GitHub Pages on main. |
+| Workflow    | Trigger                                        | Purpose                                                                                                                               |
+| ----------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `build.yml` | Push / PR to main, vendor dispatch, daily cron | Check + consolidate + build website. Deploys to GitHub Pages on main. On a PR, reports consolidation snapshot changes as a notice.    |
+| `label.yml` | PR to main                                     | Labels a PR `changes-consolidation` when it changes the consolidation snapshot (skipped for forks and Dependabot, whose token can't). |
 
 ### Jenkins deployment
 

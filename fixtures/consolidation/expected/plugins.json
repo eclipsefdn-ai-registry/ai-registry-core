@@ -1,0 +1,262 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "plugins": [
+    {
+      "pluginId": "io.github.fixture-acme/agent-plugin",
+      "name": "agent-plugin",
+      "description": "Reviews code",
+      "source": {
+        "url": "https://github.com/fixture-acme/agent-plugin.git",
+        "ref": "v2.0",
+        "commit": "32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+        "pinned": true
+      },
+      "contentHash": "3eed9a5110b2",
+      "containedSkills": [
+        {
+          "name": "review",
+          "description": "Review a change",
+          "path": "skills/review"
+        }
+      ],
+      "containedMcpServers": [
+        {
+          "name": "cache",
+          "transport": "stdio",
+          "usesPluginData": true
+        },
+        {
+          "name": "search",
+          "transport": "streamable-http"
+        }
+      ],
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "ced19381f3fb",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-plugin?id=io.github.fixture-acme/agent-plugin"
+            }
+          ]
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "ced19381f3fb",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "version": "2.0.0",
+      "author": "Acme",
+      "homepage": "https://acme.fixture.example/agent-plugin",
+      "keywords": [
+        "review",
+        "lint"
+      ],
+      "isAgentPlugin": true,
+      "marketplaceFiles": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "marketplaceName": "acme-codex",
+          "entryName": "agent-plugin"
+        },
+        {
+          "path": ".claude-plugin/marketplace.json",
+          "marketplaceName": "acme-claude",
+          "entryName": "agent-plugin"
+        },
+        {
+          "path": ".github/plugin/marketplace.json",
+          "marketplaceName": "acme-vscode",
+          "pluginRoot": "./plugins",
+          "entryName": "agent-plugin"
+        }
+      ],
+      "mcpConfigFiles": [
+        ".mcp.json"
+      ],
+      "latestCommit": "32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+      "latestHash": "3eed9a5110b2",
+      "publishedMarketplaces": [
+        {
+          "orgId": "alpha",
+          "marketplaceName": "ai-registry-alpha",
+          "entryName": "io.github.fixture-acme.agent-plugin"
+        },
+        {
+          "orgId": "beta",
+          "marketplaceName": "ai-registry-beta",
+          "entryName": "io.github.fixture-acme.agent-plugin"
+        }
+      ]
+    },
+    {
+      "pluginId": "io.github.fixture-acme/formatter",
+      "name": "formatter",
+      "description": "Formats code",
+      "source": {
+        "url": "https://github.com/fixture-acme/marketplace.git",
+        "path": "plugins/formatter",
+        "commit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+        "pinned": false
+      },
+      "contentHash": "373f505cf149",
+      "containedSkills": [],
+      "containedMcpServers": [],
+      "approvals": [
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "d489c5b44bcf",
+          "installConfigs": [],
+          "sourcedFrom": {
+            "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+            "format": "codex"
+          }
+        }
+      ],
+      "isAgentPlugin": true,
+      "marketplaceFiles": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "marketplaceName": "acme-marketplace",
+          "entryName": "formatter"
+        }
+      ],
+      "mcpConfigFiles": [],
+      "latestCommit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+      "latestHash": "373f505cf149",
+      "publishedMarketplaces": [
+        {
+          "orgId": "gamma",
+          "marketplaceName": "ai-registry-gamma",
+          "entryName": "io.github.fixture-acme.formatter"
+        }
+      ]
+    },
+    {
+      "pluginId": "io.github.fixture-acme/legacy-plugin",
+      "name": "legacy-plugin",
+      "description": "An older plugin",
+      "source": {
+        "url": "https://github.com/fixture-acme/legacy-plugin.git",
+        "commit": "db924e129f0aa0f5d49004b9dbe0839c0b8c9908",
+        "pinned": false
+      },
+      "contentHash": "48199333aff9",
+      "containedSkills": [],
+      "containedMcpServers": [],
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "986a869b31f9",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "5522f5521236",
+          "installConfigs": [],
+          "sourcedFrom": {
+            "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+            "format": "codex"
+          }
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "986a869b31f9",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "isAgentPlugin": false,
+      "agentPluginIssues": [
+        "plugin.json has no \"$schema\", so it names no Agent Plugins version"
+      ],
+      "marketplaceFiles": [],
+      "mcpConfigFiles": [
+        ".claude-plugin/plugin.json"
+      ],
+      "latestCommit": "db924e129f0aa0f5d49004b9dbe0839c0b8c9908",
+      "latestHash": "48199333aff9",
+      "publishedMarketplaces": [
+        {
+          "orgId": "alpha",
+          "marketplaceName": "ai-registry-alpha",
+          "entryName": "io.github.fixture-acme.legacy-plugin"
+        },
+        {
+          "orgId": "beta",
+          "marketplaceName": "ai-registry-beta",
+          "entryName": "io.github.fixture-acme.legacy-plugin"
+        },
+        {
+          "orgId": "gamma",
+          "marketplaceName": "ai-registry-gamma",
+          "entryName": "io.github.fixture-acme.legacy-plugin"
+        }
+      ]
+    },
+    {
+      "pluginId": "io.github.fixture-acme/linter",
+      "name": "linter",
+      "description": "Lints code",
+      "source": {
+        "url": "https://github.com/fixture-acme/marketplace.git",
+        "path": "plugins/linter",
+        "commit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+        "pinned": false
+      },
+      "contentHash": "20730308eb29",
+      "containedSkills": [],
+      "containedMcpServers": [],
+      "approvals": [
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "ad5b0af5a7a0",
+          "installConfigs": [],
+          "sourcedFrom": {
+            "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+            "format": "codex"
+          }
+        }
+      ],
+      "isAgentPlugin": false,
+      "agentPluginIssues": [
+        "plugin.json has no \"$schema\", so it names no Agent Plugins version"
+      ],
+      "marketplaceFiles": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "marketplaceName": "acme-marketplace",
+          "entryName": "linter"
+        }
+      ],
+      "mcpConfigFiles": [],
+      "latestCommit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+      "latestHash": "20730308eb29",
+      "publishedMarketplaces": [
+        {
+          "orgId": "gamma",
+          "marketplaceName": "ai-registry-gamma",
+          "entryName": "io.github.fixture-acme.linter"
+        }
+      ]
+    }
+  ]
+}

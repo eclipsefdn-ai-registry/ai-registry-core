@@ -1,0 +1,63 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ai-registry-alpha",
+  "description": "Agent Plugins approved by Alpha in the Eclipse AI Registry.",
+  "owner": {
+    "name": "Eclipse Foundation",
+    "url": "https://ai.open-vsx.org/"
+  },
+  "plugins": [
+    {
+      "name": "io.github.fixture-acme.agent-plugin",
+      "displayName": "agent-plugin",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/fixture-acme/agent-plugin.git",
+        "ref": "v2.0",
+        "sha": "32dce8c298ad2f7b6b544e3f282b62917f9ac505"
+      },
+      "metadata": {
+        "pluginId": "io.github.fixture-acme/agent-plugin",
+        "registryUrl": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Fagent-plugin",
+        "contentHash": "3eed9a5110b2",
+        "approvals": [
+          {
+            "organizationId": "alpha",
+            "date": "2026-01-10"
+          }
+        ]
+      },
+      "description": "Reviews code",
+      "version": "2.0.0",
+      "author": {
+        "name": "Acme"
+      },
+      "homepage": "https://acme.fixture.example/agent-plugin",
+      "keywords": [
+        "review",
+        "lint"
+      ]
+    },
+    {
+      "name": "io.github.fixture-acme.legacy-plugin",
+      "displayName": "legacy-plugin",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/fixture-acme/legacy-plugin.git",
+        "sha": "db924e129f0aa0f5d49004b9dbe0839c0b8c9908"
+      },
+      "metadata": {
+        "pluginId": "io.github.fixture-acme/legacy-plugin",
+        "registryUrl": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Flegacy-plugin",
+        "contentHash": "48199333aff9",
+        "approvals": [
+          {
+            "organizationId": "alpha",
+            "date": "2026-01-10"
+          }
+        ]
+      },
+      "description": "An older plugin"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "organizations": [
+    {
+      "id": "alpha",
+      "name": "Alpha",
+      "description": "An organization with tools",
+      "website": "https://alpha.fixture.example",
+      "color": "#123456"
+    },
+    {
+      "id": "beta",
+      "name": "Beta",
+      "description": "An organization that trusts alpha",
+      "website": "https://beta.fixture.example"
+    },
+    {
+      "id": "gamma",
+      "name": "Gamma",
+      "description": "An inferred organization",
+      "website": "https://gamma.fixture.example",
+      "inferred": true
+    }
+  ],
+  "tools": [
+    {
+      "id": "theia-ide",
+      "name": "Theia IDE",
+      "organizationId": "alpha",
+      "skillInstallUrlPrefix": "theia://install-skill?id=",
+      "mcpInstallUrlPrefix": "theia://install-mcp?id=",
+      "pluginInstallUrlPrefix": "theia://install-plugin?id=",
+      "agentInstallUrlPrefix": "theia://install-agent?id="
+    },
+    {
+      "id": "enclave",
+      "name": "Enclave",
+      "organizationId": "alpha"
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "organizationId": "beta"
+    }
+  ]
+}

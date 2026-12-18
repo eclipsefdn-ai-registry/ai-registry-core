@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import fs, { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -1748,6 +1749,37 @@ describe("readApprovalDir", () => {
         assert.equal(result.entries[0].data.agentId, "io.example/my-agent");
       }
     } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  it("reads files in name order, not the order the filesystem lists them in", () => {
+    const dir = mkdtempSync(join(tmpdir(), "approval-dir-"));
+    mkdirSync(join(dir, "skills"));
+    const names = [
+      "io.example.json",
+      "io.example--pdf.json",
+      "io.example--b.json",
+      "io.example--a.json",
+      "io.example--z.json",
+    ];
+    for (const name of names) {
+      writeFileSync(join(dir, "skills", name), "{}");
+    }
+    const listed = fs.readdirSync;
+    fs.readdirSync = ((path: string) =>
+      listed(path).reverse()) as unknown as typeof listed;
+    syncBuiltinESMExports();
+    try {
+      const result = readApprovalDir(dir, "skills");
+      assert.ok("entries" in result);
+      assert.deepEqual(
+        result.entries.map((e) => e.file),
+        [...names].sort(),
+      );
+    } finally {
+      fs.readdirSync = listed;
+      syncBuiltinESMExports();
       rmSync(dir, { recursive: true });
     }
   });

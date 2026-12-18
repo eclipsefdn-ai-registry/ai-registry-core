@@ -1,0 +1,3 @@
+# The consolidation snapshot is compared byte for byte with what consolidation
+# writes, which is LF: a CRLF checkout (core.autocrlf on Windows) would fail it.
+fixtures/consolidation/expected/** text eol=lf

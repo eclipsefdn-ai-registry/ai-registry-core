@@ -1,0 +1,91 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ai-registry-gamma",
+  "description": "Agent Plugins listed for Gamma in the Eclipse AI Registry, inferred from Gamma's own published sources. This is not an approval by Gamma.",
+  "owner": {
+    "name": "Eclipse Foundation",
+    "url": "https://ai.open-vsx.org/"
+  },
+  "plugins": [
+    {
+      "name": "io.github.fixture-acme.formatter",
+      "displayName": "formatter",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/fixture-acme/marketplace.git",
+        "path": "plugins/formatter",
+        "sha": "534b5d157a73c093009b1619b4d5c5edcc84ca15"
+      },
+      "metadata": {
+        "pluginId": "io.github.fixture-acme/formatter",
+        "registryUrl": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Fformatter",
+        "contentHash": "373f505cf149",
+        "approvals": [
+          {
+            "organizationId": "gamma",
+            "date": "2026-01-20",
+            "sourcedFrom": {
+              "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+              "format": "codex"
+            },
+            "inferred": true
+          }
+        ]
+      },
+      "description": "Formats code"
+    },
+    {
+      "name": "io.github.fixture-acme.legacy-plugin",
+      "displayName": "legacy-plugin",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/fixture-acme/legacy-plugin.git",
+        "sha": "db924e129f0aa0f5d49004b9dbe0839c0b8c9908"
+      },
+      "metadata": {
+        "pluginId": "io.github.fixture-acme/legacy-plugin",
+        "registryUrl": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Flegacy-plugin",
+        "contentHash": "48199333aff9",
+        "approvals": [
+          {
+            "organizationId": "gamma",
+            "date": "2026-01-20",
+            "sourcedFrom": {
+              "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+              "format": "codex"
+            },
+            "inferred": true
+          }
+        ]
+      },
+      "description": "An older plugin"
+    },
+    {
+      "name": "io.github.fixture-acme.linter",
+      "displayName": "linter",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/fixture-acme/marketplace.git",
+        "path": "plugins/linter",
+        "sha": "534b5d157a73c093009b1619b4d5c5edcc84ca15"
+      },
+      "metadata": {
+        "pluginId": "io.github.fixture-acme/linter",
+        "registryUrl": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Flinter",
+        "contentHash": "20730308eb29",
+        "approvals": [
+          {
+            "organizationId": "gamma",
+            "date": "2026-01-20",
+            "sourcedFrom": {
+              "marketplaceUrl": "https://github.com/fixture-acme/marketplace.git",
+              "format": "codex"
+            },
+            "inferred": true
+          }
+        ]
+      },
+      "description": "Lints code"
+    }
+  ]
+}

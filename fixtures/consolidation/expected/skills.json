@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "skills": [
+    {
+      "skillId": "io.github.fixture-acme/docs",
+      "name": "docs",
+      "description": "Write documentation",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/docs",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false
+      },
+      "contentHash": "30d3ab93771d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "30d3ab93771d"
+    },
+    {
+      "skillId": "io.github.fixture-acme/docs-next",
+      "name": "docs",
+      "description": "Write and review documentation",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/docs",
+        "ref": "next",
+        "commit": "d5d5983dd64dcfecfe7a87e48407fc2a33aa6b35",
+        "pinned": false
+      },
+      "contentHash": "a2b678aa3a37",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "f73615bdfb91",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "f73615bdfb91",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "d5d5983dd64dcfecfe7a87e48407fc2a33aa6b35",
+      "latestHash": "a2b678aa3a37"
+    },
+    {
+      "skillId": "io.github.fixture-acme/pdf",
+      "name": "pdf",
+      "description": "Fill in and flatten PDF forms",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/pdf",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false
+      },
+      "contentHash": "201ffe5e6024",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "7797c054bf2e",
+          "installConfigs": [
+            {
+              "tool": "theia-ide",
+              "installUrl": "theia://install-skill?id=io.github.fixture-acme/pdf"
+            }
+          ]
+        },
+        {
+          "organizationId": "gamma",
+          "date": "2026-01-20",
+          "configHash": "f24faa1d8374",
+          "installConfigs": []
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "201ffe5e6024"
+    },
+    {
+      "skillId": "io.github.fixture-acme/pdf-commit",
+      "name": "pdf",
+      "description": "Fill in PDF forms",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/pdf",
+        "ref": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "64def91aebcd",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "eafba6be66d2",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "eafba6be66d2",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "201ffe5e6024"
+    },
+    {
+      "skillId": "io.github.fixture-acme/pdf-tag",
+      "name": "pdf",
+      "description": "Fill in PDF forms",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/pdf",
+        "ref": "v1.0",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "64def91aebcd",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "1526246ffca9",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "1526246ffca9",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "201ffe5e6024"
+    },
+    {
+      "skillId": "io.github.fixture-acme/xlsx",
+      "name": "xlsx",
+      "description": "Edit spreadsheets",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/xlsx",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false
+      },
+      "contentHash": "527b9fe13b4d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "ab7ed03ea33c",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "527b9fe13b4d"
+    },
+    {
+      "skillId": "io.github.fixture-office/docs",
+      "name": "docs",
+      "description": "Write documentation",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/docs",
+        "ref": "v1.0",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "30d3ab93771d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "30d3ab93771d"
+    },
+    {
+      "skillId": "io.github.fixture-office/xlsx",
+      "name": "xlsx",
+      "description": "Edit spreadsheets",
+      "source": {
+        "url": "https://github.com/fixture-acme/skills.git",
+        "path": "skills/xlsx",
+        "ref": "v1.0",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true
+      },
+      "contentHash": "527b9fe13b4d",
+      "approvals": [
+        {
+          "organizationId": "alpha",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": []
+        },
+        {
+          "organizationId": "beta",
+          "date": "2026-01-10",
+          "configHash": "6fb156c61f72",
+          "installConfigs": [
+            {
+              "tool": "kiro"
+            }
+          ],
+          "viaTrust": "alpha"
+        }
+      ],
+      "latestCommit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+      "latestHash": "527b9fe13b4d"
+    }
+  ]
+}

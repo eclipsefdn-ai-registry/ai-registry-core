@@ -1,0 +1,3 @@
+changes-consolidation:
+  - changed-files:
+      - any-glob-to-any-file: fixtures/consolidation/expected/**
