@@ -412,7 +412,7 @@ Only the first needs a `tools` array; it is optional, and leaving it out is supp
 
 1. Request an organization repository by [opening an issue](https://github.com/eclipsefdn-ai-registry/ai-registry-core/issues) on this repo describing your organization and the artifacts you plan to approve
 2. We create a new repository for you from a template, with the structure above and CI (the [validate workflow](https://github.com/eclipsefdn-ai-registry/ai-registry-theia/blob/main/.github/workflows/validate.yml)) already set up — you only need to fill in your `organization.json` and add approval files in `mcp/`, `skills/`, `plugins/`, `agents/`, `marketplaces/`, and/or `sandbox-extensions/`
-3. Request registration by opening a PR on this repo that adds your entry to `vendors.json` (named for the registry's earlier vocabulary; it lists every participating organization, tools or not)
+3. Comment on your issue once that's done, and we register your organization by adding it to `vendors.json` (named for the registry's earlier vocabulary; it lists every participating organization, tools or not)
 
 ## API
 
