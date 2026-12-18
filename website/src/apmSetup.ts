@@ -1,3 +1,4 @@
+import { apmMarketplaceUrl } from "../../src/apm-urls.js";
 import type { Plugin } from "./types";
 
 /**
@@ -37,6 +38,8 @@ type ApmSetupPlugin = Pick<
  * `baseUrl` is the site's full base URL (see marketplaceCommand for why the
  * origin isn't enough). `files` is what `orgs/<id>.json` says was written.
  *
+ * The policy URL follows the current deployment. The marketplace source uses
+ * the canonical origin allowed by the generated policy, including on previews.
  * The marketplace and entry names come from the plugins'
  * `publishedMarketplaces` records, which consolidation reads off the files it
  * writes, so the snippet names an entry that exists.
@@ -74,7 +77,7 @@ export function apmSetup(
     ...(copilotTarget ? ["targets: [copilot]"] : []),
     "marketplaces:",
     `  - name: ${marketplaceName}`,
-    `    source: ${orgBase}/marketplace.json`,
+    `    source: ${apmMarketplaceUrl(orgId)}`,
     "dependencies:",
     "  apm:",
     `    - { name: ${entryName}, marketplace: ${marketplaceName} }`,
