@@ -201,5 +201,6 @@
   "agents": [],
   "sandboxTools": [],
   "sandboxFeatures": [],
-  "hasMarketplace": true
+  "hasMarketplace": true,
+  "hasApmPolicy": true
 }

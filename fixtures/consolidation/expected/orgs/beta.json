@@ -802,5 +802,6 @@
       "latestHash": "7bdcd05e90ee"
     }
   ],
-  "hasMarketplace": true
+  "hasMarketplace": true,
+  "hasApmPolicy": true
 }
