@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Once your request is accepted we create an organization repository for you from our template and give the people below write access. You then fill in `organization.json`, add your approvals and open a PR here that adds your repository to `vendors.json`. The [README](https://github.com/eclipsefdn-ai-registry/ai-registry-core#readme) describes the files.
+        Once your request is accepted we create an organization repository for you from our template and give the people below write access. You then fill in `organization.json`, add your approvals and comment on this issue. We then register your repository in `vendors.json`. The [README](https://github.com/eclipsefdn-ai-registry/ai-registry-core#readme) describes the files.
   - type: dropdown
     id: request-type
     attributes:
