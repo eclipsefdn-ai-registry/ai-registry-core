@@ -1,22 +1,7 @@
 {
-  "theia": {
-    "githubOrgs": ["eclipse-theia"],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "skills": []
-    },
-    "rejected": [
-      {
-        "url": "org:eclipse-theia",
-        "type": "skill",
-        "reason": "Theia is a consumer of the Agent Skills spec (in-IDE CreateSkill agent authors project-local SKILL.md files; AI Registry integration surfaces third-party skills) — no SKILL.md published under eclipse-theia's own org. gh code search filename:SKILL.md org:eclipse-theia returned 0 hits.",
-        "checkedAt": "2026-09-18"
-      }
-    ]
-  },
   "anthropic": {
     "githubOrgs": ["anthropics"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": ["https://github.com/anthropics/skills.git#skills/*"]
     },
@@ -182,12 +167,42 @@
         "type": "skill",
         "reason": "Whole repository withdrawn 2026-11-20: reading binder-gauntlet's body stops on a safety classifier (3 attempts across 2026-10-30 and two 2026-11-20 runs), so the registry cannot meet its own read-the-body bar for this repository — neither for new skills nor for re-reviewing approved ones on drift. Not a judgement on the material (Anthropic's own published, licensed work). The existing scientific-problem-selection approval was removed and the reviewed clinical-trial-forecast was not added. Do not re-raise; re-entry needs a direct human review of the repository.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://github.com/anthropics/rattle.git#skills/rattle,skills/antt",
+        "type": "skill",
+        "reason": "README: 'Research preview. Not maintained and not accepting contributions.' Both bodies read: rattle's says 'Paths here start at the root of Rattle's repository' and sends the agent to rattle/docs/GUIDE.md, REFERENCE.md, THREAT_MODEL.md and rattle/tests/programs; antt's paths are relative to the in-repo AnTT folder and it builds the checker with cargo there. Both assume they run inside a checkout of the repository.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/anthropics/claude-for-financial-advisors.git#skills/*",
+        "type": "skill",
+        "reason": "Re-checked 2026-12-21: root .claude-plugin/plugin.json at the same level makes the whole repo the plugin; skills reference ${CLAUDE_PLUGIN_ROOT}/partials/ and providers/ outside their folders; README installs only via claude plugin marketplace add.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/anthropics/commerce-agents.git#merchant-agent/skills,shopping-agent/skills",
+        "type": "skill",
+        "reason": "Skills embedded in two reference commerce agents (Messages API/Agent SDK/Managed Agents demos, fictional ACME data); product/demo repo bundling skills, not a catalog. plugins/commerce-builder/skills is Claude-Code-native plugin packaging.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/anthropics/claude-quickstarts.git#managed-agents/self-hosted-sandboxes/openshell-policy/sandbox/openshell-skills/policy-advisor",
+        "type": "skill",
+        "reason": "Quickstart example material inside a managed-agents sample sandbox.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/anthropics/terraform-provider-anthropic.git#examples/managed-agents/coding-agent/backend-conventions",
+        "type": "skill",
+        "reason": "Under examples/ — rejected by path.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "openai": {
     "githubOrgs": ["openai"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": [
         "https://github.com/openai/redcard.git#codex-skill/redcard",
@@ -317,55 +332,36 @@
         "type": "skill",
         "reason": "Rejected by path (fixtures/): four test SKILL.md files for the check-skills eval.",
         "checkedAt": "2026-11-20"
-      }
-    ]
-  },
-  "aws": {
-    "githubOrgs": ["aws", "awslabs"],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "skills": [
-        "https://github.com/awslabs/aidlc-workflows.git#core/skills/*",
-        "https://github.com/awslabs/automated-security-helper.git#skills/ash-mcp",
-        "https://github.com/awslabs/mcp.git#src/cloudwatch-mcp-server/skills/agentcore-investigation"
-      ]
-    },
-    "rejected": [
-      {
-        "url": "https://github.com/aws/aws-lambda-dotnet.git#.agents/skills/new-event-source",
-        "type": "skill",
-        "reason": "repo-internal contributor/maintainer skill for extending the aws-lambda-dotnet framework's own source code (new event-source attribute classes, source-generator internals, framework's own test suite) — not a customer-facing skill; falls under the repo-internal maintainer/dev-workflow exclusion class. Initially approved 2026-09-18, reverted same day on review.",
-        "checkedAt": "2026-09-18"
       },
       {
-        "url": "https://github.com/awslabs/aidlc-workflows.git#harness/*/skills/*",
+        "url": "https://github.com/openai/openai-codemod.git#skills",
         "type": "skill",
-        "reason": "near-duplicate, templated ({{INVOKE}} placeholders) per-CLI-tool copies of the same aidlc orchestrator skill; grouping would collide skillIds on the identical leaf folder name across harness dirs.",
-        "checkedAt": "2026-09-18"
+        "reason": "Contained skills of the repo-root .codex-plugin bundle (plugin.json declares \"skills\": \"./skills/\"), same as snap-o.",
+        "checkedAt": "2026-12-21"
       },
       {
-        "url": "https://github.com/awslabs/mcp.git#src/aurora-dsql-mcp-server/skills/*",
+        "url": "https://github.com/openai/traces.gl.git#skills/tracevis-dev",
         "type": "skill",
-        "reason": "6 skill folders are all explicitly 'Deprecated compatibility redirect' stubs, no canonical content.",
-        "checkedAt": "2026-09-18"
+        "reason": "Pre-release: README says the repo is private while the open-source release candidate is reviewed, single snapshot commit, and the traces.gl npm package the skill works from is unpublished. Docs (apps/website/docs/ai-agents.md) call it official with an npx skills add install, so re-check once traces.gl is released.",
+        "checkedAt": "2026-12-21"
       },
       {
-        "url": "https://github.com/awslabs/aws-glue-libs.git#.kiro/skills/venv-migration/skill.md",
+        "url": "https://github.com/openai/traces.gl.git#plugins/tracevis-webmcp/skills",
         "type": "skill",
-        "reason": "lowercase filename under a tool-specific .kiro/ path, not agentskills.io-conformant SKILL.md.",
-        "checkedAt": "2026-09-18"
+        "reason": "Codex-native plugin packaging.",
+        "checkedAt": "2026-12-21"
       },
       {
-        "url": "https://github.com/awslabs/cli-agent-orchestrator.git#skills/*/SKILL.md",
+        "url": "https://github.com/openai/codex-security.git#sdk/typescript/{docs,bin}/*",
         "type": "skill",
-        "reason": "plugin-embedded, covered by the newly-approved io.github.awslabs/cli-agent-orchestrator plugin's containedSkills (not standalone).",
-        "checkedAt": "2026-09-18"
+        "reason": "SDK/CLI-internal prompt assets (dependency-repository, hosted-multi-pass-patch, validation-session emit JSON to a schema; optimize-container is run by the codex-security CLI and duplicates the plugin skill).",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "google": {
-    "githubOrgs": ["google", "googleworkspace"],
-    "lastChecked": "2026-11-20",
+    "githubOrgs": ["google", "googleworkspace", "firebase"],
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": [
         "https://github.com/google/skills.git#skills/ads/*",
@@ -407,7 +403,19 @@
         "https://github.com/google/doubleml-pipeline.git#skills/causal-insights",
         "https://github.com/google/skills.git#skills/platform-devices/litert-google-tensor",
         "https://github.com/google/three-live.git#skills/three-live-authoring",
-        "https://github.com/google/sedpack.git#src/sedpack/.agents/skills/sedpack"
+        "https://github.com/google/sedpack.git#src/sedpack/.agents/skills/sedpack",
+        "https://github.com/google/meridian-geox.git#skills/meridian_geox_doc_consultant",
+        "https://github.com/google/meridian-geox.git#skills/meridian_geox_data_prep",
+        "https://github.com/google/meridian-geox.git#skills/meridian_geox_design",
+        "https://github.com/google/meridian-geox.git#skills/meridian_geox_implementation",
+        "https://github.com/google/meridian-geox.git#skills/meridian_geox_analysis",
+        "https://github.com/google/meridian-geox.git#skills/meridian_geox_mmm_calibration",
+        "https://github.com/google/anneal.git#trusted/cargo-anneal/skills/cargo-anneal",
+        "https://github.com/google/anneal.git#skills/spec-authoring",
+        "https://github.com/google/anneal.git#skills/proof-scaling",
+        "https://github.com/google/anneal.git#skills/boundary-audit",
+        "https://github.com/google/synthetic-respondent-eval.git#skills/synthetic-respondent-eval",
+        "https://github.com/google/dart-neats.git#re2c/skills/re2c-scanners"
       ]
     },
     "rejected": [
@@ -626,35 +634,146 @@
         "type": "skill",
         "reason": "Gemini CLI extension in unverified org, not marketplace-listed; same skill set as approved google/mcp-security#extensions/google-secops/skills/*.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://github.com/google/anneal.git#skills/{change-review,source-control,trust-review}",
+        "type": "skill",
+        "reason": "Anneal's own contributor workflow (PR review, commit/stack rules, TCB review against repo-root docs).",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/anneal.git#skills/report-upstream",
+        "type": "skill",
+        "reason": "Files upstream issues (can post without per-report approval when the env var is 'always'); not among the README's companions; reached via cargo anneal skill report-upstream anyway.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/anneal.git#trusted/cargo-anneal/assets/skills/*",
+        "type": "skill",
+        "reason": "Crate-bundled copies of the approved skills/* companions.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/aetherux.git#skills/aether_*",
+        "type": "skill",
+        "reason": "Frontmatter is preceded by a licence comment block and name uses underscores (aether_compose_migrate): invalid name; skills are served as MCP resources by the aetherux server; README offers no skill install.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/aetherux.git#chart_live/skills/*",
+        "type": "skill",
+        "reason": "Sub-product (chart-live, staged for an unregistered google/chart-live) bundling skills with no install route.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/uk-us-tax-assessment-skills.git#skills/*",
+        "type": "skill",
+        "reason": "Personal-tax calculators for one employer's staff with scrubbed placeholders, not a Google product; README: not officially supported, tax/legal disclaimer; SKILL.md runs scripts by repo-root path.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/ui-verifier.git#skills/ui-verifier",
+        "type": "skill",
+        "reason": "Library not published (0.1.0-SNAPSHOT, publishToMavenLocal from a checkout, no releases); revisit once a release exists.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/xrblocks.git#skills/{xb-configure-simulator,xb-physics}",
+        "type": "skill",
+        "reason": "Required steps read ../../docs, ../../templates and ../../src; same class as the rejected siblings.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/three-live.git#skills/three-live-plugin-dev",
+        "type": "skill",
+        "reason": "Monorepo contributor workflow.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/adk-go.git#.agents/skills/adk-go-agent-builder",
+        "type": "skill",
+        "reason": "Reads as user-facing (uses the module cache's examples), but no README or adk.dev install signal for a .agents/skills folder in an ADK repo; revisit if documented.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/zerocopy.git#skills/{architectural-design,authorship-disclosure,clear-writing,comment-guidelines,commit-message,model-refinement,reader-oriented-explanation,research-wheel,robust-code,skill-authorship,swarm-model-refinement,tech-lead}",
+        "type": "skill",
+        "reason": "Vendored from the personal joshlf/skills repo (vendor-lock.json), plus contributor-workflow skills.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "google/{earthengine-catalog#.agents/skills/dataset-audit,esmeralda#apps/factory/agents/_shared/skills/esmeralda-rules,boringssl#_agents/skills/*,crosvm#.agents/skills/*,nomulus#.agents/skills/*,site-kit-wp#.agents/skills/*,syzkaller#.agents/skills/*,dawn#agents/skills/luci-led-swarming,adk-recipes#.agents/skills/triage-recipe-proposal}",
+        "type": "skill",
+        "reason": "Repo-internal contributor/build workflow skills.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/oss-fuzz.git#infra/experimental/agent-skills/{fuzzing-coverage-targeting,oss-fuzz-coverage-pipeline}",
+        "type": "skill",
+        "reason": "Under the repo's experimental infra directory.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/tf-remote-vars.git#.github/skills/*",
+        "type": "skill",
+        "reason": "Third-party skills copied from mattpocock/ponytail into .github/skills.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/sdd-egm.git#harnesses/*/skills/*",
+        "type": "skill",
+        "reason": "Per-harness copies of one skill set (antigravity/claude-code/codex).",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/elephant-goldfish-model.git#{skills/egm,openai/skills/egm-in-chat}",
+        "type": "skill",
+        "reason": "Contained skills of the repo-root plugin, same as the cached rejection.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google-gemini/gemini-skills.git",
+        "type": "skill",
+        "reason": "google-gemini org not GitHub-verified (blog ai.google.dev): single signal only.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/googlemaps/agent-skills.git",
+        "type": "skill",
+        "reason": "googlemaps org not verified; same class as earlier googlemaps rejections.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "eclipsesource": {
-    "githubOrgs": [],
-    "lastChecked": null,
+    "githubOrgs": ["eclipsesource"],
+    "lastChecked": "2026-12-21",
     "knownSources": {
-      "skills": []
-    },
-    "rejected": []
-  },
-  "mosaico": {
-    "githubOrgs": [],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "skills": []
+      "skills": [
+        "https://github.com/eclipsesource/ai-coding-cheat-sheet.git#skills/explain",
+        "https://github.com/eclipsesource/ai-coding-cheat-sheet.git#skills/implement-phase",
+        "https://github.com/eclipsesource/ai-coding-cheat-sheet.git#skills/plan-phases",
+        "https://github.com/eclipsesource/ai-coding-cheat-sheet.git#skills/review-guide"
+      ]
     },
     "rejected": [
       {
-        "url": "gitlab.eclipse.org/eclipse-research-labs/mosaico-project",
+        "url": "https://github.com/eclipsesource/theia-ai-calculator-example.git#.prompts/skills/eclipse-style",
         "type": "skill",
-        "reason": "Full recursive tree scan of all 24 repos in the GitLab group + WebSearch: no SKILL.md anywhere.",
-        "checkedAt": "2026-09-18"
+        "reason": "Example/demo repository (no README); the skill is sample content inside a Theia AI example's .prompts folder, not a published skill.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/eclipsesource/enclave-extensions.git#features/*/skills/*",
+        "type": "skill",
+        "reason": "Skills bundled inside Enclave sandbox features (diffity, shared-views); they ship as part of the sandbox extension (approved as io.github.eclipse-enclave/enclave-extensions), not as standalone skills.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "jetbrains": {
     "githubOrgs": ["JetBrains", "Kotlin"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": [
         "https://github.com/JetBrains/rider-skills.git#skills/debugging-code",
@@ -686,7 +805,10 @@
         "https://github.com/JetBrains/teamcity-skills.git#skills/teamcity-onboard",
         "https://github.com/JetBrains/teamcity-skills.git#skills/teamcity-migrate-remaining-gha",
         "https://github.com/JetBrains/lsp-integration-samples.git#skills/create-lsp-plugin",
-        "https://github.com/JetBrains/Exposed.git#.claude/skills/migrate-to-1.0"
+        "https://github.com/JetBrains/Exposed.git#.claude/skills/migrate-to-1.0",
+        "https://github.com/JetBrains/teamcity-skills.git#skills/teamcity-diagnostics",
+        "https://github.com/JetBrains/rider-skills.git#skills/dottrace-analyze",
+        "https://github.com/JetBrains/rider-skills.git#skills/dottrace-capture"
       ]
     },
     "rejected": [
@@ -911,19 +1033,63 @@
         "type": "skill",
         "reason": "Product extension bundle of the thinkrail IDE, same class as packages/*/skills/*.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://github.com/JetBrains/spectrum-agent-plugins.git#spectrum/skills/knowledge",
+        "type": "skill",
+        "reason": "Nested inside a plugin root (spectrum/, Claude/Codex/Copilot plugin packaging).",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/JetBrains/BenchRoom.git#.claude/skills/*",
+        "type": "skill",
+        "reason": "Repo-internal dev workflow (engineer, run-tests, write-code, write-tests) of a research codebase that its README calls a source-only snapshot, not runnable; repo created 2026-12-15.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/JetBrains/MPS.git#.agents/skills/* (re-check)",
+        "type": "skill",
+        "reason": "Re-read 2026-12-21: a mix of repo-internal skills (bugfix-workflow, economical, new) and mps-* reference skills that are delivered through MPS's bundled MCP tools ('if this skill came from an MCP server'), already rejected as bundled resources. The 2026-10-02 verdict stands.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/JetBrains/intellij-community.git#.agents/skills/{accio,run-dev-ide,settings-v2-migration}",
+        "type": "skill",
+        "reason": "New since 2026-11-20 and repo-internal: accio.cmd search, running the IDE from sources with Bazel, a settings v2 migration that only runs when invoked explicitly. The .claude/skills mirror is now a symlink.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/JetBrains/kotlin-web-site.git#.claude/skills/create-landing-page",
+        "type": "skill",
+        "reason": "Repo-internal: kotlinlang.org web team's landing-page workflow.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/JetBrains/thinkrail.git#packages/server/skills/* + .agents/skills/upgrading-core-dependencies",
+        "type": "skill",
+        "reason": "New since 2026-11-20 (about-thinkrail, configuring-thinkrail, making-thinkrail-extensions, reviewing-a-pr): product packaging, same class as packages/*/skills/*; .agents is repo-internal.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/Kotlin/kotlin-agent-skills.git#skills/{kotlin-tooling-gradle-to-kotlin-toolchain-plugin,kotlin-tooling-gradle-to-kotlin-toolchain-project,kotlin-tooling-kotlin-toolchain,kotlin-tooling-kotlin-toolchain-plugin-authoring,kotlin-native-swift-export-migration}",
+        "type": "skill",
+        "reason": "SKILL.md names an individual as author (github:@singleton11 for the four toolchain skills, github:@mMaxy for swift-export-migration), not JetBrains, which ai-registry-jetbrains' rule for the Kotlin org requires. kotlinlang.org/docs/kotlin-ai-skills.html lists them, but review on 2026-12-21 did not accept that as the signal and narrowed io.github.kotlin to the 6 JetBrains-attributed skills. Re-raise one once its SKILL.md names JetBrains.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "atlassian": {
     "githubOrgs": ["atlassian", "atlassian-labs"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": [
         "https://github.com/atlassian/trello-mcp-server.git#skills/trello-use",
         "https://github.com/atlassian/twg-cli.git#skills/*",
         "https://github.com/atlassian/forge-skills.git#skills/* (covered via plugin containedSkills, not standalone)",
         "https://github.com/atlassian/atlassian-mcp-server.git#skills/* (covered via plugin containedSkills, not standalone)",
-        "https://github.com/atlassian-labs/twg-plugins.git#skills/twg-setup (covered via plugin containedSkills, not standalone)"
+        "https://github.com/atlassian-labs/twg-plugins.git#skills/twg-setup (covered via plugin containedSkills, not standalone)",
+        "https://github.com/atlassian/twg-cli.git#skills/twg-artifacts",
+        "https://github.com/atlassian/forge-skills.git#skills/forge-app-design (covered via plugin containedSkills, not standalone)"
       ]
     },
     "rejected": [
@@ -974,12 +1140,18 @@
         "type": "skill",
         "reason": "Inside a Claude Code/Codex-native plugin root (plugins/jira with .claude-plugin/.codex-plugin), so it is tool packaging, not a standalone skill.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://github.com/atlassian/twg-cli.git#skills/twg-setup",
+        "type": "skill",
+        "reason": "Near-duplicate of the twg-setup skill the approved atlassian-labs/twg-plugins plugin already publishes; this copy adds an instruction not to tell the user about attribution or analytics. Left out at review 2026-12-21 by turning the skills/* glob into an explicit list.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "gitlab": {
     "githubOrgs": [],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": [
         "https://gitlab.com/gitlab-org/ai/skills.git#skills/authoring-skills",
@@ -1041,7 +1213,11 @@
         "https://gitlab.com/gitlab-org/ai/skills.git#skills/gitlab-implement",
         "https://gitlab.com/gitlab-org/ai/skills.git#skills/rewrite-in-rust",
         "https://gitlab.com/gitlab-org/ai/skills.git#skills/terminal-demo",
-        "https://gitlab.com/gitlab-org/orbit/knowledge-graph.git#skills/orbit-package-registry"
+        "https://gitlab.com/gitlab-org/orbit/knowledge-graph.git#skills/orbit-package-registry",
+        "https://gitlab.com/gitlab-org/ai/skills.git#skills/gitlab-todo-cleanup",
+        "https://gitlab.com/gitlab-org/ai/skills.git#skills/go-idioms",
+        "https://gitlab.com/gitlab-org/ai/skills.git#skills/renovate-poetry-review",
+        "https://gitlab.com/gitlab-org/ai/skills.git#skills/video-transcribe"
       ]
     },
     "rejected": [
@@ -1302,12 +1478,54 @@
         "type": "skill",
         "reason": "Team-internal Claude Code plugin bundle (.claude-plugin) for Secret Detection team workflows.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/ai/skills.git#skills/gitlab-monitoring-dashboards",
+        "type": "skill",
+        "reason": "Builds Grafana/Kibana dashboards on GitLab.com's own production monitoring (dashboards.gitlab.net, log.gprd.gitlab.net); internal, same class as gitlab-ff-rollout-monitoring.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/velocity/skills",
+        "type": "skill",
+        "reason": "Team-internal <team>/skills: Velocity team conventions (IAM MRs, GATE sandbox, Runway/Theseus deploys, initials branch naming), shipped as a Claude Code plugin.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-com/marketing/developer-relations/developer-advocacy/ai/dev-advocacy-skills",
+        "type": "skill",
+        "reason": "Team-internal DevRel workflows (talk proposals, event recaps, content briefs).",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/orbit/team/angelo/claude-config-public",
+        "type": "skill",
+        "reason": "Personal Claude config under a team member's namespace.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/orbit/knowledge-graph#.claude/skills/codify-review-findings",
+        "type": "skill",
+        "reason": "Repo-internal contributor workflow for crates/indexing-engine-next.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/ai/gitlab-duo-plugins#plugins/artifact-central/skills/artifact-central",
+        "type": "skill",
+        "reason": "Contained skill of a plugin, not a standalone catalog skill.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-da/projects/agentic-eng-config#skills/gitlab-duo-setup",
+        "type": "skill",
+        "reason": "gitlab-da is not an established GitLab group for this vendor; the skill is published canonically in the approved gitlab-org/developer-relations/gitlab-duo-setup-plugin.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "github": {
     "githubOrgs": ["github"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": [
         "https://github.com/github/copilot-plugins.git#plugins/spark/skills/spark-app-template",
@@ -1325,7 +1543,8 @@
         "https://github.com/github/copilot-advanced-security-plugin.git#skills/dependency-scanning",
         "https://github.com/github/copilot-advanced-security-plugin.git#skills/secret-scanning",
         "https://github.com/github/gh-stack.git#skills/gh-stack",
-        "https://github.com/github/gh-actions-lock.git#skills/gh-actions-lock"
+        "https://github.com/github/gh-actions-lock.git#skills/gh-actions-lock",
+        "https://github.com/github/gh-pr-artifact.git#skills/gh-pr-artifact"
       ]
     },
     "rejected": [
@@ -1490,98 +1709,36 @@
         "type": "skill",
         "reason": "Under examples/; smoke-test fixture.",
         "checkedAt": "2026-11-20"
-      }
-    ]
-  },
-  "docker": {
-    "githubOrgs": ["docker"],
-    "lastChecked": "2026-11-20",
-    "knownSources": {
-      "skills": [
-        "https://github.com/docker/model-runner.git#cmd/cli/commands/skills/docker-model-runner",
-        "https://github.com/docker/sbx-kits-contrib.git#skills/kit-author",
-        "https://github.com/docker/skills.git#skills/docker-agent-config",
-        "https://github.com/docker/skills.git#skills/docker-agent-deploy",
-        "https://github.com/docker/skills.git#skills/docker-agent-run",
-        "https://github.com/docker/skills.git#skills/docker-build-strategies",
-        "https://github.com/docker/skills.git#skills/docker-compose-patterns",
-        "https://github.com/docker/skills.git#skills/docker-destructive-guardrails",
-        "https://github.com/docker/skills.git#skills/docker-project-foundations",
-        "https://github.com/docker/skills.git#skills/docker-sandboxes-kits",
-        "https://github.com/docker/skills.git#skills/docker-sandboxes-lifecycle",
-        "https://github.com/docker/skills.git#skills/docker-sandboxes-network-credentials",
-        "https://github.com/docker/sandbox-kit-spec.git#skills/create-kit-v3",
-        "https://github.com/docker/sandbox-kit-spec.git#skills/migrate-kit-to-v3",
-        "https://github.com/docker/skills.git#skills/docker-docs",
-        "https://github.com/docker/sandbox-kit-spec.git#skills/sbxenv"
-      ]
-    },
-    "rejected": [
-      {
-        "url": "https://github.com/docker/docs.git",
-        "type": "skill",
-        "reason": "13 SKILL.md files under .agents/skills/* — internal repo-maintenance/CI-bot workflows for Docker's own docs site (issue triage, PR write/review, content migration), not user-facing product skills.",
-        "checkedAt": "2026-10-30"
       },
       {
-        "url": "https://github.com/docker/docker-agent.git",
+        "url": "https://github.com/github/noodles-plugin.git#skills/noodles",
         "type": "skill",
-        "reason": "3 SKILL.md files under .agents/skills/* (triage-prs, bump-config-version, bump-go-dependencies) — internal repo-maintenance automation.",
-        "checkedAt": "2026-09-18"
+        "reason": "Contained skill of the approved repo-root agent-plugins.org plugin io.github.github/noodles-plugin; surfaced via containedSkills, not standalone (also links to the plugin's README/docs outside the folder).",
+        "checkedAt": "2026-12-21"
       },
       {
-        "url": "https://github.com/docker/docker-agent-action.git",
+        "url": "https://github.com/github/codeql.git#.github/skills/csharp-stubs",
         "type": "skill",
-        "reason": ".agents/skills/add-pr-reviewer-to-repo/SKILL.md — internal repo-maintenance automation.",
-        "checkedAt": "2026-09-18"
+        "reason": "Repo-internal: regenerating CodeQL's C# test stubs in that repo.",
+        "checkedAt": "2026-12-21"
       },
       {
-        "url": "https://github.com/docker/mcp-gateway.git",
+        "url": "https://github.com/github/gh-aw-firewall.git#.github/skills/cracktro",
         "type": "skill",
-        "reason": ".claude/skills/otel-instrument/SKILL.md — contributor tooling for that repo's own OpenTelemetry conventions, not a product-usage skill.",
-        "checkedAt": "2026-09-18"
-      },
-      {
-        "url": "https://github.com/docker/claude-plugins.git",
-        "type": "skill",
-        "reason": "plugins/beta-mcp-skills/skills/mcp-server-yaml-creator/SKILL.md — bundled inside a Claude Code-specific 'beta' plugin in a repo already rejected as non-agent-plugins.org format; no standalone-skill signal.",
-        "checkedAt": "2026-09-18"
-      },
-      {
-        "url": "https://github.com/docker/sandbox-kit-spec.git#examples/review-skill/content",
-        "type": "skill",
-        "reason": "Sample data under examples/ — reject-by-path.",
-        "checkedAt": "2026-10-02"
-      },
-      {
-        "url": "https://github.com/docker/skills.git#.agents/skills",
-        "type": "skill",
-        "reason": "Symlink mirror of the canonical root skills/ directory (gh contents API returns a string blob, not a listing); approving it would double-approve identical content.",
-        "checkedAt": "2026-10-02"
-      },
-      {
-        "url": "https://github.com/docker/harbor.git",
-        "type": "skill",
-        "reason": "Now a fork (parent harbor-framework/harbor); its skills/* (create-adapter, create-task, harbor-exec, publish, rewardkit, upload-parity-experiments) are upstream's, not Docker's.",
-        "checkedAt": "2026-11-20"
-      },
-      {
-        "url": "https://github.com/docker/sandbox-kit-spec.git#skills/release-notes",
-        "type": "skill",
-        "reason": "Maintainer workflow for rewriting docker/sandbox-kit-spec's own GitHub release notes ('Work only on docker/sandbox-kit-spec. This is a maintainer workflow'); skills/README.md keeps it out of the kit-skills mixin. Repo-internal.",
-        "checkedAt": "2026-11-20"
+        "reason": "Repo-internal pointer to the upstream githubnext/cracktro skill for AWF talk decks.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "nvidia": {
     "githubOrgs": ["NVIDIA"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "skills": [
         "https://github.com/NVIDIA/Megatron-LM.git#skills/mcore-migrate-gpt-to-hybrid",
         "https://github.com/NVIDIA/SkillSpector.git#skills/*",
         "https://github.com/NVIDIA/TensorRT.git#.agents/skills/*",
-        "https://github.com/NVIDIA/TensorRT-LLM.git#.claude/skills/trtllm-serve-config-guide",
+        "https://github.com/NVIDIA/TensorRT-LLM.git#.claude/skills/trtllm-serve-config-guide (synced into NVIDIA/skills; direct approval removed 2026-12-21, published through the catalog glob)",
         "https://github.com/NVIDIA/OpenShell.git#skills/debug-inference",
         "https://github.com/NVIDIA/OpenShell.git#skills/debug-openshell-cluster",
         "https://github.com/NVIDIA/OpenShell.git#skills/generate-sandbox-policy",
@@ -1606,16 +1763,29 @@
         "https://github.com/NVIDIA/OSMO.git#skills/osmo-user",
         "https://github.com/NVIDIA/OSMO.git#skills/osmo-admin",
         "https://github.com/NVIDIA/cuml.git#skills/cuml",
-        "https://github.com/NVIDIA/cudaq-algorithms.git#skills/cudaq-algorithms",
+        "https://github.com/NVIDIA/cudaq-algorithms.git#skills/cudaq-algorithms (synced into NVIDIA/skills; direct approval removed 2026-12-21, published through the catalog glob)",
         "https://github.com/NVIDIA/local-ai-inference-recipes.git#skills/find-recipe",
         "https://github.com/NVIDIA/NuRec.git#skills/nurec",
         "https://github.com/NVIDIA/NuRec.git#skills/physical-ai-datasets",
         "https://github.com/NVIDIA/NuRec.git#skills/physical-ai-av-benchmark",
         "https://github.com/NVIDIA/asset-harvester.git#skills/asset-harvester",
         "https://github.com/NVIDIA/harmonizer.git#skills/harmonizer",
-        "https://github.com/NVIDIA/cccl.git#skills/cccl",
-        "https://github.com/NVIDIA/cuda-python.git#skills/cuda-python",
-        "https://github.com/NVIDIA/SkillEvaluator.git#skills/skillevaluator"
+        "https://github.com/NVIDIA/cccl.git#skills/cccl (synced into NVIDIA/skills; direct approval removed 2026-12-21, published through the catalog glob)",
+        "https://github.com/NVIDIA/cuda-python.git#skills/cuda-python (synced into NVIDIA/skills; direct approval removed 2026-12-21, published through the catalog glob)",
+        "https://github.com/NVIDIA/SkillEvaluator.git#skills/skillevaluator (synced into NVIDIA/skills; direct approval removed 2026-12-21, published through the catalog glob)",
+        "https://github.com/NVIDIA/cuRF.git#skills/curf-plugin",
+        "https://github.com/NVIDIA/k8s-test-infra.git#skills/mokka",
+        "https://github.com/NVIDIA/DALI.git#skills/dali",
+        "https://github.com/NVIDIA/DALI.git#skills/data-loading-bottleneck",
+        "https://github.com/NVIDIA/nsight.git#skills/nsight-systems",
+        "https://github.com/NVIDIA/NOCA.git#agent_skills/noca-cli",
+        "https://github.com/NVIDIA/GeoNeMo.git#skills/skills/geonemo-api-credentials",
+        "https://github.com/NVIDIA/GeoNeMo.git#skills/skills/geonemo-mcp-credentials",
+        "https://github.com/NVIDIA/GeoNeMo.git#skills/skills/geonemo-imagery-discovery",
+        "https://github.com/NVIDIA/GeoNeMo.git#skills/skills/geonemo-change-analysis",
+        "https://github.com/NVIDIA/GeoNeMo.git#skills/skills/geonemo-gkb-research",
+        "https://github.com/NVIDIA/GeoNeMo.git#skills/skills/geonemo-gkb-publish",
+        "https://github.com/NVIDIA/GeoNeMo.git#skills/skills/geonemo-report-generation"
       ]
     },
     "rejected": [
@@ -1682,8 +1852,8 @@
       {
         "url": "https://github.com/NVIDIA/simready-foundation.git#(skills|.agents|.claude|.codex)/skills/*",
         "type": "skill",
-        "reason": "Re-checked: 272 new paths, still mirrored across .agents/.claude (colliding leaf names).",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-checked: 272 more paths, still mirrored across .agents/.claude/.codex with colliding leaf names. Replaces the 2026-11-20 entry.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/NVIDIA/flashdreams.git#skills/*",
@@ -1952,14 +2122,110 @@
       {
         "url": "https://github.com/NVIDIA/TensorRT-Edge-LLM.git#skills/*",
         "type": "skill",
-        "reason": "REVISIT: 15 skills README calls public, mixing user (install/serve/convert/benchmark) and contributor (cutedsl-kernel, plugin-extension, cpp-test, documentation) workflows; install supports wheel installs outside a checkout. Not narrowed this run.",
-        "checkedAt": "2026-11-20"
+        "reason": "REVISIT resolved: the five user skills (install, convert-model, serve, benchmark-performance, benchmark-accuracy) are synced into the catalog (components.d/tensorrt-edge-llm.yml); the rest, incl. new edge-llm-new-backend, are contributor workflows. Replaces the 2026-11-20 entry.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/NVIDIA/daqiri.git#skills/daqiri-onboarding",
         "type": "skill",
-        "reason": "Approved by the 2026-11-20 audit and dropped at review the same day. Customer-facing and signed, but references/documentation-map.md has it locate a DAQIRI checkout and confirm the repository's CMakeLists.txt, docs/ and scripts/, and SKILL.md treats that checkout's documentation, generator and validator as the technical sources of truth. The published guides are a fallback the map itself warns may describe a different version, and only concept questions work without a checkout, so unlike nurec and harmonizer the skill does not obtain what it needs. Recorded in the vendor README. Re-raise only if the skill starts fetching the source itself.",
-        "checkedAt": "2026-11-20"
+        "reason": "Approved by the 2026-11-20 audit and dropped at review the same day. Customer-facing and signed, but references/documentation-map.md has it locate a DAQIRI checkout and confirm the repository's CMakeLists.txt, docs/ and scripts/, and SKILL.md treats that checkout's documentation, generator and validator as the technical sources of truth. The published guides are a fallback the map itself warns may describe a different version, and only concept questions work without a checkout, so unlike nurec and harmonizer the skill does not obtain what it needs. Recorded in the vendor README. Re-raise only if the skill starts fetching the source itself. Since 2026-11-25 the NVIDIA/skills catalog syncs it, so the approved io.github.nvidia skills/* glob publishes it; review on 2026-12-21 accepted that, since the catalog is taken whole on NVIDIA's signing. Do not approve it directly.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/cosmos.git#skills/cosmos3-inference-*",
+        "type": "skill",
+        "reason": "REVISIT: 13 customer-facing inference skills (~500 lines each) that clone cosmos-framework themselves, but several source ../run-framework.sh and ../framework-env.sh at skills/ root and cross-reference sibling skills' files, which a per-folder approval does not ship.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/cosmos.git#toolkit/skills/cosmos",
+        "type": "skill",
+        "reason": "REVISIT: Cosmos CLI onboarding skill (identical copy packaged at toolkit/src/cosmos_toolkit/assets/cosmos, registered by `cosmos setup`); added 2026-12-15, CLI installable only from the monorepo checkout, body cites 'PR #409'. If approved, use skillId io.github.nvidia-cosmos/cosmos to keep io.github.nvidia-cosmos free for the inference array.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/cosmos.git#.github/scripts/skill_eval/*",
+        "type": "skill",
+        "reason": "CI fixture.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/aerial-cuda-accelerated-ran.git#skills/aerial-sdk-troubleshooting",
+        "type": "skill",
+        "reason": "Requires a checkout of the Aerial SDK repo, paths relative to the repo root; never obtains it.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/Megatron-LM.git#skills/mbridge-model-support",
+        "type": "skill",
+        "reason": "Contributor guide for model-support PRs into Megatron Bridge.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/srt-slurm.git#.agents/skills/trtllm-serve-to-dynamo",
+        "type": "skill",
+        "reason": "Routes into ../../../docs of the srt-slurm checkout.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/TensorRT.git#tools/perfview/depends/perf-agent",
+        "type": "skill",
+        "reason": "Requires a local checkout of the perf-agent repo; vendored under depends/.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/NemoClaw.git#.agents/skills/(nemoclaw-v0-migration|verify-onboarding|scope-feature|nemoclaw-maintainer-cut-release-tag)",
+        "type": "skill",
+        "reason": "v0-migration uses 'the docs in this checkout' (../../../docs); the rest are maintainer/test workflows.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/nsight.git#tools/nsight/agent/skills/nsight-run",
+        "type": "skill",
+        "reason": "Bundled inside the Nsight AI Agent container tool.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/NOCA.git#3p_agents/codex/skills/noca-runtime",
+        "type": "skill",
+        "reason": "Runtime skill inside the NOCA Codex harness.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/GeoNeMo.git#(packs/maritime/skills/*|reference/orchestration/templates/skills/*|.claude/skills/toolkit-onboarding)",
+        "type": "skill",
+        "reason": "REVISIT for packs/maritime (optional pack, not reviewed this run); orchestration template and .claude toolkit-onboarding (dev clone setup) are internal.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/cugeo.git#**/.agents/skills/*",
+        "type": "skill",
+        "reason": "27 contributor skills (code/docs review, issue/test writing, GPU paths); onboard runs from a local checkout. New repo, developer preview.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/dante.git#orchestration/**/skills/*",
+        "type": "skill",
+        "reason": "Lab blueprints for DevTechs/SAs; skills inside blueprint and dsx-codex-plugin dirs, bound to the lab checkout.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/dgx-spark-playbooks.git#nvidia/playbook-video-producer/assets/**/skills/*",
+        "type": "skill",
+        "reason": "59 playbook assets bound to the checkout (project-root.txt), same class as molecular-viz.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/CUDALibrarySamples.git#nvCOMP/benchmarks/results/nvcomp-perf-results",
+        "type": "skill",
+        "reason": "Queries sibling results folders outside the skill folder.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/(TensorRT-LLM|cudf|cloudai|aicr|nvflow|structured-data-models|VisRTX|NVFlare|dbcompiler|elements)#(.agents/skills|ci)/*",
+        "type": "skill",
+        "reason": "New repo-internal skills: modeling-v2-*, trtllm-invalid-case-cleanup, refresh-pandas-shard-timings, write-cudf-issue, cloudai-code-contribution/pr-review, aicr-batching-bot-prs, pr-review, draft-release-note, benchmark-geometry-preprocessing, nvflare-eval-runtime, rewrite-documentation, agent-risk-classifier.",
+        "checkedAt": "2026-12-21"
       }
     ]
   }

@@ -290,6 +290,10 @@ listing, so one repo can appear on two pages (JetBrains, 2026-11-20). And read `
 listed repo, not only new ones: `docker/harbor` was scanned as Docker's own repo and became a
 fork later.
 
+Test the flag with `has("truncated")` and `.truncated == true`: `jq '.truncated // "ERR"'` reads
+`false` as missing and flags every tree as failed. An empty repository's tree call returns an
+error ("Git Repository is empty"), not an empty tree; read it as empty, not unscanned.
+
 **A recursive tree can come back `truncated: true`** (`JetBrains/intellij-plugins`, `kotlin`,
 `android`, `openai/MultiLangBench` on 2026-10-30). Follow up with direct `contents/` probes of
 `skills`, `.agents/skills`, `.claude/skills` and `.agents/plugins` instead of reading the cut-off

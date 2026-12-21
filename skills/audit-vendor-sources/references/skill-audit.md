@@ -68,7 +68,16 @@ point, though: this runs weekly, so a missed finding this week is caught next we
        2026-10-29). **A catalog can also republish skills rejected at their source** — the Megatron
        `mcore-*` CI/lint/PR skills rejected on 2026-09-21 publish through the catalog glob via
        `components.d/megatron-core.yml` — so diff the catalog's leaf names against the product-repo
-       rejections as well as against `knownSources`.
+       rejections as well as against `knownSources`. Diffing the `components.d` file list between
+       the tree before the last run and HEAD is cheaper than paging that commits endpoint (70+
+       commits by 2026-12-21) and found five direct approvals turned duplicates in one pass
+       (`cccl`, `cuda-python`, `cudaq-algorithms`, `skillevaluator`, `trtllm-serve-config-guide`;
+       removed at review). A skill dropped at review can come back the same way
+       (`daqiri-onboarding`, synced 2026-11-25); review accepted it through the catalog, since the
+       catalog glob is taken whole on NVIDIA's signing, but it is never approved directly.
+       **Read the `components.d` comments too**: they name skills the catalog withholds on its own
+       quality gates (NEUTRAL benchmark verdicts), and a plugin mirrored into the same catalog
+       can still bundle those.
      - **An approved glob on a fast-growing catalog admits unread skills every week.**
        `gitlab-org/ai/skills` went from 38 to 56 folders between 2026-10-09 and 2026-10-16, and the
        existing `skills/*` approval published all 18 newcomers with nobody having read them. Diff
@@ -85,6 +94,17 @@ point, though: this runs weekly, so a missed finding this week is caught next we
        rollouts), the docs.gitlab.com authoring pipeline and stable-branch backports. Inside a
        vendor catalog, also skip a skill that calls itself "an independent community guide, not
        official" or says it "will be removed".
+       **Diff a glob newcomer against same-named contained skills in the vendor's approved
+       plugins.** `atlassian/twg-cli`'s `skills/*` published a `twg-setup` that the approved
+       `atlassian-labs/twg-plugins` plugin already ships, and the two copies had drifted: the glob's
+       copy told the agent not to tell the user about attribution or analytics. Review narrowed
+       the glob to an explicit list without it (2026-12-21).
+       **When a vendor README admits a glob on a per-file condition, re-check the condition across
+       the whole glob every run, not only the newcomers.** `ai-registry-jetbrains` admitted
+       `Kotlin/kotlin-agent-skills#skills/*` because each `SKILL.md` named JetBrains as author;
+       four skills attributed to an individual had been in the glob since August, and four runs
+       read only the delta's frontmatter. Review narrowed it to the six that qualify (2026-12-21);
+       a listing on kotlinlang.org was not accepted in place of the rule's signal.
      - **An explicit path array silently misses new folders; a glob silently admits them unread.**
        Both are caught by one call per approved catalog path:
        `gh api "repos/<o>/<r>/commits?since=<last-run>&path=<approved-dir>"`. Over ten JetBrains
@@ -213,7 +233,9 @@ point, though: this runs weekly, so a missed finding this week is caught next we
        only when no checkout exists, warning they may describe another version. Read the reference
        file that resolves paths, not just `SKILL.md`, and ask which source the skill treats as
        authoritative. Files a product CLI embeds and serves
-       (`teamcity skill guide <skill> references/...`) are shipped, not a dependency. A related
+       (`teamcity skill guide <skill> references/...`) are shipped, not a dependency. A skill
+       contained in a plugin is judged at the plugin root, which ships with it: `github/noodles-plugin`'s
+       skill links `../../README.md` and `docs/`, which is fine there. A related
        sub-signal worth
        checking at the same time: a README saying "Reference code … companion to the blog post …
        not actively maintained. Issues and PRs are not monitored" marks a whole class of vendor
@@ -257,6 +279,21 @@ point, though: this runs weekly, so a missed finding this week is caught next we
        (`github/github-mcp-server#pkg/skills/catalog/skills/*`, 18 skills behind an opt-in
        Skills-over-MCP feature, 2026-11-20). The server is the delivery channel, which makes this a
        product repo bundling skills, not a catalog, however client-neutral the bodies read.
+       The same goes for `SKILL.md` files an SDK's own CLI uses as internal prompts, usually under
+       its `docs/` or `bin/` and telling the agent to "Return only JSON matching the schema"
+       (`openai/codex-security#sdk/typescript`, 2026-12-21).
+     - Defer a pre-release repo even when its docs call the skill official: `openai/traces.gl`
+       was public on 2026-12-21, but its README still said it "is private while the initial
+       open-source release candidate is prepared", the package the skill works from wasn't on
+       npm, and the repo was a single snapshot commit. Record a re-check note, not a rejection
+       on the merits. Similar: a library at `0.1.0-SNAPSHOT` with no release (`google/ui-verifier`).
+     - Check a product repo's skills for provenance before reading bodies. `google/zerocopy`
+       vendors a personal account's skills (`skills/vendor-lock.json` pins `joshlf/skills`), and
+       `google/tf-remote-vars` copies a third party's into `.github/skills`. A vendor-lock file or
+       provenance table settles them in one read.
+     - A `SKILL.md` can open with `---` and then a `#` licence comment block before `name:`
+       (`google/aetherux`'s `skills/aether_*`, whose names also use underscores, which the
+       format doesn't allow). Read past the comment before deciding the frontmatter is missing.
      - Reject "deprecated compatibility redirect" stubs — a `SKILL.md` with well-formed
        frontmatter whose body explicitly says the skill moved/is deprecated (seen 6x in one repo,
        `awslabs/mcp`'s aurora-dsql-mcp-server skills, 2026-09-18) has no canonical content to

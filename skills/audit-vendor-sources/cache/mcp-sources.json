@@ -1,30 +1,9 @@
 {
-  "theia": {
-    "githubOrgs": ["eclipse-theia"],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "mcpServers": []
-    },
-    "rejected": [
-      {
-        "url": "org:eclipse-theia",
-        "type": "mcpServer",
-        "reason": "MCP registry search for eclipse-theia namespace returns 0 servers; gh code search for mcpServers org:eclipse-theia (67 hits) is all Theia's own MCP-client implementation code, not a published server.",
-        "checkedAt": "2026-09-18"
-      },
-      {
-        "url": "https://www.npmjs.com/package/@theia/ai-mcp-server",
-        "type": "mcpServer",
-        "reason": "Library/SDK package letting downstream Theia-based applications expose an MCP server capability (e.g. HTTP endpoint at a deployment-specific port) — not a standalone artifact with a fixed, connectable config; doesn't fit selfPublished approval model.",
-        "checkedAt": "2026-09-18"
-      }
-    ]
-  },
   "anthropic": {
     "githubOrgs": ["anthropics"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
-      "mcpServers": []
+      "mcpServers": ["com.claude.platform/docs", "com.claude.code/docs"]
     },
     "rejected": [
       {
@@ -42,8 +21,8 @@
       {
         "url": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.anthropics",
         "type": "mcpServer",
-        "reason": "Re-confirmed 2026-11-20: count 0 (com.anthropic also 0; bare 'anthropic' returns 8 third-party servers only — getvda, modevc, openanthropic, Trushtonfactory, ericm1018, mcp-dir).",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-confirmed 2026-12-21: io.github.anthropics, com.anthropic and claude.ai searches return 0; bare 'anthropic' still 8 third-party servers. Anthropic's registered namespace is com.claude.platform (search com.claude), not com.anthropic.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://docs.claude.com/en/docs/agents-and-tools/remote-mcp-servers",
@@ -86,12 +65,24 @@
         "type": "mcpServer",
         "reason": "Every .mcp.json in the 39-repo delta sits inside a Claude-Code-native plugin bundle (claude-for-legal, financial-services, knowledge-work-plugins, claude-plugins-official, claude-tag-plugins, healthcare, claude-for-financial-advisors) or a test fixture (claude-code-action, claude-code-base-action). No standalone self-published server.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://claude.com/docs/mcp",
+        "type": "mcpServer",
+        "reason": "Answers the MCP initialize handshake (serverInfo 'Claude.ai Documentation') but no Anthropic page documents it (not in claude.com/docs/llms.txt, no docs page found); conservative reject until documented.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "org:anthropics .mcp.json (2026-12-21 pushed delta)",
+        "type": "mcpServer",
+        "reason": "Every .mcp.json in the 44-repo delta sits inside a Claude-Code-native plugin bundle or a test fixture (claude-code-action and claude-code-base-action test/mcp-test).",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "openai": {
     "githubOrgs": ["openai"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "mcpServers": ["com.openai/docs-mcp"]
     },
@@ -117,8 +108,8 @@
       {
         "url": "registry.modelcontextprotocol.io?search=openai",
         "type": "mcpServer",
-        "reason": "Re-checked 2026-11-20 with cursor paging: search=openai 92 servers, none in com.openai/* or io.github.openai/*, no openai.com or github.com/openai remotes; search=com.openai and search=io.github.openai empty. developers.openai.com/mcp handshake returns serverInfo openai-docs-mcp 1.0.0.",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-checked 2026-12-21: search=openai returns 35 distinct ids (136 versions), none OpenAI-owned; com.openai, io.github.openai and developers.openai searches empty; developers.openai.com/mcp handshake OK (openai-docs-mcp 1.0.0). Count distinct ids, not versions.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://pypi.org/project/mcp-openai-pro",
@@ -131,33 +122,18 @@
         "type": "mcpServer",
         "reason": "Rust adapter crate (host supplies transport/auth) plus a .codex-plugin wrapper pointing at 127.0.0.1:7777; framework building block / Codex plugin packaging, no documented standalone server.",
         "checkedAt": "2026-11-20"
-      }
-    ]
-  },
-  "aws": {
-    "githubOrgs": ["aws", "awslabs"],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "mcpServers": [
-        "aws.api.us-east-1.ecs-mcp/server",
-        "aws.api.us-east-1.eks-mcp/server",
-        "com.amazon.aws/aws-mcp",
-        "io.github.aws/aws-mcp (confirmed-covered alias of com.amazon.aws/aws-mcp)",
-        "io.github.aws/mcp-proxy-for-aws (confirmed-covered alias of com.amazon.aws/aws-mcp)"
-      ]
-    },
-    "rejected": [
+      },
       {
-        "url": "io.github.awslabs/mcp-server-for-oscal",
+        "url": "https://github.com/openai/plugins (plugins/{daybreak-red-team,defense-factory,sofa}/.mcp.json)",
         "type": "mcpServer",
-        "reason": "registry-listed and technically installable, but the source repo (awslabs/mcp-server-for-oscal) is archived on GitHub — treat as deprecated, don't approve.",
-        "checkedAt": "2026-09-18"
+        "reason": "Codex plugin packaging: daybreak/defense-factory launch local scripts shipped in the plugin; sofa is Stack Overflow's third-party agents.stackoverflow.com/mcp.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "google": {
-    "githubOrgs": ["google", "googleapis", "googlemaps"],
-    "lastChecked": "2026-11-20",
+    "githubOrgs": ["google", "googleapis", "googlemaps", "firebase"],
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "mcpServers": [
         "com.googleapis/agent-registry",
@@ -252,7 +228,11 @@
         "com.googleapis/capacity-planner",
         "com.googleapis/developer-connect",
         "io.github.google/three-live",
-        "io.github.google/agentmesh"
+        "io.github.google/agentmesh",
+        "com.googleapis/health-developer",
+        "com.googleapis/classroom",
+        "com.googleapis/tasks",
+        "io.github.google/aetherux"
       ]
     },
     "rejected": [
@@ -315,35 +295,39 @@
         "type": "mcpServer",
         "reason": "Regional variants of the already-approved global com.googleapis/audit-manager endpoint.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://sqladmin.<region>.rep.googleapis.com/mcp",
+        "type": "mcpServer",
+        "reason": "46 regional variants of the already-approved global com.googleapis.sqladmin/mcp endpoint.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "eclipsesource": {
-    "githubOrgs": [],
-    "lastChecked": null,
+    "githubOrgs": ["eclipsesource"],
+    "lastChecked": "2026-12-21",
     "knownSources": {
-      "mcpServers": []
-    },
-    "rejected": []
-  },
-  "mosaico": {
-    "githubOrgs": [],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "mcpServers": []
+      "mcpServers": ["com.eclipsesource/review-guard"]
     },
     "rejected": [
       {
-        "url": "eclipse-research-labs/mosaico-project",
-        "type": "mcpServer",
-        "reason": "MCP registry search for 'mosaico' returned 0 results; npm search found no mosaico-scoped MCP package; recursive GitLab repo-tree scan found no mcp.json/mcpServers references; WebSearch/WebFetch of mosaico-project.eu found nothing.",
-        "checkedAt": "2026-09-18"
+        "url": "https://github.com/eclipsesource/fan-control-exercise.git",
+        "type": "mcp",
+        "reason": "Workshop exercise: the .mcp.json points at a localhost simulator the participant builds; not a published server.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/eclipsesource/registry.git",
+        "type": "mcp",
+        "reason": "Fork of an MCP registry service, not an EclipseSource-published server.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "jetbrains": {
     "githubOrgs": ["JetBrains", "Kotlin"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "mcpServers": [
         "com.jetbrains/mcp-server",
@@ -442,19 +426,61 @@
         "url": "https://mcp.kotlinlang.org/mcp",
         "type": "mcpServer",
         "reason": "Approved by the 2026-11-20 audit and dropped at review the same day. It answers the handshake, the Kotlin org is verified with kotlinlang.org as its domain and hosts the server, and the README of the already-approved Kotlin/kotlin-agent-skills documents it with client-neutral setup. But ai-registry-jetbrains admits the Kotlin org only on a first-party JetBrains signal attached to the artifact itself (the Incubator badge plus SKILL.md self-attribution, the rule that excludes Kotlin/kotlin-backend-agent-skills), and that badge sits on the repository documenting the server rather than on the server. Recorded in that repository's README under Considered and excluded. Re-raise once kotlinlang.org documents the server on a docs page of its own.",
-        "checkedAt": "2026-11-20"
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/JetBrains/spectrum-agent-plugins.git#spectrum/.mcp.json",
+        "type": "mcpServer",
+        "reason": "Plugin-bundled server (https://mcp.spectrum.labs.jb.gg/mcp, OAuth). The README documents installation only through the Claude/Codex/Copilot plugins, with no client-neutral setup and no vendor docs page. Same class as the nopressure-grok-bot rejection.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.AbdAlrahmanAlQaroot/zatca-kotlin-mcp",
+        "type": "mcpServer",
+        "reason": "Third-party registry hit under a personal account.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.desty2k/teamcity",
+        "type": "mcpServer",
+        "reason": "Third-party registry hit (desty2k/readonly-mcp-teamcity), not JetBrains.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.mrfentmen/jetbrains-mps-mcp",
+        "type": "mcpServer",
+        "reason": "Third-party registry entry (awesome-servers aggregator).",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.mrfentmen/kotlin-mcp",
+        "type": "mcpServer",
+        "reason": "Third-party registry entry (awesome-servers aggregator).",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.sandynz/jetbrains-mcp-servers-router",
+        "type": "mcpServer",
+        "reason": "Third-party registry hit under a personal account.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.theluckystrike/jetbrains-marketplace-plugins-mcp",
+        "type": "mcpServer",
+        "reason": "Third-party Marketplace scraper on workers.dev.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "atlassian": {
     "githubOrgs": ["atlassian", "atlassian-labs"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "mcpServers": [
         "com.atlassian/atlassian-mcp-server",
         "com.atlassian/trello-mcp-server",
-        "https://mcp.atlassian.com/v1/forge/mcp (covered via io.github.atlassian/forge-skills containedMcpServers, not standalone)",
-        "https://mcp.atlassian.com/v1/ads/public/mcp (covered via io.github.atlassian/forge-skills containedMcpServers, not standalone)"
+        "com.atlassian/forge-mcp-server",
+        "com.atlassian/ads-mcp-server"
       ]
     },
     "rejected": [
@@ -469,12 +495,18 @@
         "type": "mcpServer",
         "reason": "Forge rovo:mcp module (Preview) lets customers build their own MCP tools on Forge; a building block with no fixed vendor endpoint, not a standalone server.",
         "checkedAt": "2026-10-16"
+      },
+      {
+        "url": "https://community.developer.atlassian.com/t/a-secure-remote-mcp-server-for-bitbucket/99729",
+        "type": "mcpServer",
+        "reason": "Third-party Bitbucket MCP server (Eulo-Labs GitHub org, community member post), not Atlassian-published; Bitbucket is covered by com.atlassian/atlassian-mcp-server.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "gitlab": {
     "githubOrgs": [],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "mcpServers": [
         "com.gitlab/mcp",
@@ -548,12 +580,60 @@
         "type": "mcpServer",
         "reason": "Third-party GitLab-targeting server, not GitLab-published.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "io.github.pipeworx-io/gitlab",
+        "type": "mcpServer",
+        "reason": "Third-party GitLab-targeting server, not GitLab-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.pipeworx-io/gitlab-public",
+        "type": "mcpServer",
+        "reason": "Third-party GitLab-targeting server, not GitLab-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.structured-world/gitlab-mcp",
+        "type": "mcpServer",
+        "reason": "Third-party GitLab-targeting server, not GitLab-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.sumirati/mcp-gitlab",
+        "type": "mcpServer",
+        "reason": "Third-party GitLab-targeting server, not GitLab-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.vish288/mcp-gitlab",
+        "type": "mcpServer",
+        "reason": "Third-party GitLab-targeting server, not GitLab-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.github.zereight/gitlab-mcp",
+        "type": "mcpServer",
+        "reason": "Third-party GitLab-targeting server, not GitLab-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.usefulapi/gitlab",
+        "type": "mcpServer",
+        "reason": "Third-party GitLab-targeting server, not GitLab-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "io.gitlab.memento-team-hq/memento-team",
+        "type": "mcpServer",
+        "reason": "io.gitlab namespace is a user group on gitlab.com, not GitLab Inc.; file-claiming server for parallel agents.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "github": {
     "githubOrgs": ["github"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "mcpServers": ["io.github.github/github-mcp-server"]
     },
@@ -593,79 +673,18 @@
         "type": "mcpServer",
         "reason": "squad_state server bundled in a Claude Code-native plugin; per-project team-state server for the squad tool, not published standalone.",
         "checkedAt": "2026-11-20"
-      }
-    ]
-  },
-  "docker": {
-    "githubOrgs": ["docker"],
-    "lastChecked": "2026-11-20",
-    "knownSources": {
-      "mcpServers": [
-        "com.docker/hub-mcp",
-        "com.docker/dhi-mcp",
-        "com.docker/docs-mcp"
-      ]
-    },
-    "rejected": [
-      {
-        "url": "io.github.dockersamples/mcp-docker-release-information",
-        "type": "mcpServer",
-        "reason": "Same-org-family: dockersamples is not the verified docker org (is_verified: false, no blog) — same-org-family rule applies, no independent index lists it as Docker's own.",
-        "checkedAt": "2026-09-18"
       },
       {
-        "url": "https://github.com/docker/mcp-registry.git",
+        "url": "https://github.com/github/noodles-plugin.git#mcp.json",
         "type": "mcpServer",
-        "reason": "Official Docker MCP Registry catalog — open-submission per its own README (community PRs accepted for both Docker-built and self-provided images); an aggregator of mostly third-party servers, not a single self-published Docker server, and doesn't fit the marketplace schema either.",
-        "checkedAt": "2026-09-18"
-      },
-      {
-        "url": "https://github.com/docker/mcp-gateway.git",
-        "type": "mcpServer",
-        "reason": "Aggregating proxy over the open-submission docker/mcp-registry catalog — its tool surface is per-deployment (depends on which catalog servers the user enables), not a fixed first-party server; same exclusion class as a framework building block.",
-        "checkedAt": "2026-10-02"
-      },
-      {
-        "url": "https://github.com/docker/docker-agent.git#serve-mcp",
-        "type": "mcpServer",
-        "reason": "`docker agent serve mcp` exposes a user's own agent over MCP — a framework capability with no fixed command/URL, not a Docker-published server.",
-        "checkedAt": "2026-10-02"
-      },
-      {
-        "url": "https://github.com/docker/labs-ai-tools-for-devs.git",
-        "type": "mcpServer",
-        "reason": "prompts/mcp/readmes/* are third-party server configs Docker packaged; repo is deprecated in favour of the MCP Toolkit.",
-        "checkedAt": "2026-10-02"
-      },
-      {
-        "url": "https://github.com/docker/dockside-releases.git",
-        "type": "mcpServer",
-        "reason": "Release-binaries repo for 'Dockside', the CLI/console for Docker MCP Gateway Enterprise — tooling around the already-rejected aggregating gateway, not a first-party MCP server with a fixed config.",
-        "checkedAt": "2026-10-09"
-      },
-      {
-        "url": "https://github.com/docker/harbor.git",
-        "type": "mcpServer",
-        "reason": "Now a fork of harbor-framework/harbor; only an examples/ .mcp.json test fixture.",
-        "checkedAt": "2026-11-20"
-      },
-      {
-        "url": "io.github.docker/hub-mcp",
-        "type": "mcpServer",
-        "reason": "Same server as the approved self-published com.docker/hub-mcp. docker/hub-mcp has had a server.json declaring this name since 2026-08-27 (commit 139e322), but /v0.1/servers/io.github.docker%2Fhub-mcp/versions returns 404, so it is not registered. If it gets registered, move the approval to the registry-listed id instead of adding a second entry.",
-        "checkedAt": "2026-10-30"
-      },
-      {
-        "url": "https://docs.docker.com/agentic-platform/mcp/",
-        "type": "mcpServer",
-        "reason": "Docker Agentic Platform's MCP Gateway: per-deployment endpoint aggregating predefined/custom third-party servers, no fixed URL or command; same class as docker/mcp-gateway.",
-        "checkedAt": "2026-11-20"
+        "reason": "noodles-remote (https://api.githubcopilot.com/mcp/x/noodles, verified via RFC 9728 401) is the contained server of the approved noodles plugin; docs.github.com names 'the GitHub remote MCP server for Noodles' but publishes no standalone client-neutral setup. Recheck if GitHub documents it standalone.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "nvidia": {
     "githubOrgs": ["NVIDIA"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "mcpServers": [
         "com.nvidia.ngc.nsight.copilot.api/cuda-docs",
@@ -743,6 +762,30 @@
         "type": "mcpServer",
         "reason": "Framework/per-deployment endpoints (localhost:9001/mcp, app-mounted /mcp); no fixed connectable server.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://docs.nvidia.com/nim/speech/latest/resources/mcp/ (Nemotron Speech MCP Server)",
+        "type": "mcpServer",
+        "reason": "User-run Python script next to customer-hosted Speech NIMs, http://<mcp-host>:9900/mcp; no package or image, per-deployment URL. Rejected for consistency with this vendor's Config Manager/Inference Builder rejections; see the process note on the teamcity rule.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://nvidia.github.io/GeoNeMo/use/mcp.html (GeoNeMo MCP)",
+        "type": "mcpServer",
+        "reason": "REVISIT: part of the self-hosted GeoNeMo server (https://<host>/mcp); stdio geonemo-mcp installable only from a checkout. Same per-deployment question as above.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/NeMo-Relay.git#integrations/coding-agents/*/.mcp.json",
+        "type": "mcpServer",
+        "reason": "`nemo-relay mcp` only inside the Claude Code/Codex plugin wrappers; no standalone setup documented.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/kumo-engine.git#ui/.mcp.json",
+        "type": "mcpServer",
+        "reason": "Developer config for third-party servers (figma, chrome-devtools).",
+        "checkedAt": "2026-12-21"
       }
     ]
   }

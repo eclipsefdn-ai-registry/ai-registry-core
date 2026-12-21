@@ -1,29 +1,50 @@
 {
-  "lastRun": "2026-11-20",
+  "lastRun": "2026-12-21",
   "coverage": {
     "mcp": {
-      "total": 124,
-      "direct": 34,
+      "total": 147,
+      "direct": 33,
       "trusted": {
-        "google": 89,
-        "eclipsesource": 1
+        "atlassian": 1,
+        "aws": 2,
+        "docker": 1,
+        "eclipsesource": 1,
+        "gitlab": 2,
+        "google": 93,
+        "jetbrains": 5,
+        "nvidia": 7,
+        "opcoach": 1,
+        "openai": 1
       }
     },
     "skills": {
-      "total": 526,
-      "direct": 77,
+      "total": 1317,
+      "direct": 78,
       "trusted": {
-        "google": 352,
-        "openai": 42,
-        "aws": 26,
+        "ai-registry": 9,
         "anthropic": 20,
-        "ai-registry": 9
+        "atlassian": 15,
+        "aws": 28,
+        "docker": 16,
+        "github": 16,
+        "gitlab": 60,
+        "google": 380,
+        "jetbrains": 45,
+        "nvidia": 592,
+        "openai": 43,
+        "typefox": 15
       }
     },
     "plugins": {
-      "total": 0,
-      "direct": 0,
-      "trusted": {}
+      "total": 31,
+      "direct": 1,
+      "trusted": {
+        "atlassian": 3,
+        "aws": 7,
+        "github": 2,
+        "gitlab": 3,
+        "google": 15
+      }
     },
     "agents": {
       "total": 0,
@@ -35,122 +56,122 @@
     {
       "id": "io.github.microsoft/azure-skills",
       "type": "plugin",
-      "source": "https://github.com/microsoft/azure-skills.git#.github/plugins/* (8 plugins)",
+      "source": "https://github.com/microsoft/azure-skills.git#.github/plugins/* (10 plugins)",
       "status": "proposed",
-      "reason": "skills.sh 19.4M installs over 33 skills; verified microsoft org; MIT; Agent Plugins 1.0.0 $schema on all 8, azure-cost passed vendor validation",
-      "checkedAt": "2026-11-20"
+      "reason": "skills.sh 24.2M installs over 32 skills; verified microsoft org; MIT; now 10 plugins under .github/plugins, azure-skills (28 skills + Azure MCP) passed vendor validation as Agent Plugin",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.vercel-labs",
       "type": "skill",
       "source": "https://github.com/vercel-labs/agent-skills.git#skills/*",
       "status": "proposed",
-      "reason": "skills.sh 3.4M installs (react-best-practices 917k); 34.6k stars; verified Vercel org; README says MIT but no LICENSE file",
-      "checkedAt": "2026-11-20"
+      "reason": "skills.sh 3.84M installs over 9 skills; 36.2k stars; verified Vercel org; README says MIT but still no LICENSE file (blocker); 9 skills pass validation",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.addyosmani/agent-skills",
       "type": "plugin",
       "source": "https://github.com/addyosmani/agent-skills.git",
       "status": "proposed",
-      "reason": "119k stars, skills.sh 1.36M; Addy Osmani (GitHub since 2009); MIT; conforming Agent Plugin, 26 skills",
-      "checkedAt": "2026-11-20"
+      "reason": "addyosmani/agent-skills; Addy Osmani (GitHub since 2009); MIT; re-validated as conforming Agent Plugin, 26 skills",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.cloudflare/skills",
       "type": "plugin",
       "source": "https://github.com/cloudflare/skills.git",
       "status": "proposed",
-      "reason": "skills.sh 1.6M; 3.4k stars; Apache-2.0; conforming Agent Plugin, 22 skills + Cloudflare MCP (Theia already approves Cloudflare MCP)",
-      "checkedAt": "2026-11-20"
+      "reason": "skills.sh 1.2M; Apache-2.0; re-validated as conforming Agent Plugin, now 25 skills + Cloudflare MCP (Theia already approves Cloudflare MCP)",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.stripe/stripe",
       "type": "plugin",
       "source": "https://github.com/stripe/ai.git#providers/agent-plugins/plugin",
       "status": "proposed",
-      "reason": "Stripe's own plugin, 11 skills + MCP; MIT; conforming; Theia already approves Stripe MCP",
-      "checkedAt": "2026-11-20"
+      "reason": "Stripe's own plugin, 11 skills + MCP; MIT; re-validated conforming; Theia already approves Stripe MCP",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.obsidianmd/obsidian",
       "type": "plugin",
       "source": "https://github.com/obsidianmd/obsidian-skills.git#plugins/obsidian",
-      "status": "proposed",
-      "reason": "replacement for broken io.github.kepano skills approval; 53k stars; MIT; conforming Agent Plugin, 7 skills",
-      "checkedAt": "2026-11-20"
+      "status": "approved",
+      "reason": "approved directly in ai-registry-theia#26 (2026-11-25), replacing io.github.kepano",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.supabase",
       "type": "skill",
       "source": "https://github.com/supabase/agent-skills.git#skills/*",
       "status": "proposed",
-      "reason": "skills.sh 863k over 2 skills; verified Supabase org; MIT; pairs with approved Supabase MCP",
-      "checkedAt": "2026-11-20"
+      "reason": "skills.sh 923k over 2 skills; verified Supabase org; MIT; pairs with approved Supabase MCP; 2 skills pass validation",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.microsoft/playwright-cli",
       "type": "skill",
       "source": "https://github.com/microsoft/playwright-cli.git#skills/playwright-cli",
       "status": "proposed",
-      "reason": "skills.sh 222k; 15k stars; Apache-2.0; pairs with approved Playwright MCP",
-      "checkedAt": "2026-11-20"
+      "reason": "skills.sh 250k; Apache-2.0; pairs with approved Playwright MCP; passes validation",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.neondatabase",
       "type": "skill",
       "source": "https://github.com/neondatabase/agent-skills.git#skills/*",
       "status": "proposed",
-      "reason": "skills.sh 585k; verified Neon org; Apache-2.0; pairs with approved Neon MCP",
-      "checkedAt": "2026-11-20"
+      "reason": "skills.sh 634k; verified Neon org; Apache-2.0; now 7 skills, pass validation; pairs with approved Neon MCP",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.prisma",
       "type": "skill",
-      "source": "https://github.com/prisma/skills.git#skills/*",
+      "source": "https://github.com/prisma/skills.git#* (skills moved to the repo root; skills/* now matches nothing)",
       "status": "proposed",
-      "reason": "skills.sh 4.0M but only 80 stars (install count possibly inflated); verified Prisma org; MIT",
-      "checkedAt": "2026-11-20"
+      "reason": "skills.sh 4.48M but 87 stars (install count possibly inflated); verified Prisma org; MIT; path corrected to '*', 11 skills pass validation",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "com.microsoft/microsoft-learn-mcp",
       "type": "mcp",
       "source": "https://learn.microsoft.com/api/mcp",
       "status": "proposed",
-      "reason": "DNS-verified com.microsoft; remote, no auth; 2k stars on MicrosoftDocs/mcp",
-      "checkedAt": "2026-11-20"
+      "reason": "DNS-verified com.microsoft; remote, no auth; 2.1k stars on MicrosoftDocs/mcp (repo content CC-BY-4.0)",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "com.microsoft/azure",
       "type": "mcp",
       "source": "npm @azure/mcp",
       "status": "proposed",
-      "reason": "878k npm downloads/month; DNS-verified com.microsoft; MIT; version is 3.0.0-beta",
-      "checkedAt": "2026-11-20"
+      "reason": "934k npm downloads/month (2026-11-20..12-19); DNS-verified com.microsoft; MIT; still 3.0.0-beta.48",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.vercel/next-devtools-mcp",
       "type": "mcp",
       "source": "npm next-devtools-mcp",
       "status": "proposed",
-      "reason": "710k npm downloads/month; Vercel org; no license in API, to check",
-      "checkedAt": "2026-11-20"
+      "reason": "973k npm downloads/month; Vercel org; repo license MIT (checked)",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "io.github.SonarSource/sonarqube-mcp-server",
       "type": "mcp",
       "source": "docker.io/sonarsource/sonarqube-mcp",
       "status": "proposed",
-      "reason": "official SonarSource; 692 stars; IDE code-quality fit; license NOASSERTION to read",
-      "checkedAt": "2026-11-20"
+      "reason": "official SonarSource; 703 stars; license read: Sonar Source-Available License v1.0 (not OSI; use allowed, competing offerings not) - human to accept",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "com.postman/postman-mcp-server",
       "type": "mcp",
       "source": "https://mcp.postman.com/mcp, npm @postman/postman-mcp-server",
       "status": "proposed",
-      "reason": "DNS-verified com.postman; 47k npm downloads/month; Apache-2.0",
-      "checkedAt": "2026-11-20"
+      "reason": "DNS-verified com.postman; 25k npm downloads/month; Apache-2.0; tensorust approves it too, but trusting tensorust is not proposed, so a direct approval stays the route",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "com.figma.mcp/mcp",
@@ -158,7 +179,8 @@
       "source": "https://mcp.figma.com/mcp",
       "status": "deferred",
       "reason": "remote server accepts only allowlisted OAuth clients; Theia not known to be allowlisted",
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-11-20",
+      "note": "Not re-checked 2026-12-21; allowlist reason assumed still true."
     },
     {
       "id": "com.vercel/vercel-mcp",
@@ -166,7 +188,8 @@
       "source": "https://mcp.vercel.com",
       "status": "deferred",
       "reason": "remote server accepts only allowlisted OAuth clients; Theia not known to be allowlisted",
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-11-20",
+      "note": "Not re-checked 2026-12-21; allowlist reason assumed still true."
     },
     {
       "id": "vercel-labs/skills#find-skills",
@@ -181,8 +204,8 @@
       "type": "skill",
       "source": "https://github.com/vercel-labs/agent-browser.git#skills/agent-browser",
       "status": "deferred",
-      "reason": "1.6M installs, 53k stars, Apache-2.0; needs the agent-browser CLI installed and overlaps approved Playwright/Chrome DevTools MCP; revisit next month",
-      "checkedAt": "2026-11-20"
+      "reason": "2.17M installs, Apache-2.0; still needs the agent-browser CLI and overlaps approved Playwright/Chrome DevTools MCP and the proposed playwright-cli skill",
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "remotion-dev/skills",
@@ -239,96 +262,201 @@
       "status": "declined",
       "reason": "unknown owners with high install counts; flowkit is social-media automation",
       "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "dev.svelte/mcp",
+      "type": "mcp",
+      "source": "https://mcp.svelte.dev/mcp, npm @sveltejs/mcp",
+      "status": "approved",
+      "reason": "Approved at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged). official Svelte server (registry-verified dev.svelte, verified sveltejs org, documented on svelte.dev/docs/ai); 325k npm downloads/month; MIT; remote, no auth; passed vendor validation",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "io.github.shadcn-ui/shadcn",
+      "type": "skill",
+      "source": "https://github.com/shadcn-ui/ui.git#skills/shadcn",
+      "status": "approved",
+      "reason": "Approved at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged). skills.sh 271k (shadcn/ui) + 196k (shadcn-ui/ui); 131k stars; MIT; documented at ui.shadcn.com/docs/skills (org not GitHub-verified, project's own docs domain); passes validation",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "io.github.emilkowalski",
+      "type": "skill",
+      "source": "https://github.com/emilkowalski/skills.git#skills/*",
+      "status": "approved",
+      "reason": "Approved at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged). skills.sh 4.6M over 15 listed skills; 67k stars; MIT; Emil Kowalski (Sonner/Vaul author, GitHub since 2018); 23 skills pass validation; repo is a Claude-native plugin, not an Agent Plugin",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "io.github.sveltejs",
+      "type": "skill",
+      "source": "https://github.com/sveltejs/ai-tools.git#plugins/claude/svelte/skills/*",
+      "status": "approved",
+      "reason": "Approved at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged). Svelte's own 2 skills (svelte-code-writer, svelte-core-bestpractices); verified sveltejs org; MIT; pass validation; low install evidence, pairs with dev.svelte/mcp",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "io.github.pbakaus/impeccable",
+      "type": "skill",
+      "source": "https://github.com/pbakaus/impeccable.git#plugin/skills/impeccable",
+      "status": "deferred",
+      "reason": "129k stars, 503k installs, Apache-2.0, Paul Bakaus (jQuery UI); but its launcher downloads and runs a platform binary the approved content hash does not cover",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "firebase/agent-skills",
+      "type": "skill",
+      "source": "https://github.com/firebase/agent-skills.git#skills/*",
+      "status": "deferred",
+      "reason": "1.79M installs over 10 skills, Apache-2.0, Google's Firebase org (not GitHub-verified, blog firebase.google.com); belongs in Google's vendor audit (firebase not in google githubOrgs), would reach Theia through google trust 2026-12-21 review admitted the firebase org to the google vendor audit; it reaches Theia through the google trust once approved there, so no direct approval.",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "surge.sh skill kits",
+      "type": "skill",
+      "source": "vercel-react-kit, shadcn-tokens-ui, ai-video-gen-kit, remotion-motion-pro, mcp-server-pro, supabase-rls-kit, ... .surge.sh",
+      "status": "declined",
+      "reason": "anonymous surge.sh-hosted kits reusing popular product names (shadcn, supabase, remotion, svelte) with near-identical install counts; no identifiable owner",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "type": "skill",
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "status": "declined",
+      "reason": "166k stars, 527k installs, MIT; but org created 2025-11-30, not verified, no maintainer with long public history",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "gencraft-labs/skills, higgsfield-ai/skills, autonnel/autonnel-skills, stablyai/orca, liarjsdev, antibrow",
+      "type": "skill",
+      "source": "skills.sh leaderboard",
+      "status": "declined",
+      "reason": "unknown or brand-new owners (gencraft-labs: 7 stars, created 2026-10), media generation or anti-detect browsing, or an app rather than a skills repo",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "io.snyk/mcp, com.auth0/mcp, io.github.mapbox/mcp-server, com.circleci/mcp, com.newrelic/mcp-server",
+      "type": "mcp",
+      "source": "MCP registry vendor namespaces",
+      "status": "deferred",
+      "reason": "official vendor servers with low measured adoption (auth0 42k, mapbox 21k npm/month; snyk counted via the CLI package); revisit with better adoption data",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "io.github.dynatrace-oss/Dynatrace-mcp, io.github.PagerDuty/pagerduty-mcp",
+      "type": "mcp",
+      "source": "MCP registry",
+      "status": "declined",
+      "reason": "source repos archived",
+      "checkedAt": "2026-12-21"
     }
   ],
   "trustDecisions": [
     {
       "org": "google",
       "types": ["agents"],
-      "status": "proposed",
-      "reason": "drop: Theia has no agentInstallUrlPrefix and Google approves 0 agents",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "drop: still open; #27 kept agents for google; Theia has no agentInstallUrlPrefix and Google approves 0 agents; accepted at review 2026-12-21, staged on ai-registry-theia branch curation-2026-12 (not yet merged)",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "google",
       "types": ["plugins"],
-      "status": "proposed",
-      "reason": "add: 12 conforming Agent Plugins incl. google/agents-cli (4.1M skills.sh installs), only reachable as a plugin",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04); 15 plugins now via google",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "aws",
       "types": ["plugins", "mcp"],
-      "status": "proposed",
-      "reason": "add: non-inferred org; 6 conforming plugins + 3 MCP servers (makes direct com.amazon.aws/aws-mcp redundant)",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04); 7 plugins + 2 MCP via aws (aws-mcp stays direct until aws#7 adds its generic config)",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "github",
       "types": ["plugins", "mcp", "skills"],
-      "status": "proposed",
-      "reason": "add mcp+plugins (direct github-mcp-server becomes redundant; +lever, +github-mcp-server plugin); skills optional (16, mostly CI-migration)",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04); 2 plugins + 16 skills via github; github-mcp-server direct approval kept (Theia's own config)",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "atlassian",
       "types": ["mcp", "plugins"],
-      "status": "proposed",
-      "reason": "add: direct atlassian-mcp-server becomes redundant; +Trello MCP, 3 conforming plugins",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04), together with skills; 3 plugins, 15 skills, Trello MCP via atlassian",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "typefox",
       "types": ["skills"],
-      "status": "proposed",
-      "reason": "add: non-inferred Theia co-maintainer; 15 skills incl. Langium (Eclipse project)",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04); 15 skills via typefox",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "gitlab",
       "types": ["mcp"],
-      "status": "proposed",
-      "reason": "add mcp only (direct com.gitlab/mcp becomes redundant, +lazy-mcp, +orbit); not skills (55, mixed internal-workflow) or plugins (3 non-conforming)",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04), and skills+plugins as well (wider than proposed, under the trust-all-inferred-orgs policy): 2 MCP, 60 skills, 3 non-Agent-Plugin plugins",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "docker",
       "types": ["mcp"],
-      "status": "proposed",
-      "reason": "add mcp (direct hub-mcp becomes redundant, +dhi-mcp); open PR #4 (Docker Docs MCP) would come in too",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04), together with skills; dhi-mcp + 16 skills via docker",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "nvidia",
       "types": ["skills", "mcp"],
-      "status": "declined",
-      "reason": "514 skills, mostly GPU/DGX/NeMo; too broad and specialised for an IDE default",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "declined 2026-11-20 but applied in ai-registry-theia#27 (2026-12-04) with plugins, under README policy 'trust all inferred organizations'; 592 skills + 7 MCP",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "jetbrains",
       "types": ["skills", "mcp"],
-      "status": "declined",
-      "reason": "largely JetBrains-IDE-specific (Rider, PhpStorm, IntelliJ MCP server); little use in Theia",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "status": "applied",
+      "reason": "declined 2026-11-20 but applied in ai-registry-theia#27 (2026-12-04) with plugins, under the trust-all-inferred policy; 45 skills + 5 MCP",
+      "checkedAt": "2026-12-21"
     },
     {
       "org": "opcoach",
       "types": ["mcp"],
+      "status": "applied",
+      "reason": "declined 2026-11-20 but applied in ai-registry-theia#27 (2026-12-04) (participating org trusted individually); 1 MCP",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "org": "anthropic",
+      "types": ["mcp", "plugins"],
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04) under the trust-all-inferred policy; adds 0 MCP and 0 plugins today",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "org": "openai",
+      "types": ["mcp", "plugins"],
+      "status": "applied",
+      "reason": "applied in ai-registry-theia#27 (2026-12-04); adds com.openai/docs-mcp",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "org": "tensorust",
+      "types": ["mcp", "skills", "plugins"],
       "status": "declined",
-      "reason": "single niche mail MCP server",
-      "checkedAt": "2026-11-20",
-      "note": "Reviewed 2026-11-25: trust itself accepted, since the registry performs the ownership verification. Not yet applied to organization.json."
+      "reason": "not proposed: repo created 2026-12-15; own approvals are niche hosted services (drone airspace, sanctions, LLM cost) from a personal repo; third-party MCP picks (Postman, Zapier, Resend) are better taken directly",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "org": "wever-labs",
+      "types": ["skills", "mcp"],
+      "status": "declined",
+      "reason": "not proposed: 113 skills + 3 MCP for agent payments/delegation, no IDE fit",
+      "checkedAt": "2026-12-21"
     }
   ],
   "fixes": [
@@ -371,6 +499,34 @@
       "status": "applied",
       "checkedAt": "2026-11-25",
       "outcome": "Kept: no official Asana server is registered under any id and the documented pre-registered OAuth app still works. Given a metadata block so it stops publishing without a name (ai-registry-theia#26)."
+    },
+    {
+      "approval": "mcp/app.linear--linear.json",
+      "problem": "config points at https://mcp.linear.app/sse, which now returns 404; registry lists only https://mcp.linear.app/mcp (streamable-http) and /mcp/readonly",
+      "proposal": "type streamable-http, url https://mcp.linear.app/mcp, keep oauth {} (authorization server advertises DCR at /register) Accepted at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged).",
+      "status": "applied",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "approval": "mcp/com.atlassian--atlassian-mcp-server.json",
+      "problem": "config uses the SSE endpoint https://mcp.atlassian.com/v1/sse; registry v2.0.0 lists only streamable-http /v2/mcp and /v1/mcp/authv2 (SSE still answers 401)",
+      "proposal": "re-point to streamable-http https://mcp.atlassian.com/v2/mcp with oauth {}, matching Atlassian's own approval; or drop Theia's approval and take Atlassian's through trust Accepted at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged).",
+      "status": "applied",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "approval": "skills/io.github.f-labs-io.json",
+      "problem": "explicit list of 18 paths misses html-testing-checklist, added upstream 2026-07-07 after the approval (2026-06-23)",
+      "proposal": "replace the list with the glob plugins/html-skills/skills/* (19 skills, validated) Accepted at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged).",
+      "status": "applied",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "approval": "mcp/com.docker--hub-mcp.json",
+      "problem": "redundant: Docker approves the same server with the same stdio config and Theia trusts docker for mcp",
+      "proposal": "remove Theia's direct approval (trust-derived approval gives Theia the identical config) Accepted at review 2026-12-21; staged on ai-registry-theia branch curation-2026-12 (not yet merged).",
+      "status": "applied",
+      "checkedAt": "2026-12-21"
     }
   ]
 }

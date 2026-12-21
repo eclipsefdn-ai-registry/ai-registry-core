@@ -41,7 +41,16 @@ point, though: this runs weekly, so a missed finding this week is caught next we
    `nvidia-skill-finder`, is also `skills/nvidia-skill-finder` in the same repo, already published
    through the catalog glob. **A plugin whose contained skills are all already published is a
    duplicate, not a finding** — compare its `skills/*` leaf names against the vendor's approved
-   skill sources before approving it.
+   skill sources before approving it, allowing for a catalog prefix: `NVIDIA/skills`'
+   `plugins/nvidia-bionemo` matched 0 of 43 leaf names as written and 39 as `bionemo-<leaf>`.
+   In a repo that has marketplace files, diff its `plugins/*/plugin.json` paths against the
+   marketplace entries too: an unlisted plugin (`google/skills`' `google-health-developer`,
+   2026-12-21) is usually a duplicate of skills and a server published elsewhere.
+   **Diff each approved plugin's `plugin.json` every run and read validation's Phase 4
+   warnings.** A vendor can drop `$schema` to fix loading in its own client, and the approval
+   then publishes unbadged with only a WARNING under a PASS line: `github/lever` did, in
+   9916b70c ("Fix lever skill loading in Copilot CLI"). Report it as a pre-existing issue; on
+   2026-12-21 review kept `lever` unbadged rather than pinning it to an older commit.
 2. **For each vendor in `vendors.json`** (parallelizable — dispatch one subagent per vendor for
    the research step, since vendors are fully independent; keep branch/commit work in the
    dispatching thread so git state stays predictable), do the following:
@@ -78,7 +87,10 @@ point, though: this runs weekly, so a missed finding this week is caught next we
        works for such a host too: `derivePluginIdFromSource` in `marketplace-source.ts` mints
        fanned-out IDs by that same rule, so a marketplace entry and a direct approval of the same
        plugin get the same ID. A codex-shaped file outside `.agents/plugins/` needs the
-       approval's `source.path`.
+       approval's `source.path`. A gitlab.com repo can carry a conformant root `plugin.json` next
+       to a `.claude-plugin/` wrapper (`gitlab-org/developer-relations/gitlab-duo-setup-plugin`,
+       2026-12-21, found only through `plugin` in the project-name keywords); a repo-root plugin's
+       id takes the repository name, not the manifest's `name`.
    - **Drop anything already approved or already fanned out.** "Already covered" means: a
      `plugins/*.json` approval with a matching `source.url`+`path`, **or** an entry inside an
      already-approved `marketplaces/*.json` file's own fan-out list — fetch that marketplace file

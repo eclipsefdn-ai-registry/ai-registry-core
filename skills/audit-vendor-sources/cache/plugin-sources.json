@@ -1,23 +1,7 @@
 {
-  "theia": {
-    "githubOrgs": ["eclipse-theia"],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "plugins": [],
-      "marketplaces": []
-    },
-    "rejected": [
-      {
-        "url": "org:eclipse-theia",
-        "type": "plugin",
-        "reason": "Theia is a client adopting the agent-plugins.org standard (1.75 release), not a publisher of one — no plugin.json found anywhere in the org. EclipseSource's own blog covers this adoption but isn't a Theia-published artifact.",
-        "checkedAt": "2026-09-12"
-      }
-    ]
-  },
   "anthropic": {
     "githubOrgs": ["anthropics"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [],
       "marketplaces": []
@@ -26,14 +10,14 @@
       {
         "url": "org:anthropics",
         "type": "plugin",
-        "reason": "Re-checked 2026-11-20: tree-scanned all 39 public non-fork repos pushed since 2026-10-30; no plugin.json outside .claude-plugin/ anywhere. anthropics/healthcare's marketplace has three source:\"./\" strict:false entries but their skills arrays point into plugins/healthcare/skills/*, so it is still a Claude-Code-native bundle, not a root catalog.",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-checked 2026-12-21: tree-scanned all 44 public non-fork repos pushed since 2026-11-20 (new: rattle, via-align, multi-agent-political-economy, anthropic-sdk-rust); no plugin.json outside .claude-plugin/ anywhere. claude-for-financial-advisors' root plugin.json is .claude-plugin/plugin.json (Claude-Code-native, whole repo is the plugin).",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "org:anthropics",
         "type": "marketplace",
-        "reason": "Re-checked 2026-11-20: no .agents/plugins/marketplace.json in the 39 repos pushed since 2026-10-30.",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-checked 2026-12-21: no .agents/plugins/*marketplace.json in the 44 repos pushed since 2026-11-20; only .claude-plugin/marketplace.json files.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/anthropics/claude-code-playground.git",
@@ -70,12 +54,18 @@
         "type": "plugin",
         "reason": "New repo 2026-10-30; no plugin.json or marketplace.json in the tree.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://github.com/anthropics/rattle.git",
+        "type": "plugin",
+        "reason": "New repo 2026-12-17; no plugin.json or marketplace.json (tree truncated; .agents/plugins and .claude-plugin probed directly, both 404).",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "openai": {
     "githubOrgs": ["openai"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [],
       "marketplaces": []
@@ -84,8 +74,8 @@
       {
         "url": "org:openai",
         "type": "plugin",
-        "reason": "Re-checked 2026-11-20 against default-branch trees of all 36 public non-fork repos pushed since 2026-10-30 (incl. new auth-javascript): the only root agent-plugins.org plugin.json is community-plugins' third-party pcba-engineering; OpenAI-authored manifests remain .codex-plugin/.claude-plugin/.cursor-plugin only. New: openai/codex#codex-rs/message-board-mcp/plugin is .codex-plugin only.",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-checked 2026-12-21 against all 43 public non-fork repos pushed since 2026-11-20 (new: mcpfs, textgrain, traces.gl): the only root agent-plugins.org plugin.json is still community-plugins' third-party pcba-engineering; OpenAI-authored manifests remain .codex-plugin/.claude-plugin/.cursor-plugin only.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/openai/plugins",
@@ -164,38 +154,35 @@
         "type": "plugin",
         "reason": "Has a conformant root plugin.json ($schema 1.0.0) but author is Tony Loehr (third party) in the open-submission community marketplace; not OpenAI-published.",
         "checkedAt": "2026-11-20"
-      }
-    ]
-  },
-  "aws": {
-    "githubOrgs": ["aws", "awslabs"],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "plugins": [
-        "https://github.com/awslabs/cli-agent-orchestrator.git#skills"
-      ],
-      "marketplaces": [
-        "https://github.com/aws/agent-toolkit-for-aws.git#.agents/plugins/marketplace.json"
-      ]
-    },
-    "rejected": [
-      {
-        "url": "https://github.com/awslabs/agent-plugins.git",
-        "type": "marketplace",
-        "reason": "Has a genuine multi-entry .agents/plugins/marketplace.json, but every referenced plugin subdirectory (checked amazon-location-service, aws-serverless, sagemaker-ai, deploy-on-aws) contains only .claude-plugin/.codex-plugin tool-specific manifests — no root plugin.json anywhere. Not agent-plugins.org-conformant despite the marketplace file's shape; would fail plugin-source.ts enrichment on every entry.",
-        "checkedAt": "2026-09-12"
       },
       {
-        "url": "https://github.com/awslabs/startups.git",
-        "type": "marketplace",
-        "reason": "Two .agents/plugins/marketplace.json files (root single-entry git-subdir self-wrapper; migrate/plugins/ 2-entry local-source) — referenced plugin subdirectories (migrate/plugins/migration-to-aws, migrate/plugins/ai-to-aws) have only tool-specific manifests, confirmed no root plugin.json (404 on direct fetch).",
-        "checkedAt": "2026-09-18"
+        "url": "https://github.com/openai/openai-codemod",
+        "type": "plugin",
+        "reason": "Repo-root .codex-plugin/plugin.json only (author 'OpenAI FDE'), no agent-plugins.org root plugin.json.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/openai/traces.gl#plugins/tracevis-webmcp",
+        "type": "plugin",
+        "reason": ".codex-plugin/plugin.json only, skill-only Codex plugin.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/openai/plugins#plugins/{daybreak-red-team,defense-factory,sofa}",
+        "type": "plugin",
+        "reason": "New openai-curated marketplace entries since 2026-11-20; .codex-plugin/plugin.json only, no root plugin.json (sofa is authored by Stack Overflow).",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "google": {
-    "githubOrgs": ["gemini-cli-extensions", "google", "GoogleCloudPlatform"],
-    "lastChecked": "2026-11-20",
+    "githubOrgs": [
+      "gemini-cli-extensions",
+      "google",
+      "GoogleCloudPlatform",
+      "firebase"
+    ],
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [
         "https://github.com/gemini-cli-extensions/bigquery-data-analytics.git",
@@ -229,7 +216,10 @@
         "https://github.com/GoogleCloudPlatform/knowledge-catalog-plugin.git",
         "https://github.com/GoogleCloudPlatform/looker-plugin.git",
         "https://github.com/GoogleCloudPlatform/oracledb-plugin.git",
-        "https://github.com/GoogleCloudPlatform/spanner-plugin.git"
+        "https://github.com/GoogleCloudPlatform/spanner-plugin.git",
+        "https://github.com/GoogleCloudPlatform/sre-plugin.git",
+        "https://github.com/GoogleCloudPlatform/data-analytics-migration-agent.git",
+        "https://github.com/google/skills.git#plugins/home/google-home-developer"
       ],
       "marketplaces": [
         "https://github.com/google/skills.git#.agents/plugins/marketplace.json"
@@ -331,12 +321,36 @@
         "type": "plugin",
         "reason": "Root plugin.json has no $schema and carries displayName/logo/suggestedPrompts: not agent-plugins.org-conformant; gemini-cli-extensions org not verified and repo not in google/skills marketplace; its four google-cicd-* skills are already published via google/skills#skills/cloud/*.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://github.com/google/skills.git#plugins/health/google-health-developer",
+        "type": "plugin",
+        "reason": "Conformant manifest, but not listed in either google/skills marketplace file and its README gives no install route; its only skill (finding-google-skills) is already published via skills/developers/* and its MCP server is approved standalone as com.googleapis/health-developer: duplicate. Re-check if Google adds it to the marketplace.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/agentmesh.git#agents",
+        "type": "plugin",
+        "reason": "Conformant agents/plugin.json (added 2026-12-05, README documents it), but both contents are already published: agents/skills/agentmesh as io.github.google-agentmesh and its stdio server as io.github.google/agentmesh: duplicate.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/adk-recipes.git#plugins/retail",
+        "type": "plugin",
+        "reason": "Recipe/sample plugin authored by individuals (FDE/Blackbelt team) inside adk-recipes.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/google/sdd-egm.git",
+        "type": "plugin",
+        "reason": "Per-harness variants (harnesses/{antigravity,claude-code,codex}); marketplace is a single-entry self-wrapper over harnesses/codex; same EGM family as the rejected elephant-goldfish-model.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "eclipsesource": {
     "githubOrgs": ["eclipsesource"],
-    "lastChecked": "2026-09-12",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [],
       "marketplaces": []
@@ -345,30 +359,14 @@
       {
         "url": "org:eclipsesource",
         "type": "plugin",
-        "reason": "Only .claude-plugin/plugin.json hits (esm-tester, esm-prompt-helper) — Claude Code's own tool-specific format, not agent-plugins.org. No root plugin.json in the org.",
-        "checkedAt": "2026-09-12"
-      }
-    ]
-  },
-  "mosaico": {
-    "githubOrgs": [],
-    "lastChecked": "2026-09-18",
-    "knownSources": {
-      "plugins": [],
-      "marketplaces": []
-    },
-    "rejected": [
-      {
-        "url": "gitlab.eclipse.org/eclipse-research-labs/mosaico-project",
-        "type": "plugin",
-        "reason": "Mosaico publishes from Eclipse's own GitLab instance, not github.com — gh api search/code can't reach it. Re-confirmed 2026-09-18 via full recursive repository-tree scan of all 24 repos in the group (via GitLab REST API) plus WebSearch — no plugin.json or marketplace.json anywhere in the group.",
-        "checkedAt": "2026-09-18"
+        "reason": "Re-checked 2026-12-21 over all 142 active public non-fork repos: no plugin.json or marketplace.json at all, root or wrapper.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "jetbrains": {
     "githubOrgs": ["JetBrains", "Kotlin"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [],
       "marketplaces": []
@@ -395,8 +393,8 @@
       {
         "url": "https://github.com/JetBrains/hexana.git#.agents/plugins/marketplace.json",
         "type": "marketplace",
-        "reason": "Same self-wrapper shape around ./plugins/hexana; no agent-plugins.org manifest underneath.",
-        "checkedAt": "2026-10-30"
+        "reason": "Re-checked 2026-12-21: still a single local entry for ./plugins/hexana, whose plugin.json is still 404.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/JetBrains/phpstorm-claude-marketplace.git#.agents/plugins/marketplace.json",
@@ -431,20 +429,26 @@
       {
         "url": "https://github.com/Kotlin/kotlin-agent-skills.git#.agents/plugins/marketplace.json",
         "type": "marketplace",
-        "reason": "Single-entry \"source\":\"local\",\"path\":\"./\" self-wrapper over the approved skills catalog; no root plugin.json (404) at the root or plugins/kotlin-agent-skills.",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-checked 2026-12-21: still a single local entry with path ./; plugins/kotlin-agent-skills/plugin.json is still 404.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/JetBrains/context.git#mods/jbcontext-watch",
         "type": "plugin",
         "reason": "Claude Code plugin (.claude-plugin/plugin.json only) plus a root .claude-plugin/marketplace.json; no agent-plugins.org manifest.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://github.com/JetBrains/spectrum-agent-plugins.git#spectrum",
+        "type": "plugin",
+        "reason": "Claude Code/Codex/Copilot plugin (.claude-plugin/.codex-plugin manifests plus a root .claude-plugin/marketplace.json); spectrum/plugin.json and root plugin.json 404, no agent-plugins.org manifest.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "atlassian": {
     "githubOrgs": ["atlassian", "atlassian-labs"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [
         "https://github.com/atlassian/forge-skills.git",
@@ -494,36 +498,37 @@
         "url": "https://github.com/atlassian-labs/roving-office.git",
         "type": "plugin",
         "reason": "No root agent-plugins.org plugin.json — only .codex-plugin/.claude-plugin/openclaw-plugin manifests; manifest author is an individual, not Atlassian.",
-        "checkedAt": "2026-10-30"
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/atlassian/trello-mcp-server.git",
         "type": "plugin",
         "reason": "No root agent-plugins.org plugin.json — root has only mcp.json and .cursor-plugin/plugin.json. Re-check each run per the no-root-manifest rule.",
-        "checkedAt": "2026-10-30"
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/atlassian-labs/atlassian-agent-plugins-beta.git",
         "type": "marketplace",
-        "reason": "Single-entry .agents/plugins/marketplace.json (local -> ./plugins/jira), and the entry has no agent-plugins.org plugin.json (only .claude-plugin/.codex-plugin; root plugin.json also 404). Self-labelled early-access channel, no product support. Re-check plugins/jira/plugin.json each run per the no-root-manifest rule.",
-        "checkedAt": "2026-11-20"
+        "reason": "Single-entry .agents/plugins/marketplace.json, now local -> ./plugins/memory (jira became Claude Code only in 0.24.0 and left the Codex marketplace); plugins/memory has only .claude-plugin/.codex-plugin manifests, no plugin.json (root and plugins/jira also 404). Self-labelled early-access channel. Re-check each run per the no-root-manifest rule.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/atlassian-labs/atlassian-agent-plugins-beta.git#plugins/jira",
         "type": "plugin",
         "reason": "No plugins/jira/plugin.json, only .claude-plugin/.codex-plugin manifests. Re-check each run per the no-root-manifest rule.",
-        "checkedAt": "2026-11-20"
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "gitlab": {
     "githubOrgs": [],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [
         "https://gitlab.com/gitlab-org/ai/gitlab-duo-plugins.git#plugins/mr-review",
         "https://gitlab.com/gitlab-org/ai/gitlab-duo-plugins.git#plugins/create-issue",
-        "https://gitlab.com/gitlab-org/ai/gitlab-duo-plugins.git#plugins/stack-changes"
+        "https://gitlab.com/gitlab-org/ai/gitlab-duo-plugins.git#plugins/stack-changes",
+        "https://gitlab.com/gitlab-org/developer-relations/gitlab-duo-setup-plugin.git#"
       ],
       "marketplaces": []
     },
@@ -575,16 +580,41 @@
         "type": "plugin",
         "reason": "LiteLLM proxy plugins (a CS proof of concept), not agent plugins.",
         "checkedAt": "2026-11-20"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/ai/gitlab-duo-plugins#plugins/artifact-central",
+        "type": "plugin",
+        "reason": "plugin.json has no $schema and carries top-level displayName, so it is not agent-plugins.org conformant (same shape as the three approved siblings). Artifact Central is self-described beta. Approving it alongside the existing three is a human decision.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/velocity/skills",
+        "type": "plugin",
+        "reason": "Claude Code-native .claude-plugin bundle (gitlab-velocity) with no root plugin.json; Velocity team-internal conventions.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/orbit/knowledge-graph#packages/agent-plugins",
+        "type": "plugin",
+        "reason": "Claude Code-native hooks plugin (.claude-plugin only) that renders Orbit calls in Claude Code; no agent-plugins.org manifest.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://gitlab.com/gitlab-org/orbit/team/angelo/claude-config-public",
+        "type": "plugin",
+        "reason": "Personal Claude config under a team member's namespace; .claude-plugin only.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "github": {
     "githubOrgs": ["github"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [
         "https://github.com/github/github-mcp-server.git#agent-plugin",
-        "https://github.com/github/lever.git"
+        "https://github.com/github/lever.git",
+        "https://github.com/github/noodles-plugin.git"
       ],
       "marketplaces": []
     },
@@ -635,7 +665,7 @@
         "url": "https://github.com/github/computer-use-plugin.git",
         "type": "plugin",
         "reason": "Still only LICENSE/README/SECURITY, no manifest. Recheck next run.",
-        "checkedAt": "2026-11-20"
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/github/copilot-sdk-workshop.git#.github/skills/localizations",
@@ -702,40 +732,24 @@
         "type": "plugin",
         "reason": "Claude Code-native bundle (.claude-plugin/plugin.json + root .claude-plugin/marketplace.json, owner Brady Gaster); no agent-plugins.org plugin.json.",
         "checkedAt": "2026-11-20"
-      }
-    ]
-  },
-  "docker": {
-    "githubOrgs": ["docker"],
-    "lastChecked": "2026-11-20",
-    "knownSources": {
-      "plugins": [],
-      "marketplaces": []
-    },
-    "rejected": [
-      {
-        "url": "org:docker",
-        "type": "plugin",
-        "reason": "Re-checked 2026-10-09 via direct raw plugin.json fetch on skills, claude-plugins, sandbox-kit-spec, sbx-kits-contrib, model-runner, docker-agent, mcp-gateway, sbx-releases — all 404. Still no agent-plugins.org root manifest in the org.",
-        "checkedAt": "2026-10-30"
       },
       {
-        "url": "https://github.com/docker/claude-plugins.git",
+        "url": "https://github.com/github/github-mcp-server.git#.gemini-plugin",
         "type": "plugin",
-        "reason": "WebSearch confirms this is Docker's own Claude Code-specific plugin marketplace (.claude-plugin/marketplace.json + plugins/docker-mcp-toolkit), not an agent-plugins.org plugin/marketplace — tool-specific format, correctly excluded.",
-        "checkedAt": "2026-09-11"
+        "reason": "Gemini-specific copy of the approved agent-plugin/ (identical manifest plus a version field, identical mcp.json); per-tool wrapper duplicate.",
+        "checkedAt": "2026-12-21"
       },
       {
-        "url": "https://github.com/docker/skills.git#.agents/plugins/marketplace.json",
+        "url": "https://github.com/github/noodles-plugin.git#.github/plugin/marketplace.json",
         "type": "marketplace",
-        "reason": "Single-entry self-wrapper — its one entry's source is {\"source\":\"url\"} pointing back at docker/skills itself, and that repo has no root plugin.json (only .claude-plugin/.codex-plugin/.cursor-plugin/.github/plugin wrappers), so there is no agent-plugins.org plugin underneath. Repo's real content is a skills catalog, covered by the skills/* skill approval.",
-        "checkedAt": "2026-10-02"
+        "reason": "Native Copilot marketplace format, single-entry self-wrapper (source \".\") around the noodles plugin, which is approved directly; .claude-plugin/marketplace.json likewise.",
+        "checkedAt": "2026-12-21"
       }
     ]
   },
   "nvidia": {
     "githubOrgs": ["NVIDIA"],
-    "lastChecked": "2026-11-20",
+    "lastChecked": "2026-12-21",
     "knownSources": {
       "plugins": [],
       "marketplaces": []
@@ -744,8 +758,8 @@
       {
         "url": "org:NVIDIA",
         "type": "plugin",
-        "reason": "Re-checked 2026-11-20: tree diff of 286 non-fork public repos pushed since 2026-10-30 found no new root plugin.json or .agents/plugins/marketplace.json. Model-Optimizer moved its plugin to the repo root (.claude-plugin/.codex-plugin only, marketplace entry now local ./, no root plugin.json); NeMo-Relay, TensorRT-Model-Connect, nvidia-kaggle subdirs still have no plugin.json; NVIDIA/skills plugins/nvidia-skills still contains only nvidia-skill-finder.",
-        "checkedAt": "2026-11-20"
+        "reason": "Re-checked 2026-12-21: 345 non-fork repos pushed since 2026-11-20; root plugin.json only under NVIDIA/skills plugins/*; Model-Optimizer, NeMo-Relay, TensorRT-Model-Connect marketplaces unchanged single-entry self-wrappers.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/NVIDIA/Model-Optimizer.git",
@@ -768,8 +782,8 @@
       {
         "url": "https://github.com/NVIDIA/skills.git",
         "type": "marketplace",
-        "reason": ".agents/plugins/marketplace.json is still a single-entry local-source self-wrapper for ./plugins/nvidia-skills; that subdir gained a conformant root plugin.json on 2026-10-28, but the plugin itself is not approved (see the plugins/nvidia-skills rejection).",
-        "checkedAt": "2026-10-30"
+        "reason": ".agents/plugins/marketplace.json is now a 5-entry local index (nvidia-bionemo, nvidia-doca, nvidia-nvflare, nvidia-skills, nvidia-tao-toolkit), not a self-wrapper, but four entries only bundle skills the io.github.nvidia skills/* glob already publishes and nvidia-skills now has plugin.yaml, no root plugin.json. Replaces the 2026-10-30 entry.",
+        "checkedAt": "2026-12-21"
       },
       {
         "url": "https://github.com/NVIDIA/TensorRT-Model-Connect.git",
@@ -786,8 +800,20 @@
       {
         "url": "https://github.com/NVIDIA/skills.git#plugins/nvidia-skills",
         "type": "plugin",
-        "reason": "Conformant agent-plugins.org 1.0.0 plugin.json (added 2026-10-28 by build-plugins.sh), but its only content is nvidia-skill-finder, which the catalog already publishes as skills/nvidia-skill-finder through the io.github.nvidia skills/* approval. Approving it would publish the same skill twice. Dropped at review 2026-11-02. Revisit if the plugin gains content the catalog does not carry.",
-        "checkedAt": "2026-11-02"
+        "reason": "No longer has a root plugin.json (plugin.yaml only); its only skill is still catalog-published.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/skills.git#plugins/(nvidia-doca|nvidia-tao-toolkit|nvidia-nvflare)",
+        "type": "plugin",
+        "reason": "Conformant agent-plugins.org 1.0.0 plugin.json, but all contained skills (53/82/9) are already published through the catalog glob under the same leaf names: duplicates.",
+        "checkedAt": "2026-12-21"
+      },
+      {
+        "url": "https://github.com/NVIDIA/skills.git#plugins/nvidia-bionemo",
+        "type": "plugin",
+        "reason": "Conformant plugin.json (mirrored from NVIDIA-BioNeMo/bionemo-agent-toolkit verified-plugins), but 39 of 43 skills are in the catalog as bionemo-*; of the rest, complexa-design and complexa-setup are withheld from the catalog by components.d/bionemo-proteina-complexa.yml for NEUTRAL benchmark verdicts. Revisit if the catalog admits them.",
+        "checkedAt": "2026-12-21"
       }
     ]
   }

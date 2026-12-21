@@ -42,7 +42,12 @@ vendor publishes without ever registering.
      server's 30 versions filled page 1 of `?search=gitlab` on 2026-11-20, and 15 more ids were
      behind it. **Search the bare vendor name as well as its namespaces.** `?search=google` found
      `io.github.google/three-live` and `io.github.google/agentmesh`, from new repos that no
-     `com.googleapis` search reaches.
+     `com.googleapis` search reaches. **And search the vendor's product domains, not only its
+     corporate one.** Anthropic registered `com.claude.platform/docs` (product domain claude.com)
+     on 2026-10-20; runs searching only `com.anthropic` and `io.github.anthropics` missed it for two
+     months. For Google, `firebase` and `gemini` reach ids (`io.github.firebase/*`) that
+     `?search=google` doesn't. Record a search's size as distinct ids, not versions: the same
+     `?search=openai` gave 92 and 136 results a month apart, both counting versions.
      **Also check already-approved registry-listed servers that carry their own `config`.** A
      search for new serverIds never notices a version bump that moves the endpoint:
      `com.atlassian/atlassian-mcp-server` 2.0.0 lists `https://mcp.atlassian.com/v2/mcp`, while the
@@ -88,6 +93,12 @@ vendor publishes without ever registering.
        Run:ai MCP server in product docs and release notes, where neither the registry nor GitHub
        showed it. It also found a documented docs server whose endpoint answered "MCP requires Ask
        AI, which is disabled" — a docs page is a lead, the handshake below is the proof.
+       The converse holds too: one handshake against `/docs/mcp` on each vendor docs host is cheap
+       and found three Anthropic servers on 2026-12-21, but a server that answers is approved only
+       when a vendor page documents it (`claude.com/docs/mcp` answered and was rejected; the
+       other two were documented). Where WebFetch returns an empty page, the docs site's
+       `llms.txt` is usually readable and counts as the docs-domain listing
+       (`atlassian.design/llms.txt`).
      - Check for a vendor-published "supported products"/"managed servers" catalog page (one
        WebFetch) — this can be a single high-yield source enumerating dozens of servers at once
        (see `docs.cloud.google.com/mcp/supported-products`, which alone surfaced 41 servers on
@@ -95,7 +106,13 @@ vendor publishes without ever registering.
        "secondary" to the registry search. For a self-published server family sharing one apex API
        domain, mint serverIds as `<reverse-domain-of-apex>/<product-slug>` (e.g.
        `com.googleapis/bigquery` for `bigquery.googleapis.com`), analogous to the
-       `com.gitlab.<group>/<name>` plugin-id convention for non-GitHub hosts. **Before minting
+       `com.gitlab.<group>/<name>` plugin-id convention for non-GitHub hosts. **When the vendor
+       has registered a sibling server under a subdomain namespace, follow its pattern instead**:
+       Anthropic registered `com.claude.platform/docs` for `platform.claude.com/docs/mcp`, so the
+       unregistered `code.claude.com/docs/mcp` became `com.claude.code/docs`, not
+       `com.claude/code-docs` (review, 2026-12-21). Google Workspace endpoints have the shape
+       `<product>mcp.googleapis.com/mcp/v1` (`classroommcp`, `tasksmcp`), which a
+       `<service>.googleapis.com` guess misses; the catalog page names them. **Before minting
        any such id, search the registry for that namespace** (`?search=com.googleapis`) — a vendor
        can register the same managed server under a per-service namespace
        (`com.googleapis.<service>/mcp`: confirmed for `composer`, `monitoring`, `run`, `sqladmin`,
@@ -126,6 +143,10 @@ vendor publishes without ever registering.
        2026-10-09). Publish `metadata` + `selfPublished: true` with **no** `config` — the same shape
        a bare registry-listed entry has — rather than fabricating an `example.com` host or rejecting
        the server. `com.jetbrains/teamcity-mcp` is the worked example.
+       **Open for the January 2027 run:** the nvidia cache still rejects four servers of exactly this
+       kind (Config Manager, Inference Builder, the Nemotron Speech MCP server, GeoNeMo's), on the
+       older reading. Review on 2026-12-21 deferred them: re-evaluate all four under this rule
+       together, rather than one at a time.
    - **Drop anything already approved** (registry-listed `serverId` match, or a self-published
      entry whose `config`/`metadata` clearly describes the same server already in `mcp/*.json`) or
      already in the cache's `rejected` list.
@@ -139,11 +160,15 @@ vendor publishes without ever registering.
      Claude Code-native plugin bundle's `.mcp.json` (a `.claude-plugin/plugin.json` sibling) is
      still tool-packaging detail, not a standalone self-published server, for the same reason a
      Claude Code-native plugin's `SKILL.md` files aren't standalone skills. **Unless the vendor
-     publishes it standalone as well.** Docker's docs server first appeared only as a
-     `plugin-mcp.json` beside the Claude/Codex/Cursor wrappers in `docker/skills`, but the same repo
-     documents manual setup for every client and `docs.docker.com/llms.txt` lists the endpoint; it
-     was approved as `com.docker/docs-mcp` on 2026-10-30. Client-neutral setup instructions or a
-     listing on the vendor's own docs domain make it a standalone candidate.
+     publishes it standalone as well.** Client-neutral setup instructions or a listing on the
+     vendor's own docs domain make it a standalone candidate. The rule was settled at review on
+     2026-12-21 with Atlassian's Forge and Design System servers, both bundled in the approved
+     forge-skills plugin and both documented for standalone setup on Atlassian's domains
+     (`com.atlassian/forge-mcp-server`, `com.atlassian/ads-mcp-server`). Docker's docs server
+     (`com.docker/docs-mcp`, 2026-10-30) was the first case, but its PR closed unmerged when Docker
+     took over its own repository, so it was never decided and is not a precedent. **Re-check
+     `knownSources` lines marked "covered via … containedMcpServers"** when this rule applies:
+     the Atlassian pair sat recorded that way from 2026-10-09 until 2026-12-21.
    - **Vendor skills are a cheap source of unlisted servers.** Grep newly found skill folders'
      `scripts/` and `references/` for `/mcp`, `mcpServers` and `127.0.0.1`. On 2026-10-30 this
      surfaced two Merchant API servers absent from Google's Cloud catalog page (their docs live on

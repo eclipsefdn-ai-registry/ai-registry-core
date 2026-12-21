@@ -25,6 +25,16 @@ inferred vendors only, and the 2026-11-20 run that went back to all 16 had to be
 a non-inferred vendor out of the preflight, the cache and the dispatch, even when it is in
 `vendors.json`.
 
+- **Exception: eclipsesource.** It isn't inferred, but it is our own organization, so it was
+  audited at the user's request on 2026-12-21 and keeps its cache entries. Include it only when
+  asked.
+- **Read the flag after pulling, not before.** An organization can turn participating between
+  runs: Docker did on 2026-12-01 (`ai-registry-docker#6`). The 2026-12-21 preflight read
+  `organization.json` from a clone five commits behind and dispatched Docker anyway.
+- **When a vendor stops being inferred, delete its key from all three caches in the same run.**
+  A stale entry suggests it is still audited. On 2026-12-21 docker, aws, mosaico and theia were
+  removed this way; their approvals and decisions remain in their own repositories.
+
 All file paths below (`references/...`, `cache/...`) are relative to this skill's own root
 directory, not the invoking repo — this skill is self-contained and portable on its own. The one
 exception is subagent dispatch prompts (workflow step 3), which necessarily use full paths relative
@@ -58,8 +68,9 @@ a single type: still dispatch one subagent per vendor, not one shared agent loop
 ## Workflow
 
 1. **Preflight (main thread, not delegated).** First keep only the inferred vendors:
-   `jq -r '.[].id' vendors.json`, then `jq -e '.inferred == true' ../ai-registry-<id>/organization.json`
-   for each. For every vendor that remains, check
+   `jq -r '.[].id' vendors.json`, then
+   `git -C ../ai-registry-<id> fetch -q && git -C ../ai-registry-<id> show origin/main:organization.json | jq -e '.inferred == true'`
+   for each, so a stale clone can't decide it. For every vendor that remains, check
    `git status`/current branch. Report dirty/non-main vendors as their own message, before
    dispatching anything — per `references/conventions.md`'s preflight rule. Exclude those vendors
    from dispatch this run. In the same pass, list every vendor's **open** PRs
