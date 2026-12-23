@@ -20,6 +20,7 @@ import { ClientsPage } from "./pages/docs/ClientsPage.tsx";
 import { ApmPage } from "./pages/docs/ApmPage.tsx";
 import { ArdPage } from "./pages/docs/ArdPage.tsx";
 import { TermsPage } from "./pages/TermsPage.tsx";
+import { PublisherAgreementPage } from "./pages/PublisherAgreementPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
@@ -56,6 +57,10 @@ const router = createBrowserRouter(
           element: <Navigate to="/docs/ard#our-terms" replace />,
         },
         { path: "terms", element: <TermsPage /> },
+        {
+          path: "publisher-agreement-v1.0",
+          element: <PublisherAgreementPage />,
+        },
         { path: "*", element: <NotFoundPage /> },
       ],
     },
