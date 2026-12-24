@@ -94,5 +94,9 @@
   {
     "id": "siren-lab",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-siren-lab.git"
+  },
+  {
+    "id": "vtc",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-vtc.git"
   }
 ]
