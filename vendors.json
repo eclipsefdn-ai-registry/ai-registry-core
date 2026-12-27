@@ -98,5 +98,9 @@
   {
     "id": "siren-lab",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-siren-lab.git"
+  },
+  {
+    "id": "tanbopiao",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-tanbopiao.git"
   }
 ]
