@@ -84,6 +84,10 @@
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-agentcoffeebreak.git"
   },
   {
+    "id": "decoded-space",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-decoded-space.git"
+  },
+  {
     "id": "grace1sec",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-grace1sec.git"
   },
