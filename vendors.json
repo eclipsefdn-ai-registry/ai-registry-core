@@ -100,6 +100,10 @@
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-siren-lab.git"
   },
   {
+    "id": "publora",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-publora.git"
+  },
+  {
     "id": "vtc",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-vtc.git"
   }
