@@ -106,5 +106,9 @@
   {
     "id": "vtc",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-vtc.git"
+  },
+  {
+    "id": "lyrito",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-lyrito.git"
   }
 ]
