@@ -57,14 +57,56 @@ describe("authenticatedRepoUrl", () => {
     }
   });
 
-  // Only the scheme prefix is rewritten, so an "https://" appearing later in
-  // the string (a path segment, a query) is left where it is.
-  it("rewrites only the leading scheme", () => {
+  // Only the credentials are added, so an "https://" appearing later in the
+  // string (a path segment, a query) is left where it is.
+  it("rewrites only the credentials", () => {
     process.env.GH_TOKEN = "secret";
     assert.equal(
-      authenticatedRepoUrl("https://example.com/r?u=https://elsewhere"),
-      "https://x-access-token:secret@example.com/r?u=https://elsewhere",
+      authenticatedRepoUrl("https://github.com/r?u=https://elsewhere"),
+      "https://x-access-token:secret@github.com/r?u=https://elsewhere",
     );
+  });
+
+  // A source URL comes from an approval, so any other host would receive the
+  // GitHub token.
+  it("leaves remotes on other hosts alone even with a token set", () => {
+    process.env.GH_TOKEN = "secret";
+    for (const url of [
+      "https://gitlab.com/acme/kits.git",
+      "https://example.com/acme/kits.git",
+      "https://github.com.example.com/acme/kits.git",
+      "https://github.com@example.com/acme/kits.git",
+      "https://api.github.com/acme/kits.git",
+    ]) {
+      assert.equal(authenticatedRepoUrl(url), url);
+    }
+  });
+
+  // Prefixing the token to existing userinfo would produce a malformed URL.
+  it("leaves github.com remotes that already carry credentials alone", () => {
+    process.env.GH_TOKEN = "secret";
+    for (const url of [
+      "https://user@github.com/acme/kits.git",
+      "https://user:pass@github.com/acme/kits.git",
+    ]) {
+      assert.equal(authenticatedRepoUrl(url), url);
+    }
+  });
+
+  // WHATWG parsing reads "github.com" as the host of these, but git hands the
+  // URL to curl, which parses it differently; only the checked host may reach
+  // git with the token.
+  it("hands git the URL it checked", () => {
+    process.env.GH_TOKEN = "secret";
+    for (const url of [
+      "https://github.com\\@example.com/acme/kits.git",
+      "https://git\thub.com/acme/kits.git",
+    ]) {
+      const result = authenticatedRepoUrl(url);
+      if (result === url) continue;
+      assert.equal(new URL(result).hostname, "github.com");
+      assert.ok(result.startsWith("https://x-access-token:secret@github.com/"));
+    }
   });
 });
 

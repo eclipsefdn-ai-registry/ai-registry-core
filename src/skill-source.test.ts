@@ -115,6 +115,38 @@ Body.`;
     assert.equal(result.description, "Line one.\nLine two.\nLine three.");
   });
 
+  // A SKILL.md comes from a source repository; gray-matter's default
+  // javascript engine would run its frontmatter through eval.
+  it("never evaluates JavaScript frontmatter", () => {
+    const g = globalThis as { __frontmatterProbe?: boolean };
+    delete g.__frontmatterProbe;
+    for (const lang of ["js", "javascript", "JS", " js ", "js\r"]) {
+      const content = `---${lang}
+{ name: (globalThis.__frontmatterProbe = true, "probe"), description: "x" }
+---
+
+Body.`;
+      assert.deepEqual(parseSkillFrontmatter(content), {
+        name: "",
+        description: "",
+      });
+    }
+    assert.equal(g.__frontmatterProbe, undefined);
+  });
+
+  it("reads frontmatter that names YAML explicitly", () => {
+    const content = `---yaml
+name: explicit
+description: Named YAML.
+---
+
+Body.`;
+    assert.deepEqual(parseSkillFrontmatter(content), {
+      name: "explicit",
+      description: "Named YAML.",
+    });
+  });
+
   it("handles description with special characters and markdown", () => {
     const content = `---
 name: special-chars
