@@ -110,5 +110,9 @@
   {
     "id": "lyrito",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-lyrito.git"
+  },
+  {
+    "id": "manteclaw",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-manteclaw.git"
   }
 ]
