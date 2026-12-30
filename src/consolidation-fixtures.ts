@@ -799,6 +799,8 @@ export async function consolidateFixtures(outputDir: string): Promise<void> {
     await main({
       vendorsFile,
       outputDir,
+      // Inside outputDir, so the snapshot covers the ARD manifest too.
+      wellKnownDir: join(outputDir, ".well-known"),
       generatedAt: FIXTURE_GENERATED_AT,
     });
   } finally {
