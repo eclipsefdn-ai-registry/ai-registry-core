@@ -36,12 +36,26 @@ export interface SkillMetadata {
 
 // --- Frontmatter parsing ---
 
+/**
+ * gray-matter picks the engine from the text after the opening `---`, and its
+ * default `javascript` engine (`---js`) runs the frontmatter through eval. A
+ * SKILL.md comes from a source repository, not from us, so that engine throws
+ * here and the skill reads as having no frontmatter.
+ */
+const FRONTMATTER_OPTIONS = {
+  engines: {
+    javascript: () => {
+      throw new Error("JavaScript frontmatter is not supported");
+    },
+  },
+};
+
 export function parseSkillFrontmatter(content: string): {
   name: string;
   description: string;
 } {
   try {
-    const { data } = matter(content);
+    const { data } = matter(content, FRONTMATTER_OPTIONS);
     const name = typeof data.name === "string" ? data.name : "";
     const description =
       typeof data.description === "string" ? data.description : "";

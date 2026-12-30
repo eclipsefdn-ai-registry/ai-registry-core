@@ -10,17 +10,28 @@ import { resolve, sep } from "node:path";
  */
 
 /**
- * Rewrites an https remote to carry the CI token, so private vendor and source
- * repositories clone without an interactive credential prompt.
+ * Rewrites an https github.com remote to carry the CI token, so private vendor
+ * and source repositories clone without an interactive credential prompt.
  *
- * Non-https remotes (ssh, scp-style, local paths) are returned untouched:
- * there is nowhere in them for a token to go, and an ssh remote authenticates
- * by key anyway.
+ * The token is a GitHub token, so every other host is returned untouched: a
+ * source URL comes from an approval, and any other host would receive the
+ * token. A URL that already carries credentials is untouched as well, since
+ * prefixing a second set would corrupt it. Non-https remotes (ssh, scp-style,
+ * local paths) are untouched too: there is nowhere in them for a token to go,
+ * and an ssh remote authenticates by key anyway.
  */
 export function authenticatedRepoUrl(sourceUrl: string): string {
   const token = process.env.GH_TOKEN;
   if (!token || !sourceUrl.startsWith("https://")) return sourceUrl;
-  return sourceUrl.replace("https://", `https://x-access-token:${token}@`);
+  if (!URL.canParse(sourceUrl)) return sourceUrl;
+  const url = new URL(sourceUrl);
+  if (url.hostname !== "github.com" || url.username || url.password)
+    return sourceUrl;
+  // Built from the parsed URL, so git receives the host that was checked even
+  // where git's own URL parsing would read the original string differently.
+  url.username = "x-access-token";
+  url.password = token;
+  return url.href;
 }
 
 /**
