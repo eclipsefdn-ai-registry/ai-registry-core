@@ -11,8 +11,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Scoped per ref so a run never cancels another branch's required `build` check.
 # PR runs supersede their own earlier runs; main (push, schedule, dispatch) queues
@@ -24,9 +22,17 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Consolidation reads third-party repositories, so this job holds no token
+    # that can write: Setup Pages only reads the site's configuration, and the
+    # checkout keeps no credentials on disk.
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -119,6 +125,9 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
