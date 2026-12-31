@@ -409,6 +409,18 @@ describe("registryCliSkillCommand", () => {
       undefined,
     );
   });
+
+  // A glob names each skill after a folder in the source repository, which no
+  // schema checks.
+  it("offers no command for an id a shell would read as more than one word", () => {
+    assert.equal(
+      registryCliSkillCommand({
+        ...skill(),
+        skillId: "io.github.anthropics/code-review; echo more",
+      }),
+      undefined,
+    );
+  });
 });
 
 describe("registryCliPluginCommand", () => {
@@ -717,6 +729,21 @@ describe("pluginInstallOptions", () => {
       );
     });
 
+    it("offers no command for a URL that isn't safe to paste", () => {
+      assert.deepEqual(
+        optionsFor(
+          { url: "https://github.com/acme/kit;echo" },
+          NOT_AGENT_PLUGIN,
+        ).npxPlugins,
+        {
+          tool: "npx-plugins",
+          label: "Other agents",
+          unavailable:
+            "The command for `npx plugins` would contain a name or URL with characters that aren't safe to paste into a shell.",
+        },
+      );
+    });
+
     it("says nothing about a ref for an Agent Plugin", () => {
       assert.equal(
         optionsFor({ ref: "0.3.10", pinned: true }, AGENT_PLUGIN).npxPlugins,
@@ -881,6 +908,29 @@ describe("pluginInstallOptions", () => {
         ).codex,
         codexFor("gemini-cli-extensions/looker"),
       );
+    });
+
+    // Both names are whatever the plugin's repository put in the file.
+    it("is unavailable when a name or the URL isn't safe to paste", () => {
+      const url = "https://gitlab.com/acme/plugins;echo";
+      for (const [source, file] of [
+        [{}, { ...LISTED, entryName: "looker; echo more" }],
+        [{}, { ...LISTED, marketplaceName: "looker$(echo more)" }],
+        [{ url }, LISTED],
+      ] as const) {
+        assert.deepEqual(
+          optionsFor(
+            { ...source, commit: COMMIT },
+            { ...AGENT_PLUGIN, marketplaceFiles: [file] },
+          ).codex,
+          {
+            tool: "codex",
+            label: "Codex",
+            unavailable:
+              "The command for Codex would contain a name or URL with characters that aren't safe to paste into a shell.",
+          },
+        );
+      }
     });
 
     it("takes the full git URL on another host", () => {

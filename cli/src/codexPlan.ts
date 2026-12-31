@@ -14,6 +14,7 @@ import {
   type Probe,
   type ToolPlan,
 } from "./pluginTools.js";
+import { isShellSafe } from "./shellSafe.js";
 import type { Plugin, RepositoryMarketplaceFile } from "./types.js";
 import { atLeast, parseVersionLine, type Version } from "./version.js";
 
@@ -90,6 +91,11 @@ export function planCodex(
   const source = isGitHubUrl(url) ? cliSource(url) : url;
   const name = file.marketplaceName;
   const entry = `${file.entryName}@${name}`;
+  if (!isShellSafe(source) || !isShellSafe(entry)) {
+    return unavailable(
+      "The command for Codex would contain a name or URL with characters that aren't safe to paste into a shell.",
+    );
+  }
   const marketplaceAdd = (ref: string): string[] => [
     "codex",
     "plugin",

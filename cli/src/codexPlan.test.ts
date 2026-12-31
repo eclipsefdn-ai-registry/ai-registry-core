@@ -179,6 +179,19 @@ describe("planCodex", () => {
         },
         "Codex reads `.agents/plugins/marketplace.json` as this repository's marketplace file, and it doesn't list this plugin from a path in the repository.",
       ],
+      [
+        "when a name isn't safe to paste into a shell",
+        {
+          marketplaceFiles: [
+            {
+              path: ".agents/plugins/marketplace.json",
+              marketplaceName: "acme",
+              entryName: "notes; echo more",
+            },
+          ],
+        },
+        "The command for Codex would contain a name or URL with characters that aren't safe to paste into a shell.",
+      ],
     ] satisfies [string, Partial<Plugin>, string][]) {
       it(what, () => {
         assert.deepEqual(planWith(plugin(overrides), CODEX), {
