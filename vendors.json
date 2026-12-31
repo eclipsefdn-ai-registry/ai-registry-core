@@ -116,11 +116,19 @@
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-blotato.git"
   },
   {
+    "id": "manteclaw",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-manteclaw.git"
+  },
+  {
     "id": "mcporigin",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-mcporigin.git"
   },
   {
     "id": "bigdata-com",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-bigdata-com.git"
+  },
+  {
+    "id": "zambo",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-zambo.git"
   }
 ]
