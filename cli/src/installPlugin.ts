@@ -488,7 +488,7 @@ function commandList(actions: Action[]): string {
 function errorLines(error: string): string[] {
   return error
     .trimEnd()
-    .split("\n")
+    .split(/\r?\n/)
     .filter((line) => line.trim());
 }
 
