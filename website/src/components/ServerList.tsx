@@ -18,9 +18,7 @@ export function ServerList({
       getOrg={getOrg}
       onSelect={onSelect}
       emptyLabel="No servers found."
-      approvedTitle={(org) =>
-        `Approved by ${org.name} — this organization has reviewed and endorsed this server for use with their tools`
-      }
+      approvedTitle={(org) => `Approved by ${org.name}`}
       renderBadge={(server) => (
         <McpVerificationBadge server={server} getOrg={getOrg} interactive />
       )}

@@ -126,7 +126,7 @@ export function McpRegistryStatusNote({ server }: { server: McpServer }) {
 }
 
 function defaultApprovedTitle(org: Organization): string {
-  return `Approved by ${org.name} — this organization has reviewed and endorsed this server for use with their tools`;
+  return `Approved by ${org.name}`;
 }
 
 export function ApprovalCard({
