@@ -264,6 +264,8 @@ If you hand a plugin to another tool rather than installing it yourself, the reg
 
 A missing `isAgentPlugin` is unknown, not `false`, so it passes the Agent Plugin half of the rules that have one. The ref, host, commit, path and marketplace-file conditions still apply.
 
+Where a rule gives a command for someone to paste into a shell, check the values that go into it first. `entryName` and `marketplaceName` are whatever the plugin's repository put in its marketplace file, and a `;` is valid in `source.url`. The website leaves the command out when one holds anything but letters, digits and `._~:/@+-`, or starts with punctuation other than `_`. The same goes for a `skillId`, which can end in a folder name from the source repository. A client that runs the command itself, passing each value as its own argument without a shell, doesn't need this.
+
 A client that runs on the user's machine can do better than the website for two of these tools, for the same plugins (an Agent Plugin, or a missing verdict) and always at `source.commit`, whatever ref the approval names:
 
 - Kiro: fetch the plugin's folder at `source.commit`, without `.git`, with the user's own `git`, from any host, and run `kiro-cli powers install <folder>`. It needs `kiro-cli` 3.0.0 or later; older versions' chat ignores powers installed this way. Kiro keeps its own copy, so delete the folder afterwards. Installing again replaces the power, which is how to move it to a new approval. Fall back to the **Import power from GitHub** step above when `kiro-cli` can't run.

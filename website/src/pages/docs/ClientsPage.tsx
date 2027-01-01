@@ -731,6 +731,21 @@ export function ClientsPage() {
           apply.
         </p>
         <p className="mt-3 mb-3 leading-relaxed">
+          Where a rule gives a command for someone to paste into a shell, check
+          the values that go into it first. <InlineCode>entryName</InlineCode>{" "}
+          and <InlineCode>marketplaceName</InlineCode> are whatever the
+          plugin&apos;s repository put in its marketplace file, and a{" "}
+          <InlineCode>;</InlineCode> is valid in{" "}
+          <InlineCode>source.url</InlineCode>. The website leaves the command
+          out when one holds anything but letters, digits and{" "}
+          <InlineCode>._~:/@+-</InlineCode>, or starts with punctuation other
+          than <InlineCode>_</InlineCode>. The same goes for a{" "}
+          <InlineCode>skillId</InlineCode>, which can end in a folder name from
+          the source repository. A client that runs the command itself, passing
+          each value as its own argument without a shell, doesn&apos;t need
+          this.
+        </p>
+        <p className="mt-3 mb-3 leading-relaxed">
           A client that runs on the user&apos;s machine can do better than the
           website for two of these tools, for the same plugins (an Agent Plugin,
           or a missing verdict) and always at{" "}

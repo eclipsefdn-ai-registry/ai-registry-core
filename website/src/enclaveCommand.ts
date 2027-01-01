@@ -1,6 +1,7 @@
 import type { SandboxEntry } from "./types";
 import { approvedTarget } from "./approvedTarget";
 import { cliSource } from "./cliSource";
+import { isShellSafe } from "./shellSafe";
 
 // Enclave's `owner/repo` shorthand: exactly two segments, and no scheme or
 // host left in it. cliSource strips the github.com prefix and normalizes the
@@ -20,7 +21,9 @@ const OWNER_REPO = /^[^/:]+\/[^/:]+$/;
  * `owner/repo` shorthand assumes `https://github.com` and is exactly two
  * segments, so a GitLab or self-hosted source has no shorthand form — and
  * printing one anyway would name a GitHub repository that may not exist.
- * Also undefined for a Docker kit approved by image, which Enclave can't add.
+ * Also undefined for a Docker kit approved by image, which Enclave can't add,
+ * and when the shorthand or the extension's name isn't safe to paste into a
+ * shell.
  */
 export function enclaveCommand(extension: SandboxEntry): string | undefined {
   // A Docker kit approved by image has no repository: see sbxCommand.ts.
@@ -30,6 +33,9 @@ export function enclaveCommand(extension: SandboxEntry): string | undefined {
   // a fix there — an SSH form, a new .git edge case — reaches this too.
   const shorthand = cliSource(extension.source.url);
   if (!OWNER_REPO.test(shorthand)) return undefined;
+  if (!isShellSafe(shorthand) || !isShellSafe(extension.extensionName)) {
+    return undefined;
+  }
 
   // The verb carries the kind — `enclave tools add` looks only for
   // kind: sandbox, `enclave features add` only for kind: mixin.

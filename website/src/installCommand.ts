@@ -2,6 +2,7 @@ import type { Plugin, RepositoryMarketplaceFile, Skill } from "./types";
 import { approvedTarget } from "./approvedTarget";
 import { cliSource, isGitHubUrl, sourceTreeUrl } from "./cliSource";
 import { marketplaceCommand } from "./marketplaceCommand";
+import { isShellSafe } from "./shellSafe";
 
 // The two source forms the skills CLI reads a path from, given what cliSource
 // produces: the GitHub `owner/repo` shorthand, and a gitlab.com URL, nested
@@ -36,6 +37,8 @@ const REGISTRY_CLI = "npx @eclipsefdn/ai-registry";
  * hands it to the skills CLI with the command skillsCommand builds, so it
  * refuses exactly where skillsCommand returns undefined. The page offers
  * nothing there either, rather than a command that only explains why it can't.
+ * Nor for an id that isn't safe to paste: a glob ends each one in a folder name
+ * from the source repository.
  */
 export function registryCliSkillCommand(
   skill: Pick<
@@ -43,7 +46,7 @@ export function registryCliSkillCommand(
     "skillId" | "name" | "source" | "contentHash" | "latestHash"
   >,
 ): string | undefined {
-  if (!skillsCommand(skill)) return undefined;
+  if (!skillsCommand(skill) || !isShellSafe(skill.skillId)) return undefined;
   return `${REGISTRY_CLI} install skill ${skill.skillId}`;
 }
 
@@ -227,6 +230,10 @@ function noCommit(tool: string): string {
   return `The registry has no commit recorded for this plugin, so ${tool} can't be pointed at the approved version.`;
 }
 
+function notShellSafe(tool: string): string {
+  return `The command for ${tool} would contain a name or URL with characters that aren't safe to paste into a shell.`;
+}
+
 function notListed(tool: string, path: string): string {
   return `${tool} reads \`${path}\` as this repository's marketplace file, and it doesn't list this plugin from a path in the repository.`;
 }
@@ -337,7 +344,8 @@ const CODEX_MARKETPLACE_FILES = [
  * the approval names.
  *
  * Available only with a `source.commit` whose first-found Codex marketplace
- * file has an entry for it, and unavailable otherwise. Listed only for an
+ * file has an entry for it, when the names in that file and the source are safe
+ * to paste into a shell, and unavailable otherwise. Listed only for an
  * Agent Plugin (see pluginInstallOptions). Consolidation sets `entryName`
  * only for a repository-relative entry, so a git-URL entry, which Codex would
  * fetch on its own and only pin by its own `sha`, never qualifies. Any git
@@ -366,6 +374,10 @@ function codexOption(plugin: PluginFacts): PluginInstallOption {
     return unavailable(notListed("Codex", file.path));
   }
   const source = isGitHubUrl(url) ? cliSource(url) : url;
+  const entry = `${file.entryName}@${file.marketplaceName}`;
+  if (!isShellSafe(source) || !isShellSafe(entry)) {
+    return unavailable(notShellSafe("Codex"));
+  }
   return {
     ...option,
     steps: [
@@ -376,7 +388,7 @@ function codexOption(plugin: PluginFacts): PluginInstallOption {
       },
       {
         kind: "command",
-        value: `codex plugin add ${file.entryName}@${file.marketplaceName}`,
+        value: `codex plugin add ${entry}`,
       },
     ],
     warnings: [],
@@ -577,6 +589,10 @@ function npxPluginsOption(plugin: PluginFacts): PluginInstallOption {
       unavailable: `Installing the approved version isn't currently possible with \`npx plugins add\`. This approval names \`${ref}\`, and the plugins CLI always installs from the repository's default branch.`,
     };
   }
+  const source = cliSource(url);
+  if (!isShellSafe(source)) {
+    return { ...option, unavailable: notShellSafe("`npx plugins`") };
+  }
   return {
     ...option,
     steps: [
@@ -586,7 +602,7 @@ function npxPluginsOption(plugin: PluginFacts): PluginInstallOption {
           plugin.isAgentPlugin === false
             ? "Other agents might install this plugin with the command below, but it isn't packaged in the format they share, so whether it loads, and how, depends on the agent:"
             : "For other agents, this plugin might be installable with:",
-        value: `npx plugins add ${cliSource(url)}`,
+        value: `npx plugins add ${source}`,
       },
     ],
     warnings: [

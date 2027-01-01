@@ -126,6 +126,23 @@ describe("enclaveCommand", () => {
     assert.match(command!, /--name dsh$/);
   });
 
+  // The name is a directory in the source repository, and a `;` is valid in a
+  // URL.
+  it("builds nothing when the name or the URL isn't safe to paste", () => {
+    assert.equal(
+      enclaveCommand(extension({ extensionName: "openclaw; echo more" })),
+      undefined,
+    );
+    assert.equal(
+      enclaveCommand(
+        extension({
+          source: { url: "https://github.com/acme/kits;echo", path: "tools/a" },
+        }),
+      ),
+      undefined,
+    );
+  });
+
   it("accepts a URL with no .git suffix", () => {
     assert.equal(
       enclaveCommand(
