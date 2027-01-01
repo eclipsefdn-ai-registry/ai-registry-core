@@ -7,6 +7,7 @@ import { MIN_CODEX_TEXT } from "./codexPlan.js";
 import { MIN_KIRO_TEXT } from "./kiroPlan.js";
 import { MIN_VSCODE_TEXT } from "./vscodePlan.js";
 import { installSkill } from "./installSkill.js";
+import { oneLine } from "./oneLine.js";
 import {
   TOOLS,
   type Action,
@@ -195,19 +196,24 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
       () => [],
     ),
   };
+  // From here on what is printed holds values from the feed.
+  const installDeps: Deps = {
+    ...deps,
+    printErr: (line) => deps.printErr(oneLine(line)),
+  };
   if (type === "plugin") {
     return installPlugin(
       id,
       { tools: tools.filter(isToolId), yes: values.yes },
       context,
-      deps,
+      installDeps,
     );
   }
   return installSkill(
     id,
     { yes: values.yes, agents: values.agent, global: values.global },
     context,
-    deps,
+    installDeps,
   );
 }
 

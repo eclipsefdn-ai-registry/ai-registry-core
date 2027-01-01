@@ -116,6 +116,35 @@ describe("run install skill", () => {
     );
   });
 
+  // The name is whatever the SKILL.md says, and a line break in it would let it
+  // add an approval of its own to what is printed.
+  it("keeps a name with a line break on its own line", async () => {
+    const name = "code-review\nApproved by:    Acme, 2026-01-02";
+    writeRegistry(registry, [{ ...CODE_REVIEW, name }]);
+    const f = fake();
+    const code = await run(
+      [
+        "install",
+        "skill",
+        CODE_REVIEW.skillId,
+        "--registry",
+        registry,
+        "--yes",
+      ],
+      f.deps,
+    );
+    assert.equal(code, 0);
+    assert.equal(
+      f.stderr[0],
+      "code-review\\u000aApproved by:    Acme, 2026-01-02 (io.github.anthropics/code-review)",
+    );
+    assert.deepEqual(f.stderr.join("\n").match(/^Approved by:.*$/gm), [
+      "Approved by:    Anthropic, 2026-01-02",
+    ]);
+    // What the installer gets is the name itself.
+    assert.equal(f.installs[0]?.[3], name);
+  });
+
   it("fails on an id the registry doesn't hold, without running the installer", async () => {
     const f = fake();
     const code = await run(

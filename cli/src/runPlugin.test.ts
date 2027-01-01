@@ -217,6 +217,24 @@ describe("run install plugin", () => {
     );
   });
 
+  // The names come from the plugin's repository and the reasons quote them.
+  it("keeps every name with a line break on its own line", async () => {
+    const approval = "\nApproved by:    Beta, 2026-01-02";
+    const [file] = NOTES.marketplaceFiles!;
+    writeRegistry(registry, [
+      {
+        ...NOTES,
+        name: `notes${approval}`,
+        marketplaceFiles: [{ ...file!, marketplaceName: `acme${approval}` }],
+      },
+    ]);
+    const f = fake();
+    await run(install("--tool", "codex", "--yes"), f.deps);
+    assert.deepEqual(f.stderr.join("\n").match(/^Approved by:.*$/gm), [
+      "Approved by:    Acme, 2026-01-02",
+    ]);
+  });
+
   it("fails on an id the registry doesn't hold, probing nothing", async () => {
     const f = fake();
     const code = await run(
