@@ -112,6 +112,10 @@
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-lyrito.git"
   },
   {
+    "id": "blotato",
+    "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-blotato.git"
+  },
+  {
     "id": "manteclaw",
     "repo": "https://github.com/eclipsefdn-ai-registry/ai-registry-manteclaw.git"
   },
