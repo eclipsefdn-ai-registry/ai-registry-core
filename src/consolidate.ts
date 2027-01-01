@@ -1716,6 +1716,7 @@ function writeOutput(
   output: ConsolidatedOutput,
   generatedAt: string,
   outputDir: string,
+  wellKnownDir: string,
   siteUrl: string | undefined,
 ): void {
   mkdirSync(outputDir, { recursive: true });
@@ -1821,15 +1822,14 @@ function writeOutput(
     ),
   );
 
-  // Served at /.well-known/ard.json, outside the API, so it lives outside
-  // dist/api/v1 too; website:prepare copies it into place.
+  // Served at /.well-known/ard.json, outside the API, so it has a directory of
+  // its own; website:prepare copies it into place.
   const { manifest: ard, duplicates } = buildArdManifest(output);
   for (const { registryId, identifier } of duplicates) {
     annotate(
       `"${registryId}" left out of ard.json: its ARD identifier ${identifier} is already taken by another entry`,
     );
   }
-  const wellKnownDir = resolve(ROOT, "dist/.well-known");
   mkdirSync(wellKnownDir, { recursive: true });
   write(resolve(wellKnownDir, "ard.json"), ard);
 
@@ -1848,6 +1848,7 @@ function writeOutput(
 export interface ConsolidateOptions {
   vendorsFile?: string;
   outputDir?: string;
+  wellKnownDir?: string;
   generatedAt?: string;
   // The base URL this build is served at, when that isn't production: the
   // published APM policies name their marketplace file under it. See
@@ -1858,6 +1859,7 @@ export interface ConsolidateOptions {
 export async function main({
   vendorsFile = resolve(ROOT, "vendors.json"),
   outputDir = resolve(ROOT, "dist/api/v1"),
+  wellKnownDir = resolve(ROOT, "dist/.well-known"),
   generatedAt = new Date().toISOString(),
   siteUrl,
 }: ConsolidateOptions = {}): Promise<void> {
@@ -2083,5 +2085,5 @@ export async function main({
   output.sandboxFeatures.sort((a, b) =>
     a.sandboxExtensionId.localeCompare(b.sandboxExtensionId),
   );
-  writeOutput(output, generatedAt, outputDir, siteUrl);
+  writeOutput(output, generatedAt, outputDir, wellKnownDir, siteUrl);
 }

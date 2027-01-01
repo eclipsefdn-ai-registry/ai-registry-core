@@ -1,0 +1,673 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "entries": [
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/old-weather:mcp",
+      "displayName": "old-weather",
+      "type": "application/ai-registry.mcp-server+json",
+      "url": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.fixture-acme%2Fold-weather/versions/latest",
+      "description": "Old weather forecasts",
+      "version": "0.9.0",
+      "ai-registry:registryId": "io.github.fixture-acme/old-weather",
+      "ai-registry:page": "https://ai.open-vsx.org/?server=io.github.fixture-acme%2Fold-weather",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:mcpRegistryVerified": true
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:ai.open-vsx.org:io.github.fixture-acme/private:mcp",
+      "displayName": "Private",
+      "type": "application/ai-registry.mcp-server+json",
+      "url": "https://ai.open-vsx.org/?server=io.github.fixture-acme%2Fprivate",
+      "description": "An unlisted server",
+      "ai-registry:registryId": "io.github.fixture-acme/private",
+      "ai-registry:page": "https://ai.open-vsx.org/?server=io.github.fixture-acme%2Fprivate",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:mcpRegistryVerified": false
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:ai.open-vsx.org:io.github.fixture-acme/removed:mcp",
+      "displayName": "removed",
+      "type": "application/ai-registry.mcp-server+json",
+      "url": "https://ai.open-vsx.org/?server=io.github.fixture-acme%2Fremoved",
+      "description": "Removed server",
+      "version": "0.1.0",
+      "ai-registry:registryId": "io.github.fixture-acme/removed",
+      "ai-registry:page": "https://ai.open-vsx.org/?server=io.github.fixture-acme%2Fremoved",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:mcpRegistryVerified": false
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/weather:mcp",
+      "displayName": "weather",
+      "type": "application/ai-registry.mcp-server+json",
+      "url": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.fixture-acme%2Fweather/versions/latest",
+      "description": "Weather forecasts",
+      "version": "1.2.0",
+      "ai-registry:registryId": "io.github.fixture-acme/weather",
+      "ai-registry:page": "https://ai.open-vsx.org/?server=io.github.fixture-acme%2Fweather",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-02-01"
+        }
+      ],
+      "ai-registry:mcpRegistryVerified": true
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/docs:skill",
+      "displayName": "docs",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/588fd9555f543d258c79b8461b2f50c4d8af9080/skills/docs",
+      "description": "Write documentation",
+      "ai-registry:registryId": "io.github.fixture-acme/docs",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-acme%2Fdocs",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/docs",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false,
+        "contentHash": "30d3ab93771d"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/docs-next:skill",
+      "displayName": "docs",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/d5d5983dd64dcfecfe7a87e48407fc2a33aa6b35/skills/docs",
+      "description": "Write and review documentation",
+      "ai-registry:registryId": "io.github.fixture-acme/docs-next",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-acme%2Fdocs-next",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/docs",
+        "commit": "d5d5983dd64dcfecfe7a87e48407fc2a33aa6b35",
+        "pinned": false,
+        "contentHash": "a2b678aa3a37"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/pdf:skill",
+      "displayName": "pdf",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/588fd9555f543d258c79b8461b2f50c4d8af9080/skills/pdf",
+      "description": "Fill in and flatten PDF forms",
+      "ai-registry:registryId": "io.github.fixture-acme/pdf",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-acme%2Fpdf",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "gamma",
+          "date": "2026-01-20",
+          "inferred": true
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/pdf",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false,
+        "contentHash": "201ffe5e6024"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/pdf-commit:skill",
+      "displayName": "pdf",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7/skills/pdf",
+      "description": "Fill in PDF forms",
+      "ai-registry:registryId": "io.github.fixture-acme/pdf-commit",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-acme%2Fpdf-commit",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/pdf",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true,
+        "contentHash": "64def91aebcd"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/pdf-tag:skill",
+      "displayName": "pdf",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7/skills/pdf",
+      "description": "Fill in PDF forms",
+      "ai-registry:registryId": "io.github.fixture-acme/pdf-tag",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-acme%2Fpdf-tag",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/pdf",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true,
+        "contentHash": "64def91aebcd"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/xlsx:skill",
+      "displayName": "xlsx",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/588fd9555f543d258c79b8461b2f50c4d8af9080/skills/xlsx",
+      "description": "Edit spreadsheets",
+      "ai-registry:registryId": "io.github.fixture-acme/xlsx",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-acme%2Fxlsx",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/xlsx",
+        "commit": "588fd9555f543d258c79b8461b2f50c4d8af9080",
+        "pinned": false,
+        "contentHash": "527b9fe13b4d"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/skills/docs:skill",
+      "displayName": "docs",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7/skills/docs",
+      "description": "Write documentation",
+      "ai-registry:registryId": "io.github.fixture-office/docs",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-office%2Fdocs",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/docs",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true,
+        "contentHash": "30d3ab93771d"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/skills/xlsx:skill",
+      "displayName": "xlsx",
+      "type": "application/ai-registry.skill+json",
+      "url": "https://github.com/fixture-acme/skills/tree/e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7/skills/xlsx",
+      "description": "Edit spreadsheets",
+      "ai-registry:registryId": "io.github.fixture-office/xlsx",
+      "ai-registry:page": "https://ai.open-vsx.org/?skill=io.github.fixture-office%2Fxlsx",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/skills",
+        "path": "skills/xlsx",
+        "commit": "e068e39ebe06eb48dddf8f61f6c4e7ac634bafd7",
+        "pinned": true,
+        "contentHash": "527b9fe13b4d"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/agent-plugin:plugin",
+      "displayName": "agent-plugin",
+      "type": "application/ai-registry.plugin+json",
+      "url": "https://github.com/fixture-acme/agent-plugin/tree/32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+      "description": "Reviews code",
+      "version": "2.0.0",
+      "tags": [
+        "review",
+        "lint"
+      ],
+      "ai-registry:registryId": "io.github.fixture-acme/agent-plugin",
+      "ai-registry:page": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Fagent-plugin",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/agent-plugin",
+        "commit": "32dce8c298ad2f7b6b544e3f282b62917f9ac505",
+        "pinned": true,
+        "contentHash": "3eed9a5110b2"
+      },
+      "ai-registry:isAgentPlugin": true
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/formatter:plugin",
+      "displayName": "formatter",
+      "type": "application/ai-registry.plugin+json",
+      "url": "https://github.com/fixture-acme/marketplace/tree/534b5d157a73c093009b1619b4d5c5edcc84ca15/plugins/formatter",
+      "description": "Formats code",
+      "ai-registry:registryId": "io.github.fixture-acme/formatter",
+      "ai-registry:page": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Fformatter",
+      "ai-registry:approvals": [
+        {
+          "organization": "gamma",
+          "date": "2026-01-20",
+          "inferred": true
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/marketplace",
+        "path": "plugins/formatter",
+        "commit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+        "pinned": false,
+        "contentHash": "373f505cf149"
+      },
+      "ai-registry:isAgentPlugin": true
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/legacy-plugin:plugin",
+      "displayName": "legacy-plugin",
+      "type": "application/ai-registry.plugin+json",
+      "url": "https://github.com/fixture-acme/legacy-plugin/tree/db924e129f0aa0f5d49004b9dbe0839c0b8c9908",
+      "description": "An older plugin",
+      "ai-registry:registryId": "io.github.fixture-acme/legacy-plugin",
+      "ai-registry:page": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Flegacy-plugin",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "gamma",
+          "date": "2026-01-20",
+          "inferred": true
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/legacy-plugin",
+        "commit": "db924e129f0aa0f5d49004b9dbe0839c0b8c9908",
+        "pinned": false,
+        "contentHash": "48199333aff9"
+      },
+      "ai-registry:isAgentPlugin": false
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/linter:plugin",
+      "displayName": "linter",
+      "type": "application/ai-registry.plugin+json",
+      "url": "https://github.com/fixture-acme/marketplace/tree/534b5d157a73c093009b1619b4d5c5edcc84ca15/plugins/linter",
+      "description": "Lints code",
+      "ai-registry:registryId": "io.github.fixture-acme/linter",
+      "ai-registry:page": "https://ai.open-vsx.org/?plugin=io.github.fixture-acme%2Flinter",
+      "ai-registry:approvals": [
+        {
+          "organization": "gamma",
+          "date": "2026-01-20",
+          "inferred": true
+        }
+      ],
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/marketplace",
+        "path": "plugins/linter",
+        "commit": "534b5d157a73c093009b1619b4d5c5edcc84ca15",
+        "pinned": false,
+        "contentHash": "20730308eb29"
+      },
+      "ai-registry:isAgentPlugin": false
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "identifier": "urn:air:ai.open-vsx.org:io.github.fixture-acme/weather-agent:agent",
+      "displayName": "Weather Agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "https://agents.fixture.example/weather/card.json",
+      "description": "Answers weather questions",
+      "ai-registry:registryId": "io.github.fixture-acme/weather-agent",
+      "ai-registry:page": "https://ai.open-vsx.org/?agent=io.github.fixture-acme%2Fweather-agent",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "ai-registry:source": {
+        "contentHash": "a92fd6440d65"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "displayName": "Fixture Agent",
+      "type": "application/ai-registry.sandbox-tool+json",
+      "description": "An agent to run in a sandbox",
+      "ai-registry:registryId": "io.docker/sbx/fixture-agent",
+      "ai-registry:page": "https://ai.open-vsx.org/?sandboxTool=io.docker%2Fsbx%2Ffixture-agent",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "identifier": "urn:air:docker.io:sbx/fixture-agent:sandbox",
+      "url": "https://hub.docker.com/r/sbx/fixture-agent",
+      "version": "1.0.0",
+      "ai-registry:source": {
+        "image": "docker.io/sbx/fixture-agent",
+        "digest": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1",
+        "contentHash": "sha256:67e2624d1f2f1e845f175b3d0cd7e771c3c2dd950d248240d2e4cbc032d153c1"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "displayName": "Node.js",
+      "type": "application/ai-registry.sandbox-tool+json",
+      "description": "Node.js runtime",
+      "ai-registry:registryId": "io.github.fixture-acme/enclave-extensions/tools/node",
+      "ai-registry:page": "https://ai.open-vsx.org/?sandboxTool=io.github.fixture-acme%2Fenclave-extensions%2Ftools%2Fnode",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/enclave-extensions/tools/node:sandbox",
+      "url": "https://github.com/fixture-acme/enclave-extensions/tree/72de62c573853baec9d4e5900534f9f1a1bbec7d/tools/node",
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/enclave-extensions",
+        "path": "tools/node",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true,
+        "contentHash": "8992863f794c"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "displayName": "fixture-mixin",
+      "type": "application/ai-registry.sandbox-feature+json",
+      "description": "Adds a tool to an agent's sandbox",
+      "ai-registry:registryId": "io.docker/sbx/fixture-mixin",
+      "ai-registry:page": "https://ai.open-vsx.org/?sandboxFeature=io.docker%2Fsbx%2Ffixture-mixin",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "identifier": "urn:air:docker.io:sbx/fixture-mixin:sandbox",
+      "url": "https://hub.docker.com/r/sbx/fixture-mixin",
+      "ai-registry:source": {
+        "image": "docker.io/sbx/fixture-mixin",
+        "digest": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441",
+        "contentHash": "sha256:031298068ab58fa0bc17e8ac88c11daccd5c9b0caa0a4e8533eccc8b49683441"
+      }
+    },
+    {
+      "@context": [
+        "https://agenticresourcediscovery.org/context/v1",
+        {
+          "ai-registry": "https://ai.open-vsx.org/vocab#"
+        }
+      ],
+      "displayName": "gh",
+      "type": "application/ai-registry.sandbox-feature+json",
+      "description": "GitHub CLI",
+      "ai-registry:registryId": "io.github.fixture-acme/enclave-extensions/features/gh",
+      "ai-registry:page": "https://ai.open-vsx.org/?sandboxFeature=io.github.fixture-acme%2Fenclave-extensions%2Ffeatures%2Fgh",
+      "ai-registry:approvals": [
+        {
+          "organization": "alpha",
+          "date": "2026-01-10"
+        },
+        {
+          "organization": "beta",
+          "date": "2026-01-10",
+          "viaTrust": "alpha"
+        }
+      ],
+      "identifier": "urn:air:github.com:fixture-acme/enclave-extensions/features/gh:sandbox",
+      "url": "https://github.com/fixture-acme/enclave-extensions/tree/72de62c573853baec9d4e5900534f9f1a1bbec7d/features/gh",
+      "ai-registry:source": {
+        "repository": "https://github.com/fixture-acme/enclave-extensions",
+        "path": "features/gh",
+        "commit": "72de62c573853baec9d4e5900534f9f1a1bbec7d",
+        "pinned": true,
+        "contentHash": "7bdcd05e90ee"
+      }
+    }
+  ]
+}
